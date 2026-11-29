@@ -57,6 +57,10 @@ mmlab.market_data.reference_grid`, August–October 2026): per pair, buckets of 
 and (ex post) after each trade with theta, the effect of not quoting above 3 bp, and the screen with
 the decision of the rule written before the run.
 
+`risk/vol_forecast.json` is `python -m mmlab.risk.vol_forecast data/processed/U001` (risk, step 1):
+per pair the daily realized variance, volume and P&L of August–October 2026, the HAR fit, and on
+October the QLIKE, heavy-day AUC and pause gain of each forecast, with the decision of the rule.
+
 `topology/regime_lab.json` is `python -m mmlab.topology.regime_lab` (stage 3, step 3b): per scenario
 and window, the test AUC of the baselines, of topology and of both, the gain with its 99% interval,
 AUC by time since the switch, single-feature AUCs, and the decision by the rule written before the run.
