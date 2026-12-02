@@ -56,6 +56,17 @@ def rips_bars(points: F) -> tuple[F, F]:
     )
 
 
+def rips_h1(points: F) -> F:
+    """Finite H1 bars of the Vietoris-Rips filtration, after edge collapse (same H1, much faster)."""
+    if len(points) < 3:
+        return np.empty((0, 2))
+    st = gudhi.RipsComplex(points=points).create_simplex_tree(max_dimension=1)
+    st.collapse_edges()
+    st.expansion(2)
+    st.compute_persistence()
+    return _finite(st.persistence_intervals_in_dimension(1))
+
+
 def lengths(bars: F) -> F:
     return np.asarray(bars[:, 1] - bars[:, 0], dtype=np.float64) if len(bars) else np.empty(0)
 

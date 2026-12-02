@@ -111,3 +111,7 @@ The dataset `data/processed/U001` is not committed. It was built on 2026-11-23 w
 2026-08-01 --end 2026-11-01`: 15 pairs before 35449bd and 9 with it (that commit changed retries and
 memory use, not the output). SUKU_USDT rebuilt at 35449bd is identical to its first build (top of
 book, trades and hourly checks).
+
+`mftda/calibration_256.json` is `python -m mmlab.mftda.lab --calibrate`: the strength of each synthetic
+process of target 1 ([mftda-plan](../docs/mftda-plan.md)) set on the baselines alone, before any
+framework feature was computed on those processes.

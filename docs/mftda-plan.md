@@ -1,0 +1,117 @@
+# The MF-TDA framework: where does it add information? (pre-registration)
+
+Status: registered 2026-12-02, before any framework feature was computed on the test processes.
+Target 1 runs first; targets 2–6 are fixed here in outline and each gets its full rule (an
+`hypotheses/H-NNN` file) before its data are loaded.
+
+## Origin
+
+The owner's 2025 description "Мультифрактально-топологический фреймворк для детекции рыночных режимов"
+(v0.1, 2025-12-19): a feature vector of persistent homology and MF-DFA (its eq. 2.1) feeds XGBoost for
+the direction of the next move; a "chaos filter" (spectrum width Delta alpha above a threshold of
+0.85–0.90) forces cash; a state machine with hysteresis trades; walk-forward validation. The code is
+lost; the features are rebuilt from the description in `mmlab.mftda`.
+
+The results reported there are not reused as evidence: the adaptive walk-forward step chose the
+thresholds on each fold's test window (look-ahead), part of the folds ran on a mock forecast after
+XGBoost failed, the chaos filter had no simple filter to beat, and everything rests on one asset.
+
+## Question
+
+For which targets do the framework's features add information beyond simple statistics? Not "find a
+target where it wins": a fixed list of targets, each with a baseline, a metric and a rule written
+before its run, and all of them reported, the failures included.
+
+Prior evidence: L^p norms of persistence landscapes rose before the 2000 and 2008 crashes (Gidea and
+Katz, Physica A 2018, https://arxiv.org/abs/1703.04385) and before the 2018 crypto crash (Gidea et
+al., https://arxiv.org/abs/1809.00695), but such norms track volatility and uncertainty
+(https://arxiv.org/abs/2110.00098, https://arxiv.org/abs/2602.00383). The MF-DFA width is biased on
+short series: a monofractal series still shows a non-zero width at 10^6 points
+(https://arxiv.org/abs/2211.00728), and in crypto returns heavy tails and temporal correlations both
+widen it (https://arxiv.org/abs/2510.13785). In this lab, topological features gave nothing over
+simple statistics for a maker's regimes at the scale of seconds ([topology-plan](topology-plan.md)).
+
+## Reconstruction choices (fixed now)
+
+What the description leaves open, chosen before any run:
+
+- Input: a window of n log returns, not standardised (as eq. 1.2–1.3). n = 256 (deciding), 128
+  (sensitivity).
+- Topology: delay embedding of dimension 3 and delay 1 (eq. 1.3); Vietoris–Rips filtration with
+  Euclidean distances (GUDHI 3.13, edge collapse, which leaves H1 unchanged; tested); from the finite
+  H1 bars, the total length (Sigma P1), the longest (max P1) and the persistence entropy (eq. 1.7).
+- MF-DFA (eq. 1.8–1.12): q = −5..5 in steps of 1 (q = 0 by the logarithmic average); 8 log-spaced
+  scales from 10 to n/4; linear detrending; segments from both ends; h(q) by least squares on
+  log F_q(s); tau(q) = q h(q) − 1, alpha by second-order differences on the q grid; Delta alpha =
+  max alpha − min alpha; alpha0 = alpha at q = 0.
+- The vector: 3 topological + 11 h(q) + Delta alpha + alpha0 = 16 features.
+- Baseline, simple statistics of the same window (11): standard deviation, skewness, excess kurtosis,
+  largest |z|, share of |z| > 2, autocorrelation of returns at lags 1 and 2, variance ratio at 8,
+  autocorrelation of |returns| at lags 1, 5 and 20.
+
+## Targets
+
+| # | Target | Data | Metric | Baseline |
+|---|---|---|---|---|
+| 1 | Identify the mechanism behind a window (7 processes, equal variance) | synthetic | test log loss | the 11 statistics |
+| 2 | Drawdown risk: a fall of X% or more within the next N bars | Binance USDT-M klines, 4h and 1d, liquid coins | AUC and Brier score | realised volatility, GARCH(1,1), distance to a moving average |
+| 3 | Next-period volatility | same | QLIKE | HAR-RV |
+| 4 | A change of mechanism at equal variance: how fast is it seen | synthetic switches | delay at a fixed false-alarm rate | CUSUM on the 11 statistics |
+| 5 | The chaos filter in a trend strategy | same as 2 | max drawdown and Sharpe ratio at equal time in the market | a volatility filter, a moving-average filter |
+| 6 | Pausing a maker on Gate spot pairs | U-001 research pairs | pause gain (as [risk-plan](risk-plan.md)) | yesterday's realised volatility |
+
+Common rules:
+
+- Family-wise level 0.05 over the six targets: every deciding interval is a 1 − 0.05/6 (99.17%)
+  interval (Bonferroni).
+- Real data (targets 2, 3, 5): development 2020-01-01 to 2025-12-31; untouched holdout 2026-01-01 to
+  2026-11-30, opened once per target after its rule is committed. Target 6 keeps the periods of
+  D-002 (exploration up to 2026-10-31, test November 2026).
+- A target's result counts only from its deciding run; variants are listed, not chosen among.
+
+## Target 1: mechanisms at equal variance (`python -m mmlab.mftda.lab`)
+
+Seven processes, all with unit unconditional variance (`mmlab.mftda.processes`): iid Gaussian
+(reference), Student t (heavy tails), GARCH(1,1) (volatility clustering), Gaussian diffusion plus
+Poisson jumps, the multifractal random walk (log-correlated volatility, genuinely multifractal), a
+two-state volatility regime switch, and fractional Gaussian noise (linear long memory).
+
+Strengths were set on the baselines alone (`--calibrate`, seed 999, 300 + 300 windows per class,
+`results/mftda/calibration_256.json`) before any framework feature was computed on these processes:
+each process against iid Gaussian reaches a baseline AUC near 0.80 at 256 steps, so the baselines are
+neither blind nor perfect.
+
+| process | strength | baseline AUC against Gaussian |
+|---|---|---|
+| Student t | 15 degrees of freedom | 0.80 |
+| GARCH(1,1) | alpha 0.06, persistence 0.97 | 0.82 |
+| jumps | 10% of the variance, intensity 0.02 | 0.83 |
+| multifractal random walk | lambda^2 0.01, scale 512 | 0.84 |
+| regime switch | volatility ratio 1.4, spells of 64 steps | 0.74 |
+| fractional Gaussian noise | H = 0.55 | 0.79 |
+
+(At strengths typical of markets the baselines already separate most of these perfectly: lambda^2 =
+0.03 gives 0.99, 4 degrees of freedom 1.00.)
+
+Design: 500 windows per process to fit (seed 20261202) and 500 to test (seed 20261203); multinomial
+ridge logistic regression (L2 = 0.001, standardised columns) on the baselines, the framework, both,
+and a null control (the baselines plus 16 columns of noise). Stratified bootstrap over test windows,
+2,000 draws.
+
+**Rule.** The framework adds information beyond simple statistics if, at 256 steps, adding its 16
+features to the baselines lowers the test log loss by at least 0.02 nats and the lower end of the
+99.17% interval of that gain is above 0. The null control must not pass (if it does, the test is
+broken and decides nothing). The 128-step run and everything below are descriptive.
+
+Reported with it: accuracy; the framework alone against the baselines; per process, the one-vs-rest
+AUC with and without the framework (where it helps, if anywhere); Delta alpha by process (its level
+for iid Gaussian windows is the finite-size bias the chaos filter's threshold sits on), its rank
+correlation with the window's standard deviation (is the chaos filter a volatility filter?) and its
+AUC against iid Gaussian.
+
+What the outcomes mean:
+
+- Passes: the vector carries information about the mechanism that simple statistics miss; the
+  processes where the gain sits say which real-data targets to expect most from.
+- Fails: on processes whose mechanism is known, the vector adds nothing to simple statistics; targets
+  2–6 still run as registered, with low expectations.

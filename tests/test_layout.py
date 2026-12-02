@@ -16,6 +16,7 @@ MODULES = (
     "feature_engineering",
     "hypothesis_registry",
     "market_data",
+    "mftda",
     "microstructure",
     "orderbook",
     "reporting",

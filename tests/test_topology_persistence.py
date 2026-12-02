@@ -64,3 +64,16 @@ def test_summaries() -> None:
     assert ph.total(empty) == ph.longest(empty) == ph.landscape_l1(empty) == ph.entropy(empty) == 0.0
     assert ph.entropy(np.array([[0.0, 3.0]])) == 0.0
     assert ph.entropy(np.array([[1.0, 1.0], [0.0, 2.0]])) == 0.0  # zero-length bars do not count
+
+
+def test_rips_h1_after_edge_collapse_matches_the_full_complex() -> None:
+    rng = np.random.default_rng(8)
+    for n in (5, 40, 120):
+        pts = ph.delay_embedding(rng.standard_normal(n), 3, 1)
+        _, full = ph.rips_bars(pts)
+        got, want = np.array(bars(ph.rips_h1(pts))), np.array(bars(full))
+        assert got.shape == want.shape
+        np.testing.assert_allclose(got, want, atol=1e-12)
+    square = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
+    assert bars(ph.rips_h1(square)) == [(1.0, math.sqrt(2.0))]
+    assert ph.rips_h1(square[:2]).shape == (0, 2)
