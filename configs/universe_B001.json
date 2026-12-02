@@ -1,0 +1,20 @@
+{
+ "id": "B-001",
+ "created": "2026-12-03",
+ "rule": "USDT-quoted USD-M futures with a 1h kline file for 2020-01 in the archive listing",
+ "listed": 1094,
+ "usdt_listed": 935,
+ "symbols": [
+  "ADAUSDT",
+  "BCHUSDT",
+  "BTCUSDT",
+  "EOSUSDT",
+  "ETCUSDT",
+  "ETHUSDT",
+  "LINKUSDT",
+  "LTCUSDT",
+  "TRXUSDT",
+  "XLMUSDT",
+  "XRPUSDT"
+ ]
+}
