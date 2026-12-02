@@ -1,7 +1,8 @@
 # The MF-TDA framework: where does it add information? (pre-registration)
 
 Status: registered 2026-12-02, before any framework feature was computed on the test processes.
-Target 1 closed 2026-12-02 by its rule: no gain over simple statistics (findings at the end).
+Target 1 closed 2026-12-02 by its rule: no gain over simple statistics (findings below). Target 1b
+(long windows, amendment 1) registered 2026-12-02 before its run.
 Targets 2–6 are fixed here in outline and each gets its full rule (an `hypotheses/H-NNN` file)
 before its data are loaded.
 
@@ -166,3 +167,36 @@ short windows; targets 2–5 can tell which.
 with more noise, what simple statistics measure. Target 1 is closed. Targets 2–6 stay registered, with
 low expectations. Open, not run (it needs its own registration first): windows of 2,048 steps and
 more, where Delta alpha starts to separate mechanisms (minute returns over days, for instance).
+
+## Amendment 1 (2026-12-02): target 1b, long windows (`python -m mmlab.mftda.long_lab`)
+
+Written after target 1 and before any multifractal feature was computed on the processes below.
+Target 1 found Delta alpha mostly finite-size noise at 256 steps, with the processes separating only
+from about 2,048 steps. Target 1b asks whether the multifractal part of the vector adds information
+on long windows (2,048 steps: minute returns over 1.4 days, hourly returns over 85 days).
+
+Changes from target 1, all fixed now:
+
+- Windows of 2,048 steps (deciding) and 4,096 (sensitivity, decides nothing).
+- The framework side is its multifractal part: h(q) for q = −5..5, Delta alpha and alpha0 (13
+  features). The topological part is left out: Rips H1 of 2,046 points takes about 36 s a window
+  (~70 hours for the test), and it added nothing at 256 steps.
+- The baseline gets simple statistics at the lags the MF-DFA scales reach (up to n/4 = 512):
+  autocorrelation of |returns| at lags 50 and 200 and the variance ratio at 64, 14 statistics in all.
+  The gain over the 11 statistics of target 1 is reported as well (it decides nothing).
+- The strengths were set again on the 14 statistics alone (`--calibrate`, seed 999, 300 + 300
+  windows, `results/mftda/calibration_2048.json`): Student t 40 degrees of freedom (AUC 0.84 against
+  Gaussian), GARCH alpha 0.015 (0.80), jumps 3% of the variance (0.76), MRW lambda^2 0.002 (0.87),
+  regime ratio 1.2 (0.80), fGn H = 0.52 (0.83).
+- Seeds 20261204 (fit) and 20261205 (test), 500 windows per process each.
+- The family now has seven tests: target 1b and every target not yet run use 1 − 0.05/7 (99.29%)
+  intervals.
+
+**Rule.** The multifractal features add information on long windows if, at 2,048 steps, adding them
+to the 14 statistics lowers the test log loss by at least 0.02 nats and the lower end of the 99.29%
+interval of that gain is above 0. The null control (the 14 statistics plus 13 noise columns) must
+not pass.
+
+- Passes: a long-window target on real data goes first among targets 2–5 (minute or hourly returns).
+- Fails: the multifractal part adds nothing even where Delta alpha separates the processes; the
+  synthetic case for the framework is closed.

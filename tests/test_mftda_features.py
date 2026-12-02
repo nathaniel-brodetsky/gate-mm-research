@@ -65,3 +65,15 @@ def test_framework_uses_raw_returns() -> None:
     assert b["h1_max"] == pytest.approx(2.0 * a["h1_max"])
     assert b["h1_entropy"] == pytest.approx(a["h1_entropy"])
     assert b["delta_alpha"] == pytest.approx(a["delta_alpha"])
+
+
+def test_long_baseline_and_multifractal_part() -> None:
+    r = np.random.default_rng(12).standard_normal(1024)
+    b = dict(zip(ft.BASELINE_LONG, ft.baseline_long(r), strict=True))
+    assert ft.baseline_long(r)[: len(ft.BASELINE)] == ft.baseline(r)
+    assert b["abs_acf50"] == pytest.approx(ft.acf(np.abs(r), 50))
+    assert b["abs_acf200"] == pytest.approx(ft.acf(np.abs(r), 200))
+    assert b["variance_ratio64"] == pytest.approx(ft.variance_ratio(r, 64))
+    assert len(ft.MULTIFRACTAL) == 13
+    assert ft.MULTIFRACTAL[0] == "h_q-5"
+    np.testing.assert_allclose(ft.multifractal(r[:256]), ft.framework(r[:256])[3:])

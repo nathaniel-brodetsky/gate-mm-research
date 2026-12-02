@@ -119,3 +119,6 @@ framework feature was computed on those processes.
 `mftda/synthetic_256.json` and `mftda/synthetic_128.json` are `python -m mmlab.mftda.lab` at 256 steps
 (the deciding run of target 1) and `--window 128`; `mftda/finite_size.json` is `--finite-size`: Delta
 alpha of each process by window length.
+
+`mftda/calibration_2048.json` is `python -m mmlab.mftda.long_lab --calibrate`: the strengths of target
+1b (amendment 1 of [mftda-plan](../docs/mftda-plan.md)) set on the 14 statistics alone.

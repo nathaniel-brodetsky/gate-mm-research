@@ -41,6 +41,10 @@ FRAMEWORK = (
     "delta_alpha",
     "alpha0",
 )
+# Long windows (target 1b): the same statistics plus lags matched to the MF-DFA scales (up to n / 4),
+# and the multifractal part of the vector only (Rips H1 of 2,000 points takes ~40 s a window).
+BASELINE_LONG = (*BASELINE, "abs_acf50", "abs_acf200", "variance_ratio64")
+MULTIFRACTAL = FRAMEWORK[3:]
 
 
 def acf(x: F, lag: int) -> float:
@@ -84,3 +88,16 @@ def framework(r: F) -> list[float]:
     h = mf.hurst(r)
     width, peak = mf.width_and_peak(mf.QS, h)
     return [ph.total(h1), ph.longest(h1), ph.entropy(h1), *(float(x) for x in h), width, peak]
+
+
+def baseline_long(r: F) -> list[float]:
+    r = np.asarray(r, dtype=np.float64)
+    a = np.abs(r)
+    return [*baseline(r), acf(a, 50), acf(a, 200), variance_ratio(r, 64)]
+
+
+def multifractal(r: F) -> list[float]:
+    """h(q) for q = -5..5, Delta alpha and alpha0: the framework vector without its topology."""
+    h = mf.hurst(np.asarray(r, dtype=np.float64))
+    width, peak = mf.width_and_peak(mf.QS, h)
+    return [*(float(x) for x in h), width, peak]
