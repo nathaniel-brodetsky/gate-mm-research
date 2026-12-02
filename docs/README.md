@@ -5,7 +5,8 @@ Stage reports (`stageN-*.md`) and technical decision records (`decisions/`).
 | Report | Status |
 |---|---|
 | [Stage 1 — Gate market data audit](stage1-data-audit.md) | complete |
-| [Stage 2 — plan](stage2-plan.md) | in progress |
+| [Stage 2 — plan](stage2-plan.md) | complete |
+| [Stage 2 — report: what liquidity earns on illiquid Gate spot pairs](stage2-report.md) | complete: H-001, H-002, H-003 rejected |
 | [Stage 3 — research program](stage3-plan.md) | spot market making concluded; direction open |
 | [Stage 3 — report: passive market making on illiquid spot pairs](stage3-report.md) | complete |
 | [Topological features: the lab first (stage 3, step 3b)](topology-plan.md) | closed: no gain over simple statistics |

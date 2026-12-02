@@ -69,6 +69,9 @@ Otherwise undecided, and latency stays an open question for the recorder plan.
 | 2 | 2026-11-23 | Development, 23 pairs without SPYX_USDT (D-001 amendment 2) | median S 0.895, 95% CI [0.717, 0.945] | 35449bd |
 | 3 | 2026-11-23 | Validation, 24 research pairs, as registered | S defined for 23; median S 0.758, 95% CI [0.700, 0.889] | b0881fb |
 | 4 | 2026-11-23 | Validation, 23 pairs without SPYX_USDT | S defined for 22; median S 0.752, 95% CI [0.700, 0.889] | b0881fb |
+| 5 | 2026-12-02 | November 2026, 24 research pairs (estimate; the decision stands) | S defined for 24; median S 0.849, 95% CI [0.731, 1.054] | 4b379be |
+| 6 | 2026-12-02 | November 2026, 23 pairs without SPYX_USDT | S defined for 23; median S 0.843, 95% CI [0.709, 0.998] | 05a86f7 |
+| 7 | 2026-12-02 | Holdout pairs, 2026-08-01 – 2026-11-30, opened once (estimate) | S defined for 12; median S 0.800, 95% CI [0.675, 0.985] | 846c89b |
 
 ## Results
 
@@ -117,3 +120,11 @@ Addendum 2026-11-24: the WebSocket probe (docs/stage2-plan.md, step 6) measured 
 264 ms (p50) from the owner's machine to `api.gateio.ws`, whose addresses are all in AWS
 ap-northeast-1. A reaction to a trade from there comes about 0.27 s after it, between the 0.2 s and
 0.5 s points above (validation medians 0.73 and 0.78); the conclusion is unchanged.
+
+### November 2026 and the holdout pairs (estimates, 2026-12-02; the decision stands)
+
+From `results/h001_h002/november.json`, `november_without_SPYX.json` and `holdout.json`: cross-pair
+median S = 0.849, 95% CI [0.731, 1.054] in November (without SPYX_USDT 0.843 [0.709, 0.998]), and
+0.800 [0.675, 0.985] on the 12 holdout pairs over 2026-08-01 – 2026-11-30. In every period and set of
+pairs, including those without SPYX_USDT, the median pair has 75–90% of its 300 s impact in the price
+within 1 s.

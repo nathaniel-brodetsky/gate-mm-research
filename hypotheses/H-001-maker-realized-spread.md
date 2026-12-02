@@ -75,6 +75,9 @@ Otherwise rejected. The holdout is then opened once to estimate the effect, not 
 | 2 | 2026-11-23 | Development, 23 pairs without SPYX_USDT (D-001 amendment 2) | 2 of 23 reject after BH; median θ −9.38 bp; criterion not met | 35449bd |
 | 3 | 2026-11-23 | Validation, 24 research pairs, as registered (reported; cannot change the decision) | 0 of 24 reject after BH; median θ −11.09 bp; criterion not met | b0881fb |
 | 4 | 2026-11-23 | Validation, 23 pairs without SPYX_USDT | 0 of 23 reject after BH; median θ −11.51 bp; criterion not met | b0881fb |
+| 5 | 2026-12-02 | November 2026, 24 research pairs (estimate; the decision stands) | 1 of 24 reject after BH; median θ −9.12 bp | 4b379be |
+| 6 | 2026-12-02 | November 2026, 23 pairs without SPYX_USDT | 1 of 23 reject after BH; median θ −8.52 bp | 05a86f7 |
+| 7 | 2026-12-02 | Holdout pairs, 2026-08-01 – 2026-11-30, opened once (estimate) | 1 of 12 reject after BH (6 would be half); median θ −9.27 bp | 846c89b |
 
 ## Results
 
@@ -111,6 +114,17 @@ from `results/h001_h002/validation.json` and `validation_no_spyx.json`.
   median θ = −11.51 bp.
 
 The decision stays **rejected**; the validation period agrees with it.
+
+### November 2026 and the holdout pairs (estimates, 2026-12-02; the decision stands)
+
+From `results/h001_h002/november.json`, `november_without_SPYX.json` and `holdout.json`:
+
+- November, research pairs: 1 of 24 pairs rejects H0 after BH; cross-pair median θ = −9.12 bp
+  (without SPYX_USDT: 1 of 23, −8.52 bp).
+- Holdout pairs, 2026-08-01 – 2026-11-30, opened once: 1 of 12 rejects after BH; median θ = −9.27 bp.
+
+Development, validation, November and the holdout pairs agree: the median pair's traded liquidity
+earns 8.5–11.5 bp less than the 0.10% maker fee at 60 s (medians with and without SPYX_USDT).
 
 ### Synthetic lab, 2026-11-24 (after the decision)
 

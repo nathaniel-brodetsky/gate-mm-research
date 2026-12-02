@@ -1,8 +1,9 @@
 # H-003: On illiquid Gate spot pairs, trades at a quoted half-spread of at least 80 bp earn makers a realized spread above the maker fee
 
-- **Status:** registered
+- **Status:** rejected
 - **Registered:** 2026-11-24 (after exploring 2026-08-01 – 2026-10-31 of the research pairs; before any
   November data or any data of the U-001 holdout pairs was examined)
+- **Decided:** 2026-12-02, on November 2026 (see Results)
 
 ## Economic rationale
 
@@ -97,8 +98,44 @@ to estimate θ; they do not revise the decision.
 | # | Date | Variant | Result | Commit |
 |---|---|---|---|---|
 | 0 | 2026-11-24 | Exploration, not a test: 6 buckets of q and 5 of ρ, development, validation and both | Only q ≥ 80 bp has a positive median θ in both periods | d9c5356 |
+| 1 | 2026-12-02 | Test, November 2026, 24 research pairs, q ≥ 80 bp, as registered | 15 pairs counted; median θ +29.4 bp, 95% interval [−7.3, +40.1]; **rejected** | 9bf7278 |
+| 2 | 2026-12-02 | Sensitivity (reported, not tested): q ≥ 40 bp and q ≥ 120 bp, November | 40 bp: 21 pairs, +12.5 bp [−12.2, +32.5]; 120 bp: 12 pairs, +64.7 bp [+9.1, +103.3] | 9bf7278 |
+| 3 | 2026-12-02 | Holdout pairs, 2026-08-01 – 2026-11-30, opened once (estimate; does not revise the decision) | 10 pairs counted; median θ +41.8 bp [+13.4, +89.4] | b6f883f |
 
 ## Results
+
+### Test, November 2026 (decision, 2026-12-02)
+
+From `results/h003/test.json` (`python -m mmlab.evaluation.h003 data/processed/U001_2026-11 --period
+test`):
+
+- 15 of 24 research pairs count (at least 30 eligible trades on at least 5 days); 8 are needed.
+- Cross-pair median θ_P = +29.4 bp, 95% interval [−7.3, +40.1] bp. The lower end is below 0:
+  **H-003 is rejected.** 11 of the 15 counted pairs have θ_P > 0; 8 reject θ_P ≤ 0 after BH at
+  q = 0.10 (per-pair p-values from the day bootstrap, which the lab found too liberal; reported only).
+- Capacity: eligible trades came to 8,806 USDT a day over all 24 pairs (about 32,000 in the
+  exploration). θ_P times the pair's eligible value, summed over the counted pairs: −7.3 USDT a day.
+  The median pair is positive, the heavier pairs are not.
+- Sensitivity (reported, not tested): at q ≥ 40 bp, 21 pairs, +12.5 bp [−12.2, +32.5]; at q ≥ 120
+  bp, 12 pairs, +64.7 bp [+9.1, +103.3], −2.1 USDT a day summed. The registered threshold is 80 bp;
+  a threshold chosen after seeing November would decide nothing.
+
+### Holdout pairs, 2026-08-01 – 2026-11-30 (one-time estimate, 2026-12-02)
+
+From `results/h003/holdout.json`, opened once after the decision: 10 of 12 holdout pairs count;
+median θ_P = +41.8 bp, 95% interval [+13.4, +89.4] bp; 9 of the 10 are positive. Eligible trades:
+22,491 USDT a day; θ_P times value, summed: +21.7 USDT a day. At 40 bp: +11.1 bp [+3.2, +46.1]; at
+120 bp: +68.4 bp [−23.1, +181.1] (8 pairs).
+
+### Reading
+
+The point estimates agree: +35.8 bp in the exploration, +29.4 bp in November, +41.8 bp on pairs never
+used before. The November test rejects because its interval reaches below 0, as the lab foresaw (it
+accepts in about 45% of months if the exploration effect persists). So the liquidity in place at
+quoted half-spreads of 80 bp or more probably does earn its fee on the median pair, but by tens of
+USDT a day at most over all pairs, and the simulator below shows that a new maker joining the queue
+there earns −8 to −24 bp. The rejection stands; it closes the question for a new maker, not the
+question of whether wide-spread liquidity is paid.
 
 ### Power, from the synthetic lab (2026-11-24, before November was opened)
 

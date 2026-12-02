@@ -1,6 +1,6 @@
 # Stage 2 — Research dataset and first microstructure facts
 
-Status: started 2026-11-23. No trading strategy in this stage.
+Status: complete 2026-12-03 ([report](stage2-report.md)). No trading strategy in this stage.
 
 1. Pre-register the research universe (D-001) and hypotheses H-001, H-002. *(done)*
 2. Run the selection; commit `configs/universe_U001.json`. *(done)*
@@ -49,7 +49,8 @@ Status: started 2026-11-23. No trading strategy in this stage.
    decisions stand. Order once November is published: (a) H-003 is decided on the research pairs in
    November; (b) H-001 and H-002 effects are estimated on the research pairs in November; (c) the
    holdout pairs are opened once for all three hypotheses. If H-003's test period is extended to
-   December, (c) waits until H-003 is decided.
+   December, (c) waits until H-003 is decided. *(done 2026-12-02: H-001 −9.12 bp and H-002 0.849 in
+   November; on the holdout pairs −9.27 bp and 0.800)*
 8. Exploration for H-003 on 2026-08-01 – 2026-10-31, which H-001 and H-002 have already used:
    realized spread by the book state a maker can see before a trade, i.e. the quoted half-spread q
    and the maker-side share rho of the best quantities (`mmlab.microstructure.conditional`). H-003
@@ -79,7 +80,8 @@ Status: started 2026-11-23. No trading strategy in this stage.
       results/h003/test.json --out results/h001_h002/holdout.json`.
     The order is enforced by `mmlab.hypothesis_registry.holdout`: the November estimates need the
     H-003 test result, and the holdout pairs need it accepted or rejected (an extension to December
-    keeps them closed).
+    keeps them closed). *(done 2026-12-02: H-003 rejected, 15 pairs, median θ +29.4 bp [−7.3, +40.1];
+    holdout pairs +41.8 bp [+13.4, +89.4]; see the [report](stage2-report.md))*
 
 Results are reported as a function of latency (1, 10, 100, 400 ms) wherever latency matters.
 
