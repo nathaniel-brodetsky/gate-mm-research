@@ -57,10 +57,11 @@ put(
 put("DUSDT", "2020-01", [row(JAN, 5.0)])
 put("EUSDT", "2020-01", [row(JAN, 1.0)], checksum="0" * 64)
 put("BUSDT", "2020-03", [row(JAN, 1.0)])  # listed after 2020-01
+put("币安USDT", "2020-01", [row(JAN, 2.0)])  # a non-ASCII symbol (the real listing has some)
 
 PAGES = {
-    "": (["AUSDT", "BUSDT", "CBUSD"], "data/futures/um/monthly/klines/CBUSD/"),
-    "data/futures/um/monthly/klines/CBUSD/": (["DUSDT", "EUSDT"], ""),
+    "": (["AUSDT", "BUSDT", "CBUSD", "币安USDT"], "data/futures/um/monthly/klines/币安USDT/"),
+    "data/futures/um/monthly/klines/币安USDT/": (["DUSDT", "EUSDT"], ""),
 }
 
 
@@ -128,14 +129,17 @@ def test_months_and_url() -> None:
     assert ba.kline_url("BTCUSDT", "2020-01") == (
         "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2020-01.zip"
     )
+    url = ba.kline_url("币安USDT", "2020-01")
+    assert url.isascii()
+    assert "/%E5%B8%81%E5%AE%89USDT/1h/%E5%B8%81%E5%AE%89USDT-1h-2020-01.zip" in url
 
 
 def test_listing_follows_the_marker_and_universe_keeps_2020_symbols(server: str) -> None:
     pages = list(ba.listing_pages(OPENER, f"{server}/list", sleep=0))
-    assert pages == [["AUSDT", "BUSDT", "CBUSD"], ["DUSDT", "EUSDT"]]
+    assert pages == [["AUSDT", "BUSDT", "CBUSD", "币安USDT"], ["DUSDT", "EUSDT"]]
     u = ba.universe(OPENER, f"{server}/list", server, sleep=0)
-    assert u["symbols"] == ["AUSDT", "DUSDT", "EUSDT"]  # BUSDT came later, CBUSD is not USDT-quoted
-    assert (u["listed"], u["usdt_listed"]) == (5, 4)
+    assert u["symbols"] == ["AUSDT", "DUSDT", "EUSDT", "币安USDT"]  # BUSDT came later; CBUSD is not USDT
+    assert (u["listed"], u["usdt_listed"]) == (6, 5)
     assert u["id"] == "B-001"
 
 
@@ -183,6 +187,11 @@ def test_download_verifies_resumes_and_records_missing(server: str, tmp_path: Pa
     with pytest.raises(RuntimeError, match="checksum mismatch"):
         ba.download(["EUSDT"], raw, "2020-01", "2020-01", OPENER, server, sleep=0)
     assert not (raw / "EUSDT" / "EUSDT-1h-2020-01.zip").exists()
+    odd = ba.download(["币安USDT"], raw, "2020-01", "2020-01", OPENER, server, sleep=0)
+    assert odd["downloaded"] == 1
+    assert ba.parse_klines((raw / "币安USDT" / "币安USDT-1h-2020-01.zip").read_bytes())[
+        "close"
+    ].to_list() == [2.0]
     with pytest.raises(RuntimeError, match="HTTP 500"):  # a server error is not a missing month
         ba.download(["AUSDT"], tmp_path / "r3", "2020-01", "2020-01", OPENER, f"{server}/fail", sleep=0)
 
@@ -260,8 +269,8 @@ def test_main(server: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     assert (
         ba.main(["universe", "--out", str(u), "--base", server, "--list-url", f"{server}/list"], OPENER) == 0
     )
-    assert json.loads(u.read_text())["symbols"] == ["AUSDT", "DUSDT", "EUSDT"]
-    assert "3 of 4 USDT symbols (5 listed)" in capsys.readouterr().out
+    assert json.loads(u.read_text())["symbols"] == ["AUSDT", "DUSDT", "EUSDT", "币安USDT"]
+    assert "4 of 5 USDT symbols (6 listed)" in capsys.readouterr().out
     u.write_text(json.dumps({"symbols": ["AUSDT", "DUSDT"]}))
     raw = tmp_path / "raw"
     args = ["download", str(u), str(raw), "--end", "2020-02", "--base", server, "--sleep", "0"]

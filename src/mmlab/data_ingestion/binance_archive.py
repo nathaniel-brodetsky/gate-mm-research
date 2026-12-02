@@ -117,7 +117,9 @@ def months(start: str, end: str) -> list[str]:
 
 
 def kline_url(symbol: str, ym: str, base: str = BASE_URL) -> str:
-    return f"{base}/{PREFIX}{symbol}/{INTERVAL}/{symbol}-{INTERVAL}-{ym}.zip"
+    """The monthly zip's URL; the symbol is percent-encoded (the listing has non-ASCII symbols)."""
+    q = urllib.parse.quote(symbol, safe="")
+    return f"{base}/{PREFIX}{q}/{INTERVAL}/{q}-{INTERVAL}-{ym}.zip"
 
 
 def listing_pages(
