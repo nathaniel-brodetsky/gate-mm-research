@@ -10,7 +10,9 @@ from mmlab.mftda import processes as pr
 def test_scales() -> None:
     assert mf.scales(256).tolist() == [10, 13, 17, 22, 29, 38, 49, 64]
     assert mf.scales(128).tolist() == [10, 12, 14, 16, 19, 23, 27, 32]
-    assert mf.scales(40).tolist() == [10]
+    assert mf.scales(44).tolist() == [10, 11]
+    with pytest.raises(ValueError, match="one scale"):
+        mf.scales(40)
     with pytest.raises(ValueError, match="too short"):
         mf.scales(39)
 

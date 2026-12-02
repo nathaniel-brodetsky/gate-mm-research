@@ -249,3 +249,21 @@ Written before any Binance price was read; it replaces "liquid coins" in the tar
 - Development data, 2020-01 to 2025-12, is downloaded now. The holdout, 2026-01 to 2026-11, is not:
   the client refuses months from 2026-01 unless a registered hypothesis is named, and it is opened
   only with the owner's explicit approval, once per target.
+
+## Target 2: exploration on the development months (`python -m mmlab.mftda.binance_explore`)
+
+Exploration first, as in the main lab: the rule of H-005 (bar size, horizon, fall, threshold) is fixed
+from it and committed before the holdout is downloaded. Nothing in it reads 2026.
+
+- Decisions: every day at 00:00 UTC, for every symbol of B-001, from windows of 256 log returns of 4h
+  bars (43 days) and of 1d bars (256 days) built from the hourly klines; only windows of 257
+  consecutive complete bars; windows with more than a tenth of zero returns (stale prices) dropped.
+- Features: the 11 statistics of target 1 plus EWMA volatility (lambda 0.94) and the gap of the log
+  close to the window's mean log close (13 in all; EWMA stands in for GARCH(1,1) here), and the 16
+  framework features.
+- Events: the hourly lows fall below the decision close by at least 5% within 1 day, 10% within 7
+  days, or 20% within 7 days (each hour of the horizon present).
+- Models: logistic, pooled over symbols, walk-forward by calendar year (fit on every earlier decision
+  whose label window ends before the year; test years 2021–2025). AUC, Brier score, log loss; the gain
+  in log loss of both over the statistics with a bootstrap over calendar months (all symbols of a month
+  together: falls come market-wide), 99.29% intervals; a null control with noise columns.

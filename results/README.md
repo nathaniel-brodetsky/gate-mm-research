@@ -129,3 +129,6 @@ alpha of each process by window length.
 `binance/B001_summary.csv` is `python -m mmlab.data_ingestion.binance_archive build` on the
 development months (2020-01 to 2025-12) of universe B-001 (`configs/universe_B001.json`, from
 `... universe`): one row per symbol with its first and last hour, rows and gaps in the hourly grid.
+
+`mftda/binance_explore.json` is `python -m mmlab.mftda.binance_explore explore` on the features of
+universe B-001, 2020-2025 (`... features`, cached in `data/interim/`): target 2 exploration.

@@ -30,6 +30,8 @@ def scales(n: int, smallest: int = MIN_SCALE, count: int = N_SCALES) -> NDArray[
     if largest < smallest:
         raise ValueError(f"series of {n} values is too short for scales from {smallest}")
     s = np.unique(np.round(np.geomspace(smallest, largest, count)).astype(np.int64))
+    if len(s) < 2:
+        raise ValueError(f"series of {n} values gives one scale: a slope needs two")
     return s
 
 
