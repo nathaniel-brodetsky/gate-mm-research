@@ -3,7 +3,7 @@
 Status: registered 2026-12-02, before any framework feature was computed on the test processes.
 Target 1 closed 2026-12-02 by its rule: no gain over simple statistics (findings below). Target 1b
 (long windows, amendment 1) closed 2026-12-02 by its rule: no gain either. The synthetic case for
-the framework is closed.
+the framework is closed. Real data: universe B-001 fixed (amendment 2) before any price is read.
 Targets 2–6 are fixed here in outline and each gets its full rule (an `hypotheses/H-NNN` file)
 before its data are loaded.
 
@@ -233,3 +233,19 @@ test log loss by −0.0001 nats, 99.29% interval [−0.0053, +0.0050] [синт�
 128–256 steps nor its multifractal part on windows of 2,048–4,096 steps adds information to simple
 statistics. The synthetic case for the framework is closed. Real data can still differ (heavier
 tails, non-stationarity, events these processes lack): targets 2–6 remain registered, at 1 − 0.05/7.
+
+## Amendment 2 (2026-12-02): the real-data universe B-001
+
+Written before any Binance price was read; it replaces "liquid coins" in the targets table.
+
+- Source: Binance USD-M futures hourly klines from the public archive (data.binance.vision), monthly
+  files checked against their SHA-256 files (`mmlab.data_ingestion.binance_archive`; no keys). Paths,
+  format and the S3 listing were checked on 2026-12-02 by reading two BTCUSDT files: 2020-01 has no
+  header row, 2025-12 has one; times are in milliseconds.
+- Universe B-001: every USDT-quoted symbol in the archive's monthly-klines listing (delisted contracts
+  included) whose 1h file for 2020-01 exists, i.e. the USD-M perpetuals trading in the archive's first
+  month. Contracts delisted later stay in for the months they traded. 4h and 1d bars are built from
+  the 1h bars.
+- Development data, 2020-01 to 2025-12, is downloaded now. The holdout, 2026-01 to 2026-11, is not:
+  the client refuses months from 2026-01 unless a registered hypothesis is named, and it is opened
+  only with the owner's explicit approval, once per target.
