@@ -1,0 +1,350 @@
+{
+ "config": {
+  "window": 256,
+  "workers": 2,
+  "gudhi": "3.13.0",
+  "seed": 20261202,
+  "per_class": 500,
+  "strengths": {
+   "gauss": 0.0,
+   "student": 15.0,
+   "garch": 0.06,
+   "jumps": 0.1,
+   "mrw": 0.01,
+   "regime": 1.4,
+   "fgn": 0.55
+  },
+  "boots": 2000,
+  "level": 0.9916666666666667,
+  "baseline": [
+   "std",
+   "skew",
+   "excess_kurtosis",
+   "max_abs_z",
+   "tail_share",
+   "acf1",
+   "acf2",
+   "variance_ratio8",
+   "abs_acf1",
+   "abs_acf5",
+   "abs_acf20"
+  ],
+  "framework": [
+   "h1_total",
+   "h1_max",
+   "h1_entropy",
+   "h_q-5",
+   "h_q-4",
+   "h_q-3",
+   "h_q-2",
+   "h_q-1",
+   "h_q+0",
+   "h_q+1",
+   "h_q+2",
+   "h_q+3",
+   "h_q+4",
+   "h_q+5",
+   "delta_alpha",
+   "alpha0"
+  ]
+ },
+ "results": {
+  "log_loss": {
+   "baselines": 1.6046312849482787,
+   "framework": 1.8958260324093468,
+   "both": 1.6039872709520016,
+   "null": 1.6207101816805245
+  },
+  "accuracy": {
+   "baselines": 0.38257142857142856,
+   "framework": 0.21857142857142858,
+   "both": 0.38057142857142856,
+   "null": 0.37514285714285717
+  },
+  "gain": {
+   "gain": 0.0006440139962771995,
+   "lo": -0.0059210518367636775,
+   "hi": 0.00736467582447892,
+   "p_not_positive": 0.3955
+  },
+  "null_gain": {
+   "gain": -0.016078896732245773,
+   "lo": -0.024349746056247602,
+   "hi": -0.00930265441200948,
+   "p_not_positive": 1.0
+  },
+  "framework_vs_baselines": {
+   "gain": -0.29119474746106816,
+   "lo": -0.3245678625490596,
+   "hi": -0.25747053176475526,
+   "p_not_positive": 1.0
+  },
+  "class_auc": {
+   "gauss": {
+    "baselines": 0.7738753333333334,
+    "framework": 0.6506953333333333,
+    "both": 0.773026,
+    "null": 0.767608
+   },
+   "student": {
+    "baselines": 0.730282,
+    "framework": 0.570056,
+    "both": 0.730766,
+    "null": 0.715332
+   },
+   "garch": {
+    "baselines": 0.7545533333333333,
+    "framework": 0.5556573333333333,
+    "both": 0.7555446666666666,
+    "null": 0.751032
+   },
+   "jumps": {
+    "baselines": 0.7866573333333333,
+    "framework": 0.5649026666666667,
+    "both": 0.7872893333333333,
+    "null": 0.7790766666666666
+   },
+   "mrw": {
+    "baselines": 0.7325626666666667,
+    "framework": 0.6105353333333333,
+    "both": 0.7338566666666667,
+    "null": 0.7196633333333333
+   },
+   "regime": {
+    "baselines": 0.62695,
+    "framework": 0.493462,
+    "both": 0.6225686666666667,
+    "null": 0.6219173333333333
+   },
+   "fgn": {
+    "baselines": 0.85709,
+    "framework": 0.688356,
+    "both": 0.8563346666666667,
+    "null": 0.856896
+   }
+  },
+  "class_log_loss": {
+   "gauss": {
+    "baselines": 1.5843471181676312,
+    "framework": 1.8301378925771683,
+    "both": 1.5816530647733569,
+    "null": 1.5976451423077243
+   },
+   "student": {
+    "baselines": 1.6818020243531213,
+    "framework": 1.9239602451478468,
+    "both": 1.6821927589424428,
+    "null": 1.7078115853115874
+   },
+   "garch": {
+    "baselines": 1.6313849919430468,
+    "framework": 1.941523471230571,
+    "both": 1.6279353841729507,
+    "null": 1.6408895531383416
+   },
+   "jumps": {
+    "baselines": 1.5150559202213771,
+    "framework": 1.9277904052003967,
+    "both": 1.5079083269376385,
+    "null": 1.543358725540227
+   },
+   "mrw": {
+    "baselines": 1.678592973049431,
+    "framework": 1.9002079052306404,
+    "both": 1.6790352075683592,
+    "null": 1.7004375151661604
+   },
+   "regime": {
+    "baselines": 1.8555376568050115,
+    "framework": 1.9588264032434954,
+    "both": 1.8605681229033306,
+    "null": 1.8638470262057443
+   },
+   "fgn": {
+    "baselines": 1.2856983100983317,
+    "framework": 1.78833590423531,
+    "both": 1.288618031365931,
+    "null": 1.2909817240938866
+   }
+  },
+  "confusion_both": [
+   [
+    207,
+    48,
+    63,
+    27,
+    14,
+    27,
+    114
+   ],
+   [
+    67,
+    152,
+    45,
+    91,
+    69,
+    22,
+    54
+   ],
+   [
+    75,
+    24,
+    212,
+    13,
+    94,
+    24,
+    58
+   ],
+   [
+    70,
+    75,
+    28,
+    237,
+    32,
+    15,
+    43
+   ],
+   [
+    39,
+    66,
+    91,
+    54,
+    170,
+    44,
+    36
+   ],
+   [
+    94,
+    50,
+    111,
+    44,
+    100,
+    41,
+    60
+   ],
+   [
+    52,
+    35,
+    48,
+    20,
+    13,
+    19,
+    313
+   ]
+  ],
+  "confusion_baselines": [
+   [
+    215,
+    49,
+    63,
+    22,
+    14,
+    22,
+    115
+   ],
+   [
+    61,
+    157,
+    47,
+    94,
+    57,
+    23,
+    61
+   ],
+   [
+    73,
+    29,
+    219,
+    13,
+    92,
+    18,
+    56
+   ],
+   [
+    68,
+    71,
+    33,
+    238,
+    35,
+    13,
+    42
+   ],
+   [
+    41,
+    72,
+    98,
+    59,
+    156,
+    44,
+    30
+   ],
+   [
+    89,
+    43,
+    120,
+    53,
+    99,
+    35,
+    61
+   ],
+   [
+    58,
+    32,
+    46,
+    17,
+    14,
+    14,
+    319
+   ]
+  ],
+  "diagnostics": {
+   "gauss": {
+    "delta_alpha_mean": 0.2728685437453246,
+    "delta_alpha_sd": 0.14703677278025232,
+    "spearman_delta_alpha_std": 0.04458181032724131,
+    "delta_alpha_auc_vs_gauss": NaN
+   },
+   "student": {
+    "delta_alpha_mean": 0.3028097819471017,
+    "delta_alpha_sd": 0.1627938379475162,
+    "spearman_delta_alpha_std": 0.06278434713738854,
+    "delta_alpha_auc_vs_gauss": 0.549132
+   },
+   "garch": {
+    "delta_alpha_mean": 0.3321515521081343,
+    "delta_alpha_sd": 0.1637112198391921,
+    "spearman_delta_alpha_std": 0.016895395581582328,
+    "delta_alpha_auc_vs_gauss": 0.603608
+   },
+   "jumps": {
+    "delta_alpha_mean": 0.3180410727887995,
+    "delta_alpha_sd": 0.16451042612618158,
+    "spearman_delta_alpha_std": 0.15743410173640693,
+    "delta_alpha_auc_vs_gauss": 0.575852
+   },
+   "mrw": {
+    "delta_alpha_mean": 0.3550950793626137,
+    "delta_alpha_sd": 0.16918261367363338,
+    "spearman_delta_alpha_std": 0.053334741338965354,
+    "delta_alpha_auc_vs_gauss": 0.639148
+   },
+   "regime": {
+    "delta_alpha_mean": 0.3330075722622167,
+    "delta_alpha_sd": 0.17283614182536094,
+    "spearman_delta_alpha_std": -0.010955755823023291,
+    "delta_alpha_auc_vs_gauss": 0.599772
+   },
+   "fgn": {
+    "delta_alpha_mean": 0.2899957934073603,
+    "delta_alpha_sd": 0.14932732112970787,
+    "spearman_delta_alpha_std": -0.01773827895311581,
+    "delta_alpha_auc_vs_gauss": 0.533104
+   }
+  }
+ },
+ "decision": {
+  "rule": "gain >= 0.02 nats and the 0.9917 interval above 0, at 256 steps",
+  "deciding": true,
+  "passes": false
+ }
+}

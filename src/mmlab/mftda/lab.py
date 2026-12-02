@@ -16,6 +16,7 @@ Usage:
     python -m mmlab.mftda.lab --calibrate                       # strengths, on the baselines alone
     python -m mmlab.mftda.lab --workers 2 --out results/mftda/synthetic_256.json
     python -m mmlab.mftda.lab --window 128 --workers 2 --out results/mftda/synthetic_128.json
+    python -m mmlab.mftda.lab --finite-size --workers 2 --out results/mftda/finite_size.json
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from scipy.optimize import minimize
 from scipy.stats import spearmanr
 
 from mmlab.mftda import features as ft
+from mmlab.mftda import multifractal as mf
 from mmlab.mftda import processes as pr
 from mmlab.topology.regime_lab import auc
 
@@ -62,6 +64,9 @@ MIN_GAIN = 0.02
 LEVEL = 1.0 - 0.05 / 6
 BOOTS = 2000
 MODELS = ("baselines", "framework", "both", "null")
+CHAOS_THRESHOLD = 0.85  # the lower end of the 2025 description's chaos threshold (0.85-0.90)
+FINITE_SIZE_LENGTHS = (128, 256, 512, 1024, 4096)
+FINITE_SIZE_WINDOWS = 300
 
 
 def draw(
@@ -200,6 +205,33 @@ def diagnostics(xf: F, xb: F, y: Ints, kinds: Sequence[str]) -> dict[str, Any]:
     return out
 
 
+def _delta_alpha(r: F) -> float:
+    return mf.width_and_peak(mf.QS, mf.hurst(r))[0]
+
+
+def finite_size(seed: int, lengths: Sequence[int], windows: int, workers: int) -> dict[str, Any]:
+    """Delta alpha of each process by window length: mean, quantiles, share above CHAOS_THRESHOLD."""
+    out: dict[str, Any] = {}
+    for n in lengths:
+        w, y = draw(seed, pr.KINDS, windows, n, pr.STRENGTHS)
+        if workers <= 1:
+            da = np.array([_delta_alpha(r) for r in w])
+        else:
+            with ProcessPoolExecutor(workers) as ex:
+                da = np.array(list(ex.map(_delta_alpha, w, chunksize=50)))
+        out[str(n)] = {
+            kind: {
+                "mean": float(np.mean(da[y == k])),
+                "q50": float(np.quantile(da[y == k], 0.5)),
+                "q90": float(np.quantile(da[y == k], 0.9)),
+                "q99": float(np.quantile(da[y == k], 0.99)),
+                "share_above_threshold": float(np.mean(da[y == k] > CHAOS_THRESHOLD)),
+            }
+            for k, kind in enumerate(pr.KINDS)
+        }
+    return out
+
+
 def run(seed: int, per_class: int, n: int, workers: int, boots: int) -> dict[str, Any]:
     kinds = pr.KINDS
     k = len(kinds)
@@ -251,6 +283,16 @@ def decide(res: dict[str, Any], window: int) -> dict[str, Any]:
 
 
 def compact(res: dict[str, Any]) -> str:
+    if "finite_size" in res:
+        lines = [f"Delta alpha by window length: mean / 90% / 99% quantile / share above {CHAOS_THRESHOLD}"]
+        lines.append("length  " + "  ".join(f"{k:>22}" for k in pr.KINDS))
+        for n, by_kind in res["finite_size"].items():
+            row = [
+                f"{c['mean']:.2f}/{c['q90']:.2f}/{c['q99']:.2f}/{c['share_above_threshold']:.3f}"
+                for c in by_kind.values()
+            ]
+            lines.append(f"{n:>6}  " + "  ".join(f"{x:>22}" for x in row))
+        return "\n".join(lines)
     if "calibration" in res:
         lines = ["class     strength:AUC vs gauss (baselines)            chosen"]
         for kind, c in res["calibration"].items():
@@ -290,6 +332,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         description="Synthetic test of the MF-TDA framework against simple statistics."
     )
     p.add_argument("--calibrate", action="store_true", help="set strengths on the baselines alone")
+    p.add_argument("--finite-size", action="store_true", help="Delta alpha of each process by window length")
     p.add_argument("--window", type=int, default=WINDOW)
     p.add_argument("--per-class", type=int, default=None)
     p.add_argument("--seed", type=int, default=None)
@@ -298,11 +341,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--out")
     a = p.parse_args(argv)
     config: dict[str, Any] = {"window": a.window, "workers": a.workers, "gudhi": version("gudhi")}
-    if a.calibrate:
+    if a.finite_size:
+        seed = SEED + 10 if a.seed is None else a.seed
+        per = FINITE_SIZE_WINDOWS if a.per_class is None else a.per_class
+        config |= {
+            "seed": seed,
+            "per_class": per,
+            "lengths": list(FINITE_SIZE_LENGTHS),
+            "strengths": pr.STRENGTHS,
+        }
+        del config["window"]
+        res: dict[str, Any] = {
+            "config": config,
+            "finite_size": finite_size(seed, FINITE_SIZE_LENGTHS, per, a.workers),
+        }
+    elif a.calibrate:
         seed = CALIBRATION_SEED if a.seed is None else a.seed
         per = CALIBRATION_PER_CLASS if a.per_class is None else a.per_class
         config |= {"seed": seed, "per_class": per, "target_auc": TARGET_AUC}
-        res: dict[str, Any] = {"config": config, "calibration": calibrate(seed, per, a.window, a.workers)}
+        res = {"config": config, "calibration": calibrate(seed, per, a.window, a.workers)}
     else:
         seed = SEED if a.seed is None else a.seed
         per = PER_CLASS if a.per_class is None else a.per_class

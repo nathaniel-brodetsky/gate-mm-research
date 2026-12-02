@@ -1,8 +1,9 @@
 # The MF-TDA framework: where does it add information? (pre-registration)
 
 Status: registered 2026-12-02, before any framework feature was computed on the test processes.
-Target 1 runs first; targets 2–6 are fixed here in outline and each gets its full rule (an
-`hypotheses/H-NNN` file) before its data are loaded.
+Target 1 closed 2026-12-02 by its rule: no gain over simple statistics (findings at the end).
+Targets 2–6 are fixed here in outline and each gets its full rule (an `hypotheses/H-NNN` file)
+before its data are loaded.
 
 ## Origin
 
@@ -115,3 +116,53 @@ What the outcomes mean:
   processes where the gain sits say which real-data targets to expect most from.
 - Fails: on processes whose mechanism is known, the vector adds nothing to simple statistics; targets
   2–6 still run as registered, with low expectations.
+
+## Target 1: findings (2026-12-02)
+
+Runs, all reported (`results/mftda/`): the deciding run at 256 steps (`synthetic_256.json`; a serial
+rerun gives the same file), the 128-step check (`synthetic_128.json`) and the finite-size table of
+Delta alpha (`finite_size.json`, `--finite-size`: 300 windows per process and length, seed 20261212).
+
+**Rule: fails.** At 256 steps, adding the 16 framework features to the 11 statistics changes the test
+log loss by +0.0006 nats, 99.17% interval [−0.0059, +0.0074] (needed: at least 0.02 and above 0)
+[синтетика]. Accuracy goes from 0.383 to 0.381 (chance: 0.143).
+
+| model (256 steps) | test log loss | accuracy |
+|---|---|---|
+| the 11 statistics | 1.6046 | 0.383 |
+| the 16 framework features | 1.8958 | 0.219 |
+| both | 1.6040 | 0.381 |
+| null control: statistics + 16 noise columns | 1.6207 | 0.375 |
+
+- The null control works: 16 noise columns cost 0.016 nats [0.009, 0.024]. The framework's columns
+  are not pure noise (they win back that cost) but add nothing the statistics do not already carry.
+  Alone they lose 0.291 nats [0.258, 0.325] to the statistics.
+- By process, the one-vs-rest AUC moves by −0.004 to +0.001. There is no process where the framework
+  helps, including the two it is built for: the multifractal random walk (0.733 → 0.734) and
+  fractional Gaussian noise (0.857 → 0.856).
+- At 128 steps: −0.0020 nats [−0.0068, +0.0027].
+
+**Delta alpha.** At 256 steps it averages 0.27 (sd 0.15) on iid Gaussian windows and 0.29–0.36 on the
+others; alone it tells a process from Gaussian noise with an AUC of 0.53–0.64 (best: the
+multifractal random walk). Within a process its rank correlation with the window's standard deviation
+is −0.02 to +0.16: it is not a disguised volatility measure here, it is mostly estimation noise.
+
+| window | iid Gaussian: mean | 99% quantile | share above 0.85 | MRW: mean | share above 0.85 |
+|---|---|---|---|---|---|
+| 128 | 0.38 | 0.98 | 3.0% | 0.47 | 9.7% |
+| 256 | 0.28 | 0.66 | 0% | 0.37 | 0.7% |
+| 512 | 0.22 | 0.47 | 0% | 0.29 | 0% |
+| 1,024 | 0.17 | 0.35 | 0% | 0.26 | 0% |
+| 4,096 | 0.13 | 0.23 | 0% | 0.21 | 0% |
+
+Most of the width at the lengths a filter uses is finite-size bias: it shrinks with the window even
+for iid noise, and the processes separate only at long windows (at 4,096 steps GARCH and the MRW
+average 0.22 and 0.21 against 0.13). A chaos threshold of 0.85 either fires on noise (3% of pure-noise
+windows at 128 steps) or is never reached by these processes (256 steps and more). If it fired in the
+2025 runs, what triggered it is something these processes lack (heavier tails, non-stationarity) or
+short windows; targets 2–5 can tell which.
+
+**What this means.** At the window lengths a regime filter uses, the framework's vector re-measures,
+with more noise, what simple statistics measure. Target 1 is closed. Targets 2–6 stay registered, with
+low expectations. Open, not run (it needs its own registration first): windows of 2,048 steps and
+more, where Delta alpha starts to separate mechanisms (minute returns over days, for instance).

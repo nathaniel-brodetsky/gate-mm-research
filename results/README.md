@@ -115,3 +115,7 @@ book, trades and hourly checks).
 `mftda/calibration_256.json` is `python -m mmlab.mftda.lab --calibrate`: the strength of each synthetic
 process of target 1 ([mftda-plan](../docs/mftda-plan.md)) set on the baselines alone, before any
 framework feature was computed on those processes.
+
+`mftda/synthetic_256.json` and `mftda/synthetic_128.json` are `python -m mmlab.mftda.lab` at 256 steps
+(the deciding run of target 1) and `--window 128`; `mftda/finite_size.json` is `--finite-size`: Delta
+alpha of each process by window length.

@@ -9,6 +9,7 @@ import pytest
 
 from mmlab.mftda import features as ft
 from mmlab.mftda import lab
+from mmlab.mftda import multifractal as mf
 from mmlab.mftda import processes as pr
 
 
@@ -211,3 +212,22 @@ def test_run_and_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert saved["config"]["strengths"] == pr.STRENGTHS
     assert saved["decision"]["deciding"] is False
     assert "decision:" in lab.compact(saved)
+
+
+def test_finite_size(tmp_path: Path) -> None:
+    out = lab.finite_size(2, (64, 128), 6, 1)
+    assert set(out) == {"64", "128"}
+    assert set(out["64"]) == set(pr.KINDS)
+    w, y = lab.draw(2, pr.KINDS, 6, 64, pr.STRENGTHS)
+    da = np.array([mf.width_and_peak(mf.QS, mf.hurst(r))[0] for r in w[y == 4]])
+    c = out["64"]["mrw"]
+    assert c["mean"] == pytest.approx(np.mean(da))
+    assert c["q90"] == pytest.approx(np.quantile(da, 0.9))
+    assert c["q99"] == pytest.approx(np.quantile(da, 0.99))
+    assert c["share_above_threshold"] == pytest.approx(np.mean(da > lab.CHAOS_THRESHOLD))
+    assert lab.finite_size(2, (64,), 6, 2)["64"] == out["64"]
+    f = tmp_path / "f.json"
+    assert lab.main(["--finite-size", "--per-class", "4", "--workers", "1", "--out", str(f)]) == 0
+    saved = json.loads(f.read_text())
+    assert list(saved["finite_size"]) == [str(n) for n in lab.FINITE_SIZE_LENGTHS]
+    assert "Delta alpha by window length" in lab.compact(saved)
