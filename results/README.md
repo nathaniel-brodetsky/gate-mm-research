@@ -122,3 +122,6 @@ alpha of each process by window length.
 
 `mftda/calibration_2048.json` is `python -m mmlab.mftda.long_lab --calibrate`: the strengths of target
 1b (amendment 1 of [mftda-plan](../docs/mftda-plan.md)) set on the 14 statistics alone.
+
+`mftda/long_2048.json` and `mftda/long_4096.json` are `python -m mmlab.mftda.long_lab` at 2,048 steps
+(the deciding run of target 1b) and `--window 4096`.

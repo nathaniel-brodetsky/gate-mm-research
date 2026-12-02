@@ -2,7 +2,8 @@
 
 Status: registered 2026-12-02, before any framework feature was computed on the test processes.
 Target 1 closed 2026-12-02 by its rule: no gain over simple statistics (findings below). Target 1b
-(long windows, amendment 1) registered 2026-12-02 before its run.
+(long windows, amendment 1) closed 2026-12-02 by its rule: no gain either. The synthetic case for
+the framework is closed.
 Targets 2–6 are fixed here in outline and each gets its full rule (an `hypotheses/H-NNN` file)
 before its data are loaded.
 
@@ -200,3 +201,35 @@ not pass.
 - Passes: a long-window target on real data goes first among targets 2–5 (minute or hourly returns).
 - Fails: the multifractal part adds nothing even where Delta alpha separates the processes; the
   synthetic case for the framework is closed.
+
+## Target 1b: findings (2026-12-02)
+
+Runs (`results/mftda/`): the deciding run at 2,048 steps (`long_2048.json`; a serial rerun gives the
+same file) and the 4,096-step check (`long_4096.json`).
+
+**Rule: fails.** At 2,048 steps, adding the 13 multifractal features to the 14 statistics changes the
+test log loss by −0.0001 nats, 99.29% interval [−0.0053, +0.0050] [синтетика].
+
+| model | 2,048 steps: log loss | accuracy | 4,096 steps: log loss | accuracy |
+|---|---|---|---|---|
+| the 14 statistics | 1.5856 | 0.380 | 1.3146 | 0.488 |
+| the 13 multifractal features | 1.9162 | 0.198 | 1.9008 | 0.204 |
+| both | 1.5857 | 0.379 | 1.3122 | 0.490 |
+| null control: 14 statistics + 13 noise columns | 1.5919 | 0.373 | 1.3245 | 0.486 |
+| the 11 statistics of target 1 | 1.5936 | 0.372 | 1.3285 | 0.480 |
+| the 11 statistics + the multifractal features | 1.5882 | 0.381 | 1.3194 | 0.487 |
+
+- By process, the one-vs-rest AUC moves by −0.002 to +0.002 at 2,048 steps (−0.003 to +0.002 at
+  4,096).
+- At 4,096 steps the gain is +0.0024 [−0.0025, +0.0074].
+- Over the 11 short-lag statistics of target 1 the multifractal features do add a little: +0.0053
+  [−0.0004, +0.0110] at 2,048 steps and +0.0091 [+0.0031, +0.0147] at 4,096, below 0.02 in both. Three
+  more simple statistics (|returns| autocorrelation at lags 50 and 200, variance ratio at 64) take all
+  of it: what MF-DFA sees on long windows is long-lag dependence that plain autocorrelations see too.
+- At strengths where the 14 statistics reach an AUC of about 0.80, Delta alpha alone tells a process
+  from Gaussian noise with an AUC of 0.50–0.58 (0.52–0.61 at 4,096 steps).
+
+**What this means.** On processes whose mechanism is known, neither the full vector on windows of
+128–256 steps nor its multifractal part on windows of 2,048–4,096 steps adds information to simple
+statistics. The synthetic case for the framework is closed. Real data can still differ (heavier
+tails, non-stationarity, events these processes lack): targets 2–6 remain registered, at 1 − 0.05/7.

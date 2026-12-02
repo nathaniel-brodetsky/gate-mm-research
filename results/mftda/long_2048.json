@@ -1,0 +1,185 @@
+{
+ "config": {
+  "window": 2048,
+  "workers": 2,
+  "seed": 20261204,
+  "per_class": 500,
+  "strengths": {
+   "gauss": 0.0,
+   "student": 40.0,
+   "garch": 0.015,
+   "jumps": 0.03,
+   "mrw": 0.002,
+   "regime": 1.2,
+   "fgn": 0.52
+  },
+  "boots": 2000,
+  "level": 0.9928571428571429,
+  "baseline": [
+   "std",
+   "skew",
+   "excess_kurtosis",
+   "max_abs_z",
+   "tail_share",
+   "acf1",
+   "acf2",
+   "variance_ratio8",
+   "abs_acf1",
+   "abs_acf5",
+   "abs_acf20",
+   "abs_acf50",
+   "abs_acf200",
+   "variance_ratio64"
+  ],
+  "multifractal": [
+   "h_q-5",
+   "h_q-4",
+   "h_q-3",
+   "h_q-2",
+   "h_q-1",
+   "h_q+0",
+   "h_q+1",
+   "h_q+2",
+   "h_q+3",
+   "h_q+4",
+   "h_q+5",
+   "delta_alpha",
+   "alpha0"
+  ]
+ },
+ "results": {
+  "log_loss": {
+   "baselines": 1.5856309408536136,
+   "multifractal": 1.9161932177191618,
+   "both": 1.5857493616028915,
+   "null": 1.5918509887281327,
+   "short_baselines": 1.59357352062864,
+   "short_both": 1.5882403609807016
+  },
+  "accuracy": {
+   "baselines": 0.3802857142857143,
+   "multifractal": 0.1982857142857143,
+   "both": 0.37942857142857145,
+   "null": 0.37257142857142855,
+   "short_baselines": 0.3722857142857143,
+   "short_both": 0.3811428571428571
+  },
+  "gain": {
+   "gain": -0.00011842074927784491,
+   "lo": -0.005253462245621535,
+   "hi": 0.005003452202850305,
+   "p_not_positive": 0.536
+  },
+  "null_gain": {
+   "gain": -0.006220047874519072,
+   "lo": -0.012789472649755074,
+   "hi": 0.0003541130797359883,
+   "p_not_positive": 0.9945
+  },
+  "multifractal_vs_baselines": {
+   "gain": -0.3305622768655484,
+   "lo": -0.3646066701360078,
+   "hi": -0.29936681316286384,
+   "p_not_positive": 1.0
+  },
+  "short_gain": {
+   "gain": 0.005333159647938424,
+   "lo": -0.00043960652269930175,
+   "hi": 0.011005535240519709,
+   "p_not_positive": 0.0065
+  },
+  "class_auc": {
+   "gauss": {
+    "baselines": 0.7875786666666666,
+    "multifractal": 0.5602546666666667,
+    "both": 0.785874,
+    "null": 0.7838573333333333,
+    "short_baselines": 0.7836673333333334,
+    "short_both": 0.783558
+   },
+   "student": {
+    "baselines": 0.7807086666666667,
+    "multifractal": 0.5484946666666667,
+    "both": 0.7812046666666667,
+    "null": 0.777144,
+    "short_baselines": 0.7786073333333333,
+    "short_both": 0.7817353333333333
+   },
+   "garch": {
+    "baselines": 0.7614553333333334,
+    "multifractal": 0.535198,
+    "both": 0.7597113333333333,
+    "null": 0.762188,
+    "short_baselines": 0.7615426666666667,
+    "short_both": 0.7610033333333334
+   },
+   "jumps": {
+    "baselines": 0.7274986666666666,
+    "multifractal": 0.5437286666666666,
+    "both": 0.725646,
+    "null": 0.7265313333333333,
+    "short_baselines": 0.7285453333333334,
+    "short_both": 0.7266033333333334
+   },
+   "mrw": {
+    "baselines": 0.767656,
+    "multifractal": 0.5608766666666667,
+    "both": 0.767608,
+    "null": 0.76077,
+    "short_baselines": 0.7622286666666667,
+    "short_both": 0.76174
+   },
+   "regime": {
+    "baselines": 0.62929,
+    "multifractal": 0.5429833333333334,
+    "both": 0.6311286666666667,
+    "null": 0.6289453333333334,
+    "short_baselines": 0.6315973333333333,
+    "short_both": 0.6332126666666666
+   },
+   "fgn": {
+    "baselines": 0.8782966666666666,
+    "multifractal": 0.6795926666666666,
+    "both": 0.8800586666666667,
+    "null": 0.8759553333333333,
+    "short_baselines": 0.8722213333333333,
+    "short_both": 0.879336
+   }
+  },
+  "delta_alpha": {
+   "gauss": {
+    "mean": 0.1493288417840948,
+    "auc_vs_gauss": NaN
+   },
+   "student": {
+    "mean": 0.15429770141492236,
+    "auc_vs_gauss": 0.523852
+   },
+   "garch": {
+    "mean": 0.16041601889733142,
+    "auc_vs_gauss": 0.546392
+   },
+   "jumps": {
+    "mean": 0.15296243700070447,
+    "auc_vs_gauss": 0.51426
+   },
+   "mrw": {
+    "mean": 0.16591863008002863,
+    "auc_vs_gauss": 0.577584
+   },
+   "regime": {
+    "mean": 0.1645173043139374,
+    "auc_vs_gauss": 0.564872
+   },
+   "fgn": {
+    "mean": 0.14882921194101464,
+    "auc_vs_gauss": 0.49596
+   }
+  }
+ },
+ "decision": {
+  "rule": "gain >= 0.02 nats and the 0.9929 interval above 0, at 2048 steps",
+  "deciding": true,
+  "passes": false
+ }
+}
