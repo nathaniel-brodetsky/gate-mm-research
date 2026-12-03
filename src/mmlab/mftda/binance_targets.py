@@ -121,14 +121,19 @@ def har_rows(panel: dict[str, F], times: Ints, end_ms: int = be.DEV_END_MS) -> t
 
 
 def fit_ridge(x: F, y: F, lam: float) -> tuple[F, F, F, float]:
-    """Ridge on standardised columns (intercept free); returns (mean, sd, coefficients, residual var)."""
+    """Ridge on standardised columns (intercept free); returns (mean, sd, coefficients, residual var).
+
+    Solved as least squares on rows augmented by sqrt(lam n) times the identity (the penalised
+    columns), so a constant or duplicated column, or lam = 0, gives the minimum-norm solution
+    instead of a singular system."""
     mu = x.mean(axis=0)
     sd = x.std(axis=0)
     sd[sd == 0] = 1.0
     z = np.column_stack([np.ones(len(x)), (x - mu) / sd])
-    pen = lam * len(x) * np.eye(z.shape[1])
-    pen[0, 0] = 0.0
-    beta = np.linalg.solve(z.T @ z + pen, z.T @ y)
+    p = z.shape[1] - 1
+    a = np.vstack([z, np.column_stack([np.zeros(p), math.sqrt(lam * len(x)) * np.eye(p)])])
+    b = np.concatenate([y, np.zeros(p)])
+    beta = np.linalg.lstsq(a, b, rcond=None)[0]
     res = y - z @ beta
     return mu, sd, beta, float(np.mean(res * res))
 

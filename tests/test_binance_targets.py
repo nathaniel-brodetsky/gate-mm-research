@@ -73,6 +73,18 @@ def test_ridge_and_qlike() -> None:
     assert m[3] == pytest.approx(0.01, rel=0.2)
     flat = bt.fit_ridge(x, y, 1e6)
     np.testing.assert_allclose(bt.predict_ridge(flat, x), y.mean(), atol=1e-3)  # the intercept is not shrunk
+    ridge = bt.fit_ridge(x, y, 0.3)  # the augmented least squares equals the normal equations
+    z = np.column_stack([np.ones(500), (x - x.mean(0)) / x.std(0)])
+    pen = 0.3 * 500 * np.eye(3)
+    pen[0, 0] = 0.0
+    np.testing.assert_allclose(ridge[2], np.linalg.solve(z.T @ z + pen, z.T @ y), atol=1e-10)
+    bad = np.column_stack([x, np.zeros(500), x[:, 0]])  # a constant and a duplicated column
+    for lam in (0.0, 0.1):
+        m2 = bt.fit_ridge(bad, y, lam)  # no singular system
+        assert np.all(np.isfinite(m2[2]))
+    np.testing.assert_allclose(
+        bt.predict_ridge(bt.fit_ridge(bad, y, 0.0), bad), bt.predict_ridge(m, x), atol=1e-8
+    )
     assert bt.qlike(np.array([2.0]), np.array([2.0]))[0] == pytest.approx(0.0)
     assert bt.qlike(np.array([1.0]), np.array([2.0]))[0] == pytest.approx(0.5 - math.log(0.5) - 1)
 
