@@ -326,3 +326,30 @@ Same features and decisions as target 2; nothing reads 2026.
   and maximum drawdown, the chaos-minus-volatility differences with a bootstrap over calendar months.
   Delta alpha itself is reported too: its quantiles on real windows, how often it exceeds 0.85, and
   its rank correlation with EWMA volatility.
+
+### Targets 3 and 5: findings (2026-12-03)
+
+From `results/mftda/binance_vol.json` and `binance_filter.json` [бэктест]:
+
+- Target 3, volatility: no gain. With 4h windows HAR-RV scores a QLIKE of 0.2853 and HAR plus the
+  framework 0.2815 (+0.0038, 99.29% interval [−0.0144, +0.0255]); with 1d windows every addition does
+  worse than HAR alone (framework −0.0121 [−0.0387, +0.0054]). Added to HAR plus the statistics, the
+  framework makes things worse with both window kinds (−0.0042 and −0.0116).
+- Delta alpha on real windows is far wider than on the synthetic processes: median 0.62 (4h windows)
+  and 0.58 (1d), 90% quantile 0.94 and 0.89; 17.8% and 13.0% of windows are above 0.85. Its rank
+  correlation with EWMA volatility is −0.05 and −0.19: it is not a disguised volatility measure.
+- Target 5, the chaos filter, 12 variants (two bases, three thresholds, two window kinds): its
+  Sharpe ratio exceeds the volatility filter's at the same cash share in all 12 (by +0.08 to +0.29),
+  no interval excluding 0. It does not cut drawdowns: the portfolio still falls 67–82% (82% unfiltered),
+  while inside the trend rule the volatility filter falls 50–62%. Against random filters its Sharpe
+  ranks high (56–97% of draws), but those random filters switched daily and paid turnover the chaos
+  filter does not: they are replaced by the chaos filter's own spells shifted in time (`rotate`).
+
+## Target 7: three-class direction (`binance_targets direction`)
+
+The 2025 description's own task, asked for on 2026-12-03: down / middle / up for the next 1 and 7 days,
+cut at each contract's terciles of its earlier years (so about a third each, chance 33.3%), predicted
+by multinomial logistic regression on the 13 statistics, the 16 framework features, or both, each at
+its best ridge of 0.001, 0.1, 1, 10; walk-forward by year 2021–2025; accuracy over chance and the
+differences between models with the month bootstrap at 99.29%. Exploration on the development years
+only.

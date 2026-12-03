@@ -139,3 +139,7 @@ the framework against the statistics alone and against a constant forecast, over
 `mftda/binance_vol.json` and `mftda/binance_filter.json` are `python -m mmlab.mftda.binance_targets vol`
 and `... filter` on the features of B-001 (2020-2025): targets 3 (volatility forecasts against HAR-RV)
 and 5 (the chaos filter against a volatility filter and random filters).
+
+`mftda/binance_direction.json` is `python -m mmlab.mftda.binance_targets direction`: target 7, three
+classes of the next return. `binance_filter.json` was re-run on 2026-12-03 with the time-shifted random
+filters added.

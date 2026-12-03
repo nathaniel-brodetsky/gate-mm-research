@@ -226,6 +226,72 @@ def test_filter_target(small: tuple[pl.DataFrame, Path]) -> None:
     assert -1.0 <= d0["spearman_with_vol_pooled"] <= 1.0
     out = bt.compact_filter(res)
     assert "chaos - vol" in out
+    assert "rotated median" in out
+    for base in ("hold", "trend"):
+        assert 0.0 <= c[base]["q80"]["chaos_sharpe_rank_among_rotated"] <= 1.0
+
+
+def test_rotate_keeps_spells_and_share() -> None:
+    rng = np.random.default_rng(0)
+    cash = np.zeros((30, 2), dtype=bool)
+    cash[5:9, 0] = True
+    cash[20:22, 1] = True
+    seen = set()
+    for _ in range(20):
+        r = bt.rotate(cash, rng)
+        assert r.sum(axis=0).tolist() == [4, 2]
+        col = np.flatnonzero(r[:, 0])
+        assert len(col) == 4
+        inside = set(col.tolist())
+        assert sum((c + 1) % 30 in inside for c in inside) == 3  # one spell of 4 days (circularly)
+        seen.add(int(col[0]))
+    assert len(seen) > 5  # the spells move
+
+
+def test_terciles() -> None:
+    r = np.concatenate([np.arange(90.0), 10 * np.arange(90.0)])
+    sym = np.repeat([0, 1], 90)
+    train = np.tile(np.arange(90) < 60, 2)
+    y = bt.terciles(r, sym, train)
+    assert np.bincount(y[:60]).tolist() == [20, 20, 20]  # balanced on each symbol's own training rows
+    assert np.bincount(y[90:150]).tolist() == [20, 20, 20]
+    assert np.all(y[60:90] == 2)  # later rows above the training range
+    few = bt.terciles(r, sym, np.tile(np.arange(90) < 30, 2))
+    assert np.all(few == -1)  # fewer than 60 training rows
+
+
+def test_direction_target(small: tuple[pl.DataFrame, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    df, proc = small
+    monkeypatch.setattr(bt, "MIN_TRAIN_PER_SYMBOL", 30)
+    t, sym, xb, _, r = bt.direction_rows(df, proc, "1d", 7)
+    assert set(np.unique(sym)) == {0, 1}
+    h = be.hourly(proc / "AUSDT.parquet")
+    close = dict(zip(h["open_time"].to_numpy().tolist(), h["close"].to_numpy(), strict=True))
+    j = int(np.flatnonzero(sym == 0)[10])
+    d = int(t[j])
+    assert r[j] == pytest.approx(math.log(close[d + 7 * D - H] / close[d - H]))  # decision close to 7 days on
+    assert np.all(t + 7 * D <= be.DEV_END_MS)
+    res = bt.direction_target(df, proc, boots=20)
+    c = res["cells"]["1d 1d"]
+    assert c["decisions"] > 50
+    assert sum(c["class_shares"]) == c["decisions"]
+    for m in bt.DIRECTION_MODELS:
+        best = c["ridge"][str(c["best_ridge"][m])][m]
+        assert best["log_loss"] == min(c["ridge"][str(lam)][m]["log_loss"] for lam in be.L2_GRID)
+        assert c[f"{m}_accuracy_over_chance"]["gain"] == pytest.approx(best["accuracy"] - 1 / 3)
+    acc = {m: c["ridge"][str(c["best_ridge"][m])][m]["accuracy"] for m in bt.DIRECTION_MODELS}
+    assert c["framework_minus_stats_accuracy"]["gain"] == pytest.approx(acc["framework"] - acc["stats"])
+    assert c["constant"]["log_loss"] == pytest.approx(
+        math.log(3), abs=0.05
+    )  # training shares are about a third each
+    assert "target 7" in bt.compact_direction(res)
+    p, labels = bt.walk_forward_direction(t, sym, xb, r, 7, 0.1, years=(2021,))
+    test = labels >= 0
+    assert np.all(t[test] >= be.year_start_ms(2021))
+    np.testing.assert_allclose(p[test].sum(axis=1), 1.0)
+    train = t + 7 * D <= be.year_start_ms(2021)
+    want = bt.terciles(r, sym, train)
+    np.testing.assert_array_equal(labels[test], want[test])  # labels cut at the training terciles
 
 
 def test_main(small: tuple[pl.DataFrame, Path], tmp_path: Path) -> None:
@@ -240,6 +306,9 @@ def test_main(small: tuple[pl.DataFrame, Path], tmp_path: Path) -> None:
         bt.main(["filter", str(feats), str(proc), "--boots", "10", "--draws", "3", "--out", str(out2)]) == 0
     )
     assert json.loads(out2.read_text())["cost"] == bt.COST
+    out3 = tmp_path / "d.json"
+    assert bt.main(["direction", str(feats), str(proc), "--boots", "10", "--out", str(out3)]) == 0
+    assert "cells" in json.loads(out3.read_text())
     late = tmp_path / "late.parquet"
     df.with_columns(pl.lit(be.DEV_END_MS).alias("t_ms")).write_parquet(late)
     with pytest.raises(SystemExit, match="holdout"):
