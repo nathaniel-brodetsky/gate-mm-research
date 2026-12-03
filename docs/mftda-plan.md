@@ -376,3 +376,24 @@ framework (whose linear models cannot form the ratio of two of its columns); on 
 of target 2 and the four direction cells of target 7, with the direction split into sign (up against
 down among the extreme classes, against 50%) and size (AUC of the extreme classes against the middle).
 Exploration only; anything it finds is registered and tested on 2026 before it counts.
+
+### E(D) / Delta alpha: findings (2026-12-03)
+
+From `results/mftda/binance_ratio.json` [бэктест]:
+
+- The ratio is Delta alpha turned upside down: its rank correlation with Delta alpha is −0.998 for
+  both window kinds, with the entropy +0.22 (4h windows) and +0.07 (1d). The H1 entropy barely moves
+  from window to window; the denominator decides.
+- Drawdown risk: alone it scores no better than a constant forecast (AUC 0.49–0.57); added to the
+  statistics or to the framework it moves the log loss by −0.0008 to 0.0000 nats.
+- Three classes split into sign and size: among the decisions whose return fell in the up or down
+  class, every model calls the sign at 49.2–52.5%, every interval holding 50% (the framework below
+  50% in all four cells). The accuracy above a third is the size of the move: the AUC of extreme
+  against middle is 0.56–0.63 for the statistics, 0.53–0.61 for the framework, 0.52–0.56 for the
+  ratio. No model here knows the direction; the framework knows the size less well than the
+  statistics.
+
+Next, asked for on 2026-12-03 ("give entropy more weight"): `--variant entropy`, log E alone and log E
+with log Delta alpha as two columns (the model picks E^a / Delta alpha^b), alone and with the
+statistics. This is the third feature built after seeing results; whatever it finds is a candidate for
+2026, not a finding.

@@ -73,7 +73,7 @@ def test_run(small: tuple[pl.DataFrame, Path], monkeypatch: pytest.MonkeyPatch) 
     lr = br.log_ratio(xf)
     ok = np.isfinite(lr)
     test = (t[ok] >= be.year_start_ms(2021)) & (t[ok] < be.year_start_ms(2022))
-    assert c["ratio_alone_auc"] == pytest.approx(auc(lr[ok][test], y[ok][test]))
+    assert c["alone_auc"] == pytest.approx(auc(lr[ok][test], y[ok][test]))
     dc = res["direction"]["1d 1d"]
     assert dc["decisions"] > 0
     for m in br.MODELS:
@@ -90,6 +90,34 @@ def test_run(small: tuple[pl.DataFrame, Path], monkeypatch: pytest.MonkeyPatch) 
         br.run(late, proc, boots=5)
 
 
+def test_entropy_variant(small: tuple[pl.DataFrame, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    df, proc = small
+    monkeypatch.setattr(bt, "MIN_TRAIN_PER_SYMBOL", 30)
+    xb, xf = np.zeros((3, 13)), np.ones((3, 16))
+    xf[:, br.E_COL] = [1.0, 2.0, 4.0]
+    xf[:, br.DA_COL] = [0.5, 0.5, 2.0]
+    d = br.designs(xb, xf, br.log_ratio(xf), "entropy")
+    assert set(d) == set(br.ENTROPY_MODELS)
+    np.testing.assert_allclose(d["entropy"][:, 0], np.log([1.0, 2.0, 4.0]))
+    np.testing.assert_allclose(d["pair"][:, 1], np.log([0.5, 0.5, 2.0]))
+    assert d["stats+pair"].shape == (3, 15)
+    res = br.run(df, proc, boots=10, variant="entropy")
+    assert res["variant"] == "entropy"
+    c = res["drawdown"]["4h 7d 10%"]
+    assert set(c["log_loss"]) == {*br.ENTROPY_MODELS, "constant"}
+    t, y, _, xf2, _ = be.cell_data(df, "4h", 7, 0.10)
+    ok = np.isfinite(br.log_ratio(xf2))
+    test = (t[ok] >= be.year_start_ms(2021)) & (t[ok] < be.year_start_ms(2022)) & (t[ok] + 7 * be.DAY_MS > 0)
+    keep = test & np.isfinite(np.log(xf2[ok, br.E_COL]))
+    assert c["alone_auc"] == pytest.approx(auc(np.log(xf2[ok, br.E_COL])[keep], y[ok][keep]))
+    dc = res["direction"]["4h 1d"]
+    assert "stats+pair_minus_stats_sign" in dc
+    assert "pair_minus_constant_sign" not in dc
+    out = br.compact(res)
+    assert "log E(D) and log Delta alpha" in out
+    assert "entropy alone AUC" in out
+
+
 def test_main(small: tuple[pl.DataFrame, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     df, proc = small
     monkeypatch.setattr(bt, "MIN_TRAIN_PER_SYMBOL", 30)
@@ -97,4 +125,7 @@ def test_main(small: tuple[pl.DataFrame, Path], tmp_path: Path, monkeypatch: pyt
     df.write_parquet(feats)
     out = tmp_path / "r.json"
     assert br.main([str(feats), str(proc), "--boots", "10", "--out", str(out)]) == 0
-    assert set(json.loads(out.read_text())) == {"ridges", "diagnostics", "drawdown", "direction"}
+    assert set(json.loads(out.read_text())) == {"variant", "ridges", "diagnostics", "drawdown", "direction"}
+    out2 = tmp_path / "e.json"
+    assert br.main([str(feats), str(proc), "--boots", "10", "--variant", "entropy", "--out", str(out2)]) == 0
+    assert json.loads(out2.read_text())["variant"] == "entropy"
