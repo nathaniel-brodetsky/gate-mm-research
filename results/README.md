@@ -143,3 +143,6 @@ and 5 (the chaos filter against a volatility filter and random filters).
 `mftda/binance_direction.json` is `python -m mmlab.mftda.binance_targets direction`: target 7, three
 classes of the next return. `binance_filter.json` was re-run on 2026-12-03 with the time-shifted random
 filters added.
+
+`mftda/binance_ratio.json` is `python -m mmlab.mftda.binance_ratio`: E(D) / Delta alpha on drawdown risk
+and three-class direction, the latter split into sign and size.

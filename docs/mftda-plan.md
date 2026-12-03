@@ -353,3 +353,26 @@ by multinomial logistic regression on the 13 statistics, the 16 framework featur
 its best ridge of 0.001, 0.1, 1, 10; walk-forward by year 2021–2025; accuracy over chance and the
 differences between models with the month bootstrap at 99.29%. Exploration on the development years
 only.
+
+### Target 7 and target 5 again: findings (2026-12-03)
+
+From `results/mftda/binance_direction.json` and `binance_filter.json` [бэктест]:
+
+- Three classes: every model beats 33.3% (statistics 35.5–41.8%, framework 37.0–40.0%, both
+  36.9–41.8% over the four cells), but the framework trails the statistics in three cells (4h windows,
+  next day: −1.77% [−2.89%, −0.63%]) and leads only for 1d windows and 7 days (+1.48% [−2.95%,
+  +5.68%]). The middle class holds 37–38% of the test decisions against a third in training: later
+  years were calmer. Most of the accuracy is likely the size of the move (a calm day stays calm), not
+  its sign; the ratio run below splits the two.
+- Target 5 against the chaos filter's own cash spells shifted in time (same lengths, same share, same
+  turnover): its Sharpe ratio beats 37–90% of the shifted copies, its drawdown 0–69%; none of the 12
+  variants beats 95% of them. Its timing carries no information. Target 5 is closed.
+
+## E(D) / Delta alpha (`python -m mmlab.mftda.binance_ratio`)
+
+Asked for on 2026-12-03, after the results above: the H1 persistence entropy over the spectrum width,
+from the cached features, as log(E / Delta alpha). Alone, added to the statistics, and added to the
+framework (whose linear models cannot form the ratio of two of its columns); on the six drawdown cells
+of target 2 and the four direction cells of target 7, with the direction split into sign (up against
+down among the extreme classes, against 50%) and size (AUC of the extreme classes against the middle).
+Exploration only; anything it finds is registered and tested on 2026 before it counts.
