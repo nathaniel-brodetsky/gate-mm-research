@@ -267,3 +267,31 @@ from it and committed before the holdout is downloaded. Nothing in it reads 2026
   whose label window ends before the year; test years 2021–2025). AUC, Brier score, log loss; the gain
   in log loss of both over the statistics with a bootstrap over calendar months (all symbols of a month
   together: falls come market-wide), 99.29% intervals; a null control with noise columns.
+
+## Target 2: exploration findings (2026-12-03)
+
+Universe B-001 holds 11 of the 935 USDT symbols listed: ADA, BCH, BTC, EOS (until its delisting in
+2025-05), ETC, ETH, LINK, LTC, TRX, XLM, XRP. The hourly data are complete but for one 120-hour gap
+shared by LTC, TRX, XLM and XRP (`results/binance/B001_summary.csv`). From
+`results/mftda/binance_explore.json`, about 19,000 decisions per cell, test years 2021–2025
+[бэктест]:
+
+| bars, horizon, fall | events | AUC: statistics / framework / both | gain of both over statistics, nats (99.29%) |
+|---|---|---|---|
+| 4h, 1 day, 5% | 21.4% | 0.707 / 0.677 / 0.706 | −0.0003 [−0.0020, +0.0013] |
+| 4h, 7 days, 10% | 32.4% | 0.642 / 0.652 / 0.640 | −0.0044 [−0.0149, +0.0042] |
+| 4h, 7 days, 20% | 10.0% | 0.672 / 0.669 / 0.666 | −0.0061 [−0.0126, −0.0004] |
+| 1d, 1 day, 5% | 21.5% | 0.667 / 0.564 / 0.653 | −0.0079 [−0.0165, −0.0014] |
+| 1d, 7 days, 10% | 32.6% | 0.618 / 0.572 / 0.607 | +0.0014 [−0.0183, +0.0239] |
+| 1d, 7 days, 20% | 10.1% | 0.633 / 0.543 / 0.604 | −0.0096 [−0.0435, +0.0186] |
+
+- Adding the framework to the statistics helps in no cell; the null control costs 0.0005–0.0088.
+- Alone, the framework has a lower log loss than the statistics in the four weekly cells (4h: 0.600
+  against 0.612 at 10%, 0.309 against 0.313 at 20%; 1d: 0.628 against 0.654, 0.340 against 0.353),
+  yet the two together do worse than either. With 1d bars every model of weekly falls does worse
+  than a constant forecast at the test years' own event share (0.631 at 10%, 0.327 at 20%): there
+  the models are miscalibrated across market regimes rather than informative.
+- Before anything is registered, `detail` asks whether the framework's edge alone is more than noise
+  (an interval for framework against statistics), measures every model against a constant forecast
+  fitted on the training years, and repeats the comparison over ridge penalties of 0.001 (as
+  registered), 0.1, 1 and 10. All of it on the development years; nothing opens 2026.

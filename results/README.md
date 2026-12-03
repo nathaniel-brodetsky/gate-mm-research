@@ -132,3 +132,6 @@ development months (2020-01 to 2025-12) of universe B-001 (`configs/universe_B00
 
 `mftda/binance_explore.json` is `python -m mmlab.mftda.binance_explore explore` on the features of
 universe B-001, 2020-2025 (`... features`, cached in `data/interim/`): target 2 exploration.
+
+`mftda/binance_detail.json` is `python -m mmlab.mftda.binance_explore detail` on the same features:
+the framework against the statistics alone and against a constant forecast, over ridge penalties.

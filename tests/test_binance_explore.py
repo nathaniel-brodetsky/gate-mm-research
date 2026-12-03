@@ -184,6 +184,69 @@ def test_features_and_explore(tmp_path: Path) -> None:
         be.explore(late, boots=10)
 
 
+def test_too_short_data_gives_empty_features_and_no_decisions(tmp_path: Path) -> None:
+    proc = tmp_path / "proc"
+    make_processed(proc, {"AUSDT": 1}, 3)
+    df = be.build_features(["AUSDT"], proc, 1, window=48)
+    assert df.height == 0
+    assert df.columns == be.empty_features().columns
+    res = be.explore(df, boots=10)
+    assert res["symbols"] == 0
+    assert all(c["decisions"] == 0 for c in res["cells"].values())
+    assert "no out-of-sample decisions" in be.compact(res)
+    d = be.detail(df, boots=10)
+    assert all(c["decisions"] == 0 for c in d["cells"].values())
+    assert "no out-of-sample decisions" in be.compact_detail(d)
+
+
+@pytest.fixture(scope="module")
+def small_features(tmp_path_factory: pytest.TempPathFactory) -> pl.DataFrame:
+    proc = tmp_path_factory.mktemp("proc")
+    make_processed(proc, {"AUSDT": 1, "BUSDT": 2}, 420)
+    return be.build_features(["AUSDT", "BUSDT"], proc, 1, window=48)
+
+
+def test_detail(small_features: pl.DataFrame, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(be, "CELLS", ((1, 0.05),))
+    monkeypatch.setattr(be, "BARS", {"4h": 4})
+    res = be.detail(small_features, boots=40)
+    assert res["l2_grid"] == list(be.L2_GRID)
+    c = res["cells"]["4h 1d 5%"]
+    assert set(c["ridge"]) == {str(x) for x in be.L2_GRID}
+    t, y, xb, _, dropped = be.cell_data(small_features, "4h", 1, 0.05)
+    assert dropped == c["dropped_not_finite"]
+    test = (t >= be.year_start_ms(2021)) & (t < be.year_start_ms(2022))
+    assert c["decisions"] == int(test.sum())
+    train = t + be.DAY_MS <= be.year_start_ms(2021)
+    share = float(np.mean(y[train]))  # the constant forecast is the training event share
+    yt = y[test].astype(float)
+    want = -np.mean(yt * np.log(share) + (1 - yt) * np.log(1 - share))
+    assert c["climatology"]["log_loss"] == pytest.approx(want, rel=1e-4)
+    reg = c["ridge"][str(be.L2_GRID[0])]
+    assert c["framework_vs_baselines"]["gain"] == pytest.approx(
+        reg["baselines"]["log_loss"] - reg["framework"]["log_loss"]
+    )
+    assert c["baselines_vs_climatology"]["gain"] == pytest.approx(
+        c["climatology"]["log_loss"] - reg["baselines"]["log_loss"]
+    )
+    assert c["framework_vs_climatology"]["gain"] == pytest.approx(
+        c["climatology"]["log_loss"] - reg["framework"]["log_loss"]
+    )
+    for l2, g in c["both_vs_baselines_by_ridge"].items():
+        r = c["ridge"][l2]
+        assert g["gain"] == pytest.approx(r["baselines"]["log_loss"] - r["both"]["log_loss"])
+    p, _ = be.walk_forward(t, xb, y, 1, l2=10.0)
+    strong = be._scores(p[test], y[test])
+    assert c["ridge"]["10.0"]["baselines"]["log_loss"] == pytest.approx(strong["log_loss"])
+    assert c["ridge"]["10.0"]["baselines"]["log_loss"] != c["ridge"]["0.001"]["baselines"]["log_loss"]
+    out = be.compact_detail(res)
+    assert "framework - statistics" in out
+    assert "L2 10" in out
+    late = small_features.with_columns(pl.lit(be.DEV_END_MS).alias("t_ms"))
+    with pytest.raises(ValueError, match="holdout"):
+        be.detail(late, boots=10)
+
+
 def test_main(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     proc = tmp_path / "proc"
     make_processed(proc, {"AUSDT": 3}, 400)
@@ -196,3 +259,7 @@ def test_main(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out = tmp_path / "r" / "x.json"
     assert be.main(["explore", str(feats), "--boots", "20", "--out", str(out)]) == 0
     assert json.loads(out.read_text())["symbols"] == 1
+    dout = tmp_path / "r" / "d.json"
+    assert be.main(["detail", str(feats), "--boots", "20", "--out", str(dout)]) == 0
+    assert "l2_grid" in json.loads(dout.read_text())
+    assert "framework - statistics" in capsys.readouterr().out

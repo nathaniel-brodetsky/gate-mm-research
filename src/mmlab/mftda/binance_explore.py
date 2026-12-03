@@ -21,6 +21,11 @@ Usage:
         data/interim/mftda_B001_features.parquet --workers 6
     python -m mmlab.mftda.binance_explore explore data/interim/mftda_B001_features.parquet \
         --out results/mftda/binance_explore.json
+    python -m mmlab.mftda.binance_explore detail data/interim/mftda_B001_features.parquet \
+        --out results/mftda/binance_detail.json
+
+`detail` asks where the framework stands: alone against the 13 statistics, both against a constant
+forecast (the training event share), and the combination over a grid of ridge penalties.
 """
 
 from __future__ import annotations
@@ -61,6 +66,7 @@ FRAME_COLS = tuple(f"f_{c}" for c in ft.FRAMEWORK)
 LEVEL = 1.0 - 0.05 / 7
 BOOTS = 2000
 L2 = 1e-3
+L2_GRID = (1e-3, 1e-1, 1.0, 10.0)  # detail: the registered ridge first
 SEED = 20261206
 
 
@@ -166,7 +172,15 @@ def build_features(
         # spawn, not fork: polars runs its own threads, and a forked child can deadlock on their locks
         with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as ex:
             parts = list(ex.map(symbol_features, tasks))
-    return pl.concat([p for p in parts if p.height], how="vertical")
+    full = [p for p in parts if p.height]
+    return pl.concat(full, how="vertical") if full else empty_features()
+
+
+def empty_features() -> pl.DataFrame:
+    schema: dict[str, Any] = {"symbol": pl.String, "bar": pl.String, "t_ms": pl.Int64}
+    schema |= {c: pl.Float64 for c in (*BASE_COLS, *FRAME_COLS)}
+    schema |= {f"dd_{d}d": pl.Float64 for d in HORIZONS_DAYS}
+    return pl.DataFrame(schema=schema)
 
 
 def year_start_ms(year: int) -> int:
@@ -223,7 +237,8 @@ def _losses(p: F, y: Ints) -> tuple[F, F]:
     return -(yf * np.log(q) + (1 - yf) * np.log(1 - q)), (p - yf) ** 2
 
 
-def explore_cell(df: pl.DataFrame, bar: str, days: int, fall: float, boots: int, seed: int) -> dict[str, Any]:
+def cell_data(df: pl.DataFrame, bar: str, days: int, fall: float) -> tuple[Ints, Ints, F, F, int]:
+    """Decision times, events, statistics, framework features, and the count of non-finite rows dropped."""
     sub = df.filter((pl.col("bar") == bar) & pl.col(f"dd_{days}d").is_not_nan()).sort(["t_ms", "symbol"])
     xb = sub.select(BASE_COLS).to_numpy()
     xf = sub.select(FRAME_COLS).to_numpy()
@@ -231,6 +246,11 @@ def explore_cell(df: pl.DataFrame, bar: str, days: int, fall: float, boots: int,
     sub, xb, xf = sub.filter(pl.Series(finite)), xb[finite], xf[finite]
     t = sub["t_ms"].to_numpy().astype(np.int64)
     y = (sub[f"dd_{days}d"].to_numpy() <= -fall).astype(np.int64)
+    return t, y, xb, xf, int((~finite).sum())
+
+
+def explore_cell(df: pl.DataFrame, bar: str, days: int, fall: float, boots: int, seed: int) -> dict[str, Any]:
+    t, y, xb, xf, dropped = cell_data(df, bar, days, fall)
     noise = np.random.default_rng([seed, 99]).standard_normal(xf.shape)
     designs = {"baselines": xb, "framework": xf, "both": np.hstack([xb, xf]), "null": np.hstack([xb, noise])}
     probs: dict[str, F] = {}
@@ -240,15 +260,10 @@ def explore_cell(df: pl.DataFrame, bar: str, days: int, fall: float, boots: int,
         keep &= mask
     yk, mk = y[keep], month_of(t[keep])
     if not keep.any():
-        return {
-            "decisions": 0,
-            "dropped_not_finite": int((~finite).sum()),
-            "events": 0,
-            "base_rate": math.nan,
-        }
+        return {"decisions": 0, "dropped_not_finite": dropped, "events": 0, "base_rate": math.nan}
     out: dict[str, Any] = {
         "decisions": int(keep.sum()),
-        "dropped_not_finite": int((~finite).sum()),
+        "dropped_not_finite": dropped,
         "events": int(yk.sum()),
         "base_rate": float(yk.mean()) if len(yk) else math.nan,
     }
@@ -263,6 +278,82 @@ def explore_cell(df: pl.DataFrame, bar: str, days: int, fall: float, boots: int,
         str(yr): float(np.mean((ll["baselines"] - ll["both"])[years == yr])) for yr in np.unique(years)
     }
     return out
+
+
+def _scores(p: F, y: Ints) -> dict[str, float]:
+    ll, brier = _losses(p, y)
+    return {"log_loss": float(np.mean(ll)), "brier": float(np.mean(brier)), "auc": auc(p, y)}
+
+
+def detail_cell(df: pl.DataFrame, bar: str, days: int, fall: float, boots: int, seed: int) -> dict[str, Any]:
+    """Where does the framework stand? Against the statistics alone, a constant forecast, and over ridges.
+
+    The constant forecast is the event share of the training decisions of each walk-forward year (a
+    model with an intercept only). Every model is scored on the same decisions.
+    """
+    t, y, xb, xf, dropped = cell_data(df, bar, days, fall)
+    sets = {"baselines": xb, "framework": xf, "both": np.hstack([xb, xf])}
+    probs: dict[tuple[str, float], F] = {}
+    keep = np.ones(len(t), dtype=bool)
+    for l2 in L2_GRID:
+        for m, x in sets.items():
+            probs[m, l2], mask = walk_forward(t, x, y, days, l2=l2)
+            keep &= mask
+    clim, mask = walk_forward(t, np.empty((len(t), 0)), y, days)
+    keep &= mask
+    out: dict[str, Any] = {"decisions": int(keep.sum()), "dropped_not_finite": dropped}
+    if not keep.any():
+        return out
+    yk, mk = y[keep], month_of(t[keep])
+    out |= {"events": int(yk.sum()), "base_rate": float(yk.mean()), "climatology": _scores(clim[keep], yk)}
+    out["ridge"] = {str(l2): {m: _scores(probs[m, l2][keep], yk) for m in sets} for l2 in L2_GRID}
+    ll = {key: _losses(p[keep], yk)[0] for key, p in probs.items()}
+    llc = _losses(clim[keep], yk)[0]
+    reg = L2_GRID[0]
+    out["framework_vs_baselines"] = month_bootstrap(
+        ll["baselines", reg] - ll["framework", reg], mk, boots, seed + 1
+    )
+    out["baselines_vs_climatology"] = month_bootstrap(llc - ll["baselines", reg], mk, boots, seed + 2)
+    out["framework_vs_climatology"] = month_bootstrap(llc - ll["framework", reg], mk, boots, seed + 3)
+    out["both_vs_baselines_by_ridge"] = {
+        str(l2): month_bootstrap(ll["baselines", l2] - ll["both", l2], mk, boots, seed + 4 + i)
+        for i, l2 in enumerate(L2_GRID)
+    }
+    return out
+
+
+def detail(df: pl.DataFrame, boots: int = BOOTS, seed: int = SEED) -> dict[str, Any]:
+    if df.height and int(df["t_ms"].to_numpy().max()) >= DEV_END_MS:
+        raise ValueError("the features reach into the holdout")
+    res: dict[str, Any] = {"symbols": int(df["symbol"].n_unique()), "l2_grid": list(L2_GRID), "cells": {}}
+    for bar in BARS:
+        for days, fall in CELLS:
+            res["cells"][f"{bar} {days}d {fall:.0%}"] = detail_cell(df, bar, days, fall, boots, seed)
+    return res
+
+
+def compact_detail(res: dict[str, Any]) -> str:
+    def iv(g: dict[str, float]) -> str:
+        return f"{g['gain']:+.4f} [{g['lo']:+.4f}, {g['hi']:+.4f}]"
+
+    lines = [
+        f"{res['symbols']} symbols; log loss (lower is better); intervals {LEVEL:.4f}, over calendar months"
+    ]
+    for key, c in res["cells"].items():
+        if not c["decisions"]:
+            lines.append(f"{key}: no out-of-sample decisions")
+            continue
+        const = c["climatology"]["log_loss"]
+        lines.append(f"{key}: n {c['decisions']}, events {c['base_rate']:.1%}, constant {const:.4f}")
+        for l2, r in c["ridge"].items():
+            cells = "  ".join(f"{m} {r[m]['log_loss']:.4f} (AUC {r[m]['auc']:.3f})" for m in r)
+            lines.append(f"  L2 {float(l2):<6g} {cells}")
+        lines.append(f"  framework - statistics      {iv(c['framework_vs_baselines'])}")
+        lines.append(f"  statistics - constant       {iv(c['baselines_vs_climatology'])}")
+        lines.append(f"  framework - constant        {iv(c['framework_vs_climatology'])}")
+        best = max(c["both_vs_baselines_by_ridge"].items(), key=lambda kv: kv[1]["gain"])
+        lines.append(f"  both - statistics, best L2 {float(best[0]):g}: {iv(best[1])}")
+    return "\n".join(lines)
 
 
 def explore(df: pl.DataFrame, boots: int = BOOTS, seed: int = SEED) -> dict[str, Any]:
@@ -303,10 +394,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     f.add_argument("out")
     f.add_argument("--workers", type=int, default=4)
     f.add_argument("--window", type=int, default=WINDOW)
-    e = sub.add_parser("explore")
-    e.add_argument("features")
-    e.add_argument("--boots", type=int, default=BOOTS)
-    e.add_argument("--out")
+    for name in ("explore", "detail"):
+        e = sub.add_parser(name)
+        e.add_argument("features")
+        e.add_argument("--boots", type=int, default=BOOTS)
+        e.add_argument("--out")
     a = p.parse_args(argv)
     if a.cmd == "features":
         symbols = json.loads(Path(a.universe).read_text())["symbols"]
@@ -318,12 +410,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         tmp.replace(out)  # a killed run leaves no half-written cache behind
         print(f"{df.height} windows of {df['symbol'].n_unique()} symbols -> {out}")
         return 0
-    res = explore(pl.read_parquet(a.features), a.boots)
+    df = pl.read_parquet(a.features)
+    res = explore(df, a.boots) if a.cmd == "explore" else detail(df, a.boots)
     if a.out:
         path = Path(a.out)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(res, indent=1) + "\n")
-    print(compact(res))
+    print(compact(res) if a.cmd == "explore" else compact_detail(res))
     return 0
 
 
