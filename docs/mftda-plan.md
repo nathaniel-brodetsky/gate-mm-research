@@ -397,3 +397,41 @@ Next, asked for on 2026-12-03 ("give entropy more weight"): `--variant entropy`,
 with log Delta alpha as two columns (the model picks E^a / Delta alpha^b), alone and with the
 statistics. This is the third feature built after seeing results; whatever it finds is a candidate for
 2026, not a finding.
+
+### Entropy weighting: findings, and a correction (2026-12-04)
+
+From `results/mftda/binance_entropy.json` [бэктест]: log E alone scores as a constant forecast on
+drawdown risk (AUC 0.47–0.52); log E with log Delta alpha (the model's own E^a / Delta alpha^b) gains
+at most +0.003 nats over a constant, every interval holding 0, and −0.0009 to +0.0001 added to the
+statistics.
+
+Correction to the sign part of the last two runs: it was measured against 50%, but in the test years
+large falls outnumbered large rises (52.1–54.8% of the large moves were falls), so a call of "down"
+every time scores 52.1–54.8%. No model, in either run, reaches that in any cell (the best: 52.2%
+against 52.3%, 4h windows, next day). The one interval above 50% (log E with log Delta alpha, 4h
+windows, next day: 52.2% [50.4%, 54.2%]) is that imbalance, not knowledge of direction. Later runs use
+balanced accuracy (the mean of the hit rates on rises and on falls), which is 50% for any call blind to
+the future.
+
+Why the framework cannot see direction: every feature of its vector is unchanged when a window's
+returns change sign (MF-DFA removes each segment's trend and squares the rest; the delay embedding of
+−r is the point reflection of that of r, with the same distances). Checked on a skewed, trending
+window: h(q), Delta alpha and alpha0 equal to the last digit, Rips distances equal, skewness
++0.42 → −0.42.
+
+## h(2) structure and direction (`python -m mmlab.mftda.binance_hurst`), registered before its run
+
+The owner's hypothesis (2026-12-04): h(2) is structure, and the more structure, the better the chance
+of reading direction. h(2) says whether a move tends to go on or to turn, so the call needs the sign of
+the move: "up" when sign(trend) × (h(2) − 0.5) > 0, the trend being the window's gap of the last log
+close to its mean (b_ma_gap), h(2) from the same window.
+
+- Decisions split into least / middle / most structure by the earlier years' terciles of
+  |h(2) − 0.5| (walk-forward by year 2021–2025); all decisions, and the large moves only (outer
+  terciles of each symbol's earlier returns); 4h and 1d windows; the next 1 and 7 days.
+- Measured per group: balanced accuracy of the rule, of plain momentum and of plain reversal; the AUC
+  of the score sign(trend) × (h(2) − 0.5); bootstrap over calendar months, 99.29% intervals.
+- Candidate, in a cell: the most-structure group's balanced accuracy above 50%, above the
+  least-structure group's, and above both plain momentum and plain reversal, each interval clear of
+  the line. A candidate is registered and tested once on 2026; otherwise the direction question is
+  closed.
