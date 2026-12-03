@@ -135,3 +135,7 @@ universe B-001, 2020-2025 (`... features`, cached in `data/interim/`): target 2 
 
 `mftda/binance_detail.json` is `python -m mmlab.mftda.binance_explore detail` on the same features:
 the framework against the statistics alone and against a constant forecast, over ridge penalties.
+
+`mftda/binance_vol.json` and `mftda/binance_filter.json` are `python -m mmlab.mftda.binance_targets vol`
+and `... filter` on the features of B-001 (2020-2025): targets 3 (volatility forecasts against HAR-RV)
+and 5 (the chaos filter against a volatility filter and random filters).

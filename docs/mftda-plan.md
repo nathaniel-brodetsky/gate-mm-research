@@ -295,3 +295,34 @@ shared by LTC, TRX, XLM and XRP (`results/binance/B001_summary.csv`). From
   (an interval for framework against statistics), measures every model against a constant forecast
   fitted on the training years, and repeats the comparison over ridge penalties of 0.001 (as
   registered), 0.1, 1 and 10. All of it on the development years; nothing opens 2026.
+
+### Target 2: detail (2026-12-03)
+
+From `results/mftda/binance_detail.json`: with each model at its own best ridge penalty (of 0.001,
+0.1, 1, 10), adding the framework to the statistics changes the log loss by −0.0036 to +0.0029 nats
+(five cells of six negative). The framework's lead alone came from the registered ridge of 0.001,
+too weak on real data: at 0.1 the statistics improve (for example 0.654 to 0.613, weekly 10% falls
+from 1d bars) and beat the framework alone in five cells; in the sixth the framework leads by 0.002.
+The positive "both − statistics" gains printed for ridges of 1 and 10 compare against over-penalised
+statistics. **Target 2 is closed at exploration**: no cell is worth the holdout, and no H-005 is
+registered for it. Lesson for any later registered test on real data: the ridge is chosen on the
+development years.
+
+## Targets 3 and 5: exploration on the development years (`python -m mmlab.mftda.binance_targets`)
+
+Same features and decisions as target 2; nothing reads 2026.
+
+- Target 3, volatility: the realized variance of the next 7 days (squared hourly log returns),
+  forecast in logs by HAR-RV (last day, week and month of daily realized variance), HAR plus the 13
+  statistics, HAR plus the 16 framework features, and HAR plus both; ridge regression over penalties
+  0, 0.01, 0.1, 1 (each model at its best); walk-forward by year; QLIKE, gains with the month
+  bootstrap at 99.29%. Framework windows from 4h and from 1d bars, separately.
+- Target 5, the chaos filter: cash while Delta alpha is above 0.85 (the description's threshold) or
+  above each contract's 80% or 90% quantile of the earlier years, inside buy-and-hold and inside a
+  trend rule (long while the close is above its 200-day mean); an equal-weight portfolio of B-001,
+  2021–2025, 0.05% per unit of turnover, funding ignored. Compared with a volatility filter (EWMA
+  volatility above its own earlier-years threshold, set to the same cash share in the earlier years)
+  and with 200 random filters at the chaos filter's realised cash share per contract: Sharpe ratio
+  and maximum drawdown, the chaos-minus-volatility differences with a bootstrap over calendar months.
+  Delta alpha itself is reported too: its quantiles on real windows, how often it exceeds 0.85, and
+  its rank correlation with EWMA volatility.
