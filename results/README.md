@@ -163,3 +163,6 @@ hourly data through 2026-11.
 `landscapes/gk_crypto.json` and `landscapes/gk_crypto_series.csv` are `python -m mmlab.mftda.landscapes`:
 H-005 and H-006, Gidea and Katz (2018) on BTC, ETH, LTC and XRP perpetuals, 2020–2026; the series hold
 the daily index return, both landscape norms and the two tau series.
+
+`mftda/shapes.json` is `python -m mmlab.mftda.shapes`: the shape lab, topology against strong statistics on
+periodic, shape and chaos tasks (docs/shape-plan.md).
