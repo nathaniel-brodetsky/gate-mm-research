@@ -14,7 +14,7 @@ Stage reports (`stageN-*.md`) and technical decision records (`decisions/`).
 | [Risk: can a maker's heavy days be forecast?](risk-plan.md) | step 1 closed: no forecast helps a maker |
 | [The MF-TDA framework: where does it add information? (pre-registration)](mftda-plan.md) | linear models: no target where it adds information (synthetic 1, 1b; Binance 2, 3, 5, 7; E(D)/Δα, entropy, h(2) structure); blind to direction by construction; target 8 (boosted trees): one weak candidate, H-004, rejected on 2026 (−0.0027 nats, p 0.72); concluded |
 | [Landscapes of crashes on crypto: a pre-registered test of Gidea and Katz (2018)](landscape-plan.md) | complete: H-005 rejected (p 0.92), H-006 rejected (p 0.39) |
-| [The shape lab: is there a task on which topology beats strong statistics?](shape-plan.md) | niche replicated on new seeds (framework 8/8, topology 5/5); does not generalise to smooth systems (0/4, 2/4) |
+| [The shape lab: is there a task on which topology beats strong statistics?](shape-plan.md) | niche replicated on new seeds (framework 8/8, topology 5/5); does not generalise to smooth systems (0/4, 2/4); sharp features carry most of the framework's gain, not all |
 | [Stage 4 — USDT-M perpetuals (separate track)](stage4-plan.md) | concluded: passive market making not viable |
 | [Stage 4 — report: passive market making on illiquid Gate USDT perpetuals](stage4-report.md) | complete |
 | [H-001 / H-002 results, development period](results/h001-h002-development.md) | generated |

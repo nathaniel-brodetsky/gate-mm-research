@@ -154,3 +154,30 @@ their sharp features intact and smoothed away (`python -m mmlab.mftda.shapes --m
   cells, in at most 1 of the 4 smoothed cells, and the contrast is above 0 in at least 3 of the 4 pairs.
 - **Validity:** the smoothed cells must still hold structure the statistics find, AUC ≥ 0.6 in at least
   3 of 4; otherwise the test cannot tell "no singularities" from "no structure", and is inconclusive.
+
+## Mechanism test: findings (2026-12-04)
+
+From `results/mftda/shapes_mechanism.json` [синтетика], run once (commit 17c6224; registered in 6099258).
+Gain over the statistics alone, 1 − 0.05/20 interval:
+
+| length, noise | framework, sharp | framework, smoothed | sharp − smoothed | topology, sharp | topology, smoothed |
+|---|---|---|---|---|---|
+| 128, 0.5 | +0.1130 [+0.0747, +0.1521] | +0.0323 [+0.0057, +0.0603] | **+0.081 [+0.033, +0.134]** | +0.1006 | +0.0781 |
+| 128, 1 | +0.0885 [+0.0546, +0.1232] | +0.0347 [+0.0131, +0.0570] | **+0.054 [+0.011, +0.094]** | +0.0057 | +0.0055 |
+| 256, 0.5 | +0.1119 [+0.0724, +0.1486] | +0.0359 [+0.0139, +0.0592] | **+0.076 [+0.033, +0.120]** | +0.1100 | +0.0623 |
+| 256, 1 | +0.0583 [+0.0295, +0.0811] | +0.0267 [+0.0086, +0.0460] | +0.032 [−0.000, +0.064] | +0.0231 | +0.0060 |
+
+The smoothed cells are informative: the statistics reach AUC 0.725–0.977 in all four.
+
+Claims, as registered:
+
+- **Framework: not supported.** It helps in 4 of 4 sharp cells and its contrast is above 0 in 3 of 4
+  pairs, but it also helps in 4 of 4 smoothed cells, where the rule allowed at most 1.
+- **Topology: not supported.** It helps in 2 of 4 cells of each kind (the noise-0.5 cells), and no
+  contrast is above 0: its gain does not depend on sharp features.
+
+What the numbers say: smoothing the singularities away cuts the framework's gain by 54–71% (from
++0.06–0.11 to +0.03–0.04 nats), so sharp features carry most of it but not all; the strict mechanism,
+"only singularities", is rejected. The framework's niche stays as confirmed: non-sinusoidal cycles and
+chaotic maps against linear surrogates at noise up to the signal, strongest where the signal has sharp
+features.
