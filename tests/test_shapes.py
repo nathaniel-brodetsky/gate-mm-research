@@ -143,3 +143,54 @@ def test_confirm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         f = c["framework_gain"]
         assert c["framework_helps"] == (f["gain"] >= sh.MIN_GAIN and f["lo"] > 0)
     assert pytest.approx(1 - 0.05 / 22) == sh.LEVEL_CONFIRM
+
+
+def test_sharp_and_smoothed_signals() -> None:
+    from scipy.ndimage import gaussian_filter1d
+
+    for seed in range(8):
+        a = sh.singular(256, np.random.default_rng(seed))
+        b = sh.smoothed(256, np.random.default_rng(seed))
+        want = sh._unit(gaussian_filter1d(a, sh.SMOOTH_SIGMA, mode="nearest"))
+        np.testing.assert_allclose(b, want)
+        assert np.max(np.abs(np.diff(b))) < np.max(np.abs(np.diff(a)))  # the jumps are softened
+    w = sh.window("smoothed", 128, 1.0, 0, np.random.default_rng(1))
+    assert w.std() == pytest.approx(1.0)
+
+
+def test_van_der_pol_in_relaxation() -> None:
+    from scipy.signal import periodogram
+
+    for per_cycle in (8.0, 24.0):
+        x = sh._van_der_pol(256, np.random.default_rng(3), per_cycle, (5.0, 10.0))
+        f, p = periodogram(x - x.mean())
+        assert 1 / f[1:][np.argmax(p[1:])] == pytest.approx(per_cycle, rel=0.15)
+        assert np.max(np.abs(np.diff(x))) > 1.0  # the relaxation jumps
+
+
+def test_diff_interval() -> None:
+    y = np.repeat(np.array([0, 1]), 50)
+    r = sh.diff_interval(np.full(100, 1.0), y, np.zeros(100), y, 200, 1, 0.95)
+    assert r["diff"] == pytest.approx(1.0)
+    assert r["lo"] == pytest.approx(1.0)
+
+
+def test_mechanism(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sh, "MECHANISM_CELLS", (("sharp", 128, 0.5), ("smoothed", 128, 0.5)))
+    out = tmp_path / "m.json"
+    args = ["--mechanism", "--per-class", "25", "--workers", "2", "--boots", "50", "--out", str(out)]
+    assert sh.main(args) == 0
+    res = json.loads(out.read_text())
+    assert set(res["cells"]) == {"sharp 128 0.5", "smoothed 128 0.5"}
+    assert set(res["contrasts"]) == {"128 0.5"}
+    assert set(res["contrasts"]["128 0.5"]) == {"framework", "topology"}
+    assert "_losses" not in res["cells"]["sharp 128 0.5"]
+    for fam in ("framework", "topology"):
+        assert set(res["claims"][fam]) == {
+            "helps_in_sharp",
+            "helps_in_smoothed",
+            "contrasts_above_0",
+            "supported",
+        }
+    assert isinstance(res["claims"]["informative"], bool)
+    assert res["config"]["seed"] == sh.SEED_MECHANISM

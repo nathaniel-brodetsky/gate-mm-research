@@ -132,3 +132,25 @@ Reading, not a test: the systems where the framework helps have sharp features, 
 sawtooth or a square wave, narrow pulses, the folds of the logistic and Henon maps; the new systems are
 smooth flows. MF-DFA measures local singularities, and an IAAFT surrogate smooths them away; that would
 explain both halves. It is a hypothesis for a separate registered test, not a finding.
+
+## Mechanism test, registered before its run (2026-12-04)
+
+The confirmation suggested that the framework sees sharp features (jumps, narrow pulses, folds) that a
+linear surrogate smooths away, and not smooth nonlinear dynamics. Here the same signals are tested with
+their sharp features intact and smoothed away (`python -m mmlab.mftda.shapes --mechanism`, seed
+20261218):
+
+- **sharp:** a sawtooth, a pulse train or a square wave (as in the lab), or the van der Pol oscillator
+  deep in relaxation (μ from 5 to 10), whose jumps are near discontinuities; one of the four at random.
+- **smoothed:** the same draws convolved with a Gaussian of 1.5 samples, which removes features narrower
+  than about two samples and keeps the cycles (8–32 samples long), their asymmetry and their pulses.
+- Each plus noise of 0.5 or 1, against IAAFT surrogates, at lengths 128 and 256: eight cells, 500
+  windows per class to fit and 500 to test; features, models and penalty choice as in the lab.
+- **In a cell**, the framework (topology) helps if it adds at least 0.02 nats to the statistics with the
+  lower end of the 1 − 0.05/20 interval above 0. **Contrast**, for each length and noise: the
+  framework's (topology's) gain in the sharp cell minus its gain in the smoothed cell, from independent
+  resamples of the two test sets, same level.
+- **The mechanism is supported** for the framework (topology) if it helps in at least 3 of the 4 sharp
+  cells, in at most 1 of the 4 smoothed cells, and the contrast is above 0 in at least 3 of the 4 pairs.
+- **Validity:** the smoothed cells must still hold structure the statistics find, AUC ≥ 0.6 in at least
+  3 of 4; otherwise the test cannot tell "no singularities" from "no structure", and is inconclusive.

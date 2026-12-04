@@ -45,6 +45,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy import signal, stats
 from scipy.integrate import solve_ivp
+from scipy.ndimage import gaussian_filter1d
 from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial.distance import pdist, squareform
 
@@ -73,7 +74,7 @@ LEVEL = 1.0 - 0.05 / CELLS
 BOOTS = 2000
 SEED = 20261216
 SEED_CONFIRM = 20261217
-TASK_IDS = {"periodic": 0, "shape": 1, "chaos": 2, "novel": 3}
+TASK_IDS = {"periodic": 0, "shape": 1, "chaos": 2, "novel": 3, "sharp": 4, "smoothed": 5}
 # The confirmation (docs/shape-plan.md, registered before its run): the nine cells where the framework
 # helped, on new seeds, and four cells of systems the lab never saw.
 REPLICATE = (
@@ -90,6 +91,13 @@ REPLICATE = (
 TOPOLOGY_NICHE = ("shape 128 0.5", "shape 256 0.5", "shape 256 1", "chaos 128 0.5", "chaos 256 0.5")
 NOVEL = (("novel", 128, 0.5), ("novel", 128, 1.0), ("novel", 256, 0.5), ("novel", 256, 1.0))
 LEVEL_CONFIRM = 1.0 - 0.05 / (len(REPLICATE) + len(TOPOLOGY_NICHE) + 2 * len(NOVEL))  # 22 tests
+# The mechanism test (docs/shape-plan.md, registered before its run): the same signals with their
+# singularities intact ("sharp") or smoothed away below two samples ("smoothed").
+SEED_MECHANISM = 20261218
+SMOOTH_SIGMA = 1.5  # samples; the cycles are 8-32 samples long
+MECHANISM_CELLS = tuple((t, n, z) for t in ("sharp", "smoothed") for n in LENGTHS for z in (0.5, 1.0))
+LEVEL_MECHANISM = 1.0 - 0.05 / 20  # 8 cells x (framework, topology) + 4 contrasts
+INFORMATIVE_AUC = 0.6
 STATS = (
     *(c for c in ft.BASELINE if c != "std"),
     "fisher_g",
@@ -192,13 +200,16 @@ def iaaft(x: F, rng: np.random.Generator, iters: int = IAAFT_ITERS) -> F:
     return np.asarray(y, dtype=np.float64)
 
 
-def _van_der_pol(n: int, rng: np.random.Generator, samples_per_cycle: float) -> F:
-    mu = rng.uniform(1.0, 5.0)
+def _van_der_pol(
+    n: int, rng: np.random.Generator, samples_per_cycle: float, mu_range: tuple[float, float] = (1.0, 5.0)
+) -> F:
+    mu = rng.uniform(*mu_range)
 
     def f(_t: float, p: F) -> list[float]:
         return [p[1], mu * (1 - p[0] ** 2) * p[1] - p[0]]
 
-    t_end = 72.0 + n * 12.0 / PERIOD[0]
+    longest = 12.0 if mu_range[1] <= 5.0 else 25.0  # the period is about 11.6 at mu 5, 19 at mu 10
+    t_end = 72.0 + n * longest / PERIOD[0] + (0.0 if longest == 12.0 else 2 * longest)
     sol = solve_ivp(f, (0.0, t_end), rng.uniform(-2, 2, 2), method="LSODA", dense_output=True, rtol=1e-7)
     grid = np.arange(50.0, t_end, 0.01)
     x = sol.sol(grid)[0]
@@ -241,7 +252,29 @@ def novel(n: int, rng: np.random.Generator) -> F:
     return _unit(gen(n, rng, per_cycle))
 
 
-GENERATORS = {"periodic": periodic, "shape": waveform, "chaos": chaotic, "novel": novel}
+def singular(n: int, rng: np.random.Generator) -> F:
+    """Signals with sharp features: a sawtooth, a pulse train or a square wave (as `waveform`), or the van
+    der Pol oscillator deep in relaxation (mu 5-10), whose jumps are near discontinuities."""
+    if rng.integers(0, 4) < 3:
+        return waveform(n, rng)
+    return _unit(_van_der_pol(n, rng, rng.uniform(*PERIOD), (5.0, 10.0)))
+
+
+def smoothed(n: int, rng: np.random.Generator) -> F:
+    """The same signals with every feature narrower than about two samples smoothed away."""
+    return _unit(
+        np.asarray(gaussian_filter1d(singular(n, rng), SMOOTH_SIGMA, mode="nearest"), dtype=np.float64)
+    )
+
+
+GENERATORS = {
+    "periodic": periodic,
+    "shape": waveform,
+    "chaos": chaotic,
+    "novel": novel,
+    "sharp": singular,
+    "smoothed": smoothed,
+}
 
 
 def window(task: str, n: int, noise: float, cls: int, rng: np.random.Generator) -> F:
@@ -381,6 +414,7 @@ def cell(
     boots: int,
     seed0: int = SEED,
     level: float = LEVEL,
+    keep_losses: bool = False,
 ) -> dict[str, Any]:
     xtr, ytr = rows(name, n, noise, 0, per_class, workers, seed0)
     xte, yte = rows(name, n, noise, 1, per_class, workers, seed0)
@@ -405,7 +439,75 @@ def cell(
     g, fg = out["gain"], out["framework_gain"]
     out["topology_helps"] = bool(g["gain"] >= MIN_GAIN and g["lo"] > 0)
     out["framework_helps"] = bool(fg["gain"] >= MIN_GAIN and fg["lo"] > 0)
+    if keep_losses:
+        out["_losses"] = (losses, yte)
     return out
+
+
+def diff_interval(d1: F, y1: Ints, d2: F, y2: Ints, boots: int, seed: int, level: float) -> dict[str, float]:
+    """mean(d1) - mean(d2) for two independent test sets, resampling each within its classes."""
+    rng = np.random.default_rng(seed)
+    g1 = [np.flatnonzero(y1 == c) for c in np.unique(y1)]
+    g2 = [np.flatnonzero(y2 == c) for c in np.unique(y2)]
+    draws = np.empty(boots)
+    for b in range(boots):
+        i1 = np.concatenate([g[rng.integers(0, len(g), len(g))] for g in g1])
+        i2 = np.concatenate([g[rng.integers(0, len(g), len(g))] for g in g2])
+        draws[b] = float(np.mean(d1[i1]) - np.mean(d2[i2]))
+    lo, hi = np.quantile(draws, [(1 - level) / 2, 1 - (1 - level) / 2])
+    return {"diff": float(np.mean(d1) - np.mean(d2)), "lo": float(lo), "hi": float(hi)}
+
+
+def mechanism(per_class: int, workers: int, boots: int) -> dict[str, Any]:
+    """The registered mechanism test: sharp against smoothed versions of the same signals."""
+    res: dict[str, Any] = {
+        "config": {
+            "per_class": per_class,
+            "seed": SEED_MECHANISM,
+            "boots": boots,
+            "level": LEVEL_MECHANISM,
+            "smooth_sigma": SMOOTH_SIGMA,
+        },
+        "cells": {},
+        "contrasts": {},
+    }
+    kept: dict[str, Any] = {}
+    for name, n, noise in MECHANISM_CELLS:
+        key = f"{name} {n} {noise:g}"
+        c = cell(name, n, noise, per_class, workers, boots, SEED_MECHANISM, LEVEL_MECHANISM, keep_losses=True)
+        kept[key] = c.pop("_losses")
+        res["cells"][key] = c
+    for k, (_, n, noise) in enumerate(t for t in MECHANISM_CELLS if t[0] == "sharp"):
+        (ls, ys), (lm, ym) = kept[f"sharp {n} {noise:g}"], kept[f"smoothed {n} {noise:g}"]
+        pair: dict[str, Any] = {}
+        for fam, model in (("framework", "stats+framework"), ("topology", "both")):
+            pair[fam] = diff_interval(
+                ls["stats"] - ls[model],
+                ys,
+                lm["stats"] - lm[model],
+                ym,
+                boots,
+                SEED_MECHANISM + 200 + k,
+                LEVEL_MECHANISM,
+            )
+        res["contrasts"][f"{n} {noise:g}"] = pair
+    c = res["cells"]
+    sharp = [k for k in c if k.startswith("sharp")]
+    smooth = [k for k in c if k.startswith("smoothed")]
+    out: dict[str, Any] = {}
+    for fam, flag in (("framework", "framework_helps"), ("topology", "topology_helps")):
+        helps_sharp = sum(c[k][flag] for k in sharp)
+        helps_smooth = sum(c[k][flag] for k in smooth)
+        contrast = sum(p[fam]["lo"] > 0 for p in res["contrasts"].values())
+        out[fam] = {
+            "helps_in_sharp": helps_sharp,
+            "helps_in_smoothed": helps_smooth,
+            "contrasts_above_0": contrast,
+            "supported": helps_sharp >= 3 and helps_smooth <= 1 and contrast >= 3,
+        }
+    informative = sum(c[k]["models"]["stats"]["auc"] >= INFORMATIVE_AUC for k in smooth)
+    res["claims"] = out | {"smoothed_cells_informative": informative, "informative": informative >= 3}
+    return res
 
 
 def run(per_class: int, workers: int, boots: int) -> dict[str, Any]:
@@ -492,12 +594,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--boots", type=int, default=BOOTS)
     p.add_argument("--confirm", action="store_true", help="the registered confirmation run")
+    p.add_argument("--mechanism", action="store_true", help="the registered mechanism test")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
-    res = confirm(a.per_class, a.workers, a.boots) if a.confirm else run(a.per_class, a.workers, a.boots)
+    if a.mechanism:
+        res = mechanism(a.per_class, a.workers, a.boots)
+    elif a.confirm:
+        res = confirm(a.per_class, a.workers, a.boots)
+    else:
+        res = run(a.per_class, a.workers, a.boots)
     with open(a.out, "w") as fh:
         fh.write(json.dumps(res, indent=1) + "\n")
-    print(compact_confirm(res) if a.confirm else compact(res))
+    if a.mechanism:
+        print(compact_confirm(res | {"counts": res["contrasts"]}))
+    else:
+        print(compact_confirm(res) if a.confirm else compact(res))
     return 0
 
 
