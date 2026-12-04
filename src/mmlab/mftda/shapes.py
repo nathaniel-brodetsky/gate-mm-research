@@ -44,6 +44,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from scipy import signal, stats
+from scipy.integrate import solve_ivp
 from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial.distance import pdist, squareform
 
@@ -71,6 +72,24 @@ CELLS = len(TASKS) * len(LENGTHS) * len(NOISES)
 LEVEL = 1.0 - 0.05 / CELLS
 BOOTS = 2000
 SEED = 20261216
+SEED_CONFIRM = 20261217
+TASK_IDS = {"periodic": 0, "shape": 1, "chaos": 2, "novel": 3}
+# The confirmation (docs/shape-plan.md, registered before its run): the nine cells where the framework
+# helped, on new seeds, and four cells of systems the lab never saw.
+REPLICATE = (
+    ("shape", 128, 0.5),
+    ("shape", 128, 1.0),
+    ("shape", 256, 0.5),
+    ("shape", 256, 1.0),
+    ("chaos", 128, 0.5),
+    ("chaos", 128, 1.0),
+    ("chaos", 256, 0.5),
+    ("chaos", 256, 1.0),
+    ("chaos", 256, 2.0),
+)
+TOPOLOGY_NICHE = ("shape 128 0.5", "shape 256 0.5", "shape 256 1", "chaos 128 0.5", "chaos 256 0.5")
+NOVEL = (("novel", 128, 0.5), ("novel", 128, 1.0), ("novel", 256, 0.5), ("novel", 256, 1.0))
+LEVEL_CONFIRM = 1.0 - 0.05 / (len(REPLICATE) + len(TOPOLOGY_NICHE) + 2 * len(NOVEL))  # 22 tests
 STATS = (
     *(c for c in ft.BASELINE if c != "std"),
     "fisher_g",
@@ -173,7 +192,56 @@ def iaaft(x: F, rng: np.random.Generator, iters: int = IAAFT_ITERS) -> F:
     return np.asarray(y, dtype=np.float64)
 
 
-GENERATORS = {"periodic": periodic, "shape": waveform, "chaos": chaotic}
+def _van_der_pol(n: int, rng: np.random.Generator, samples_per_cycle: float) -> F:
+    mu = rng.uniform(1.0, 5.0)
+
+    def f(_t: float, p: F) -> list[float]:
+        return [p[1], mu * (1 - p[0] ** 2) * p[1] - p[0]]
+
+    t_end = 72.0 + n * 12.0 / PERIOD[0]
+    sol = solve_ivp(f, (0.0, t_end), rng.uniform(-2, 2, 2), method="LSODA", dense_output=True, rtol=1e-7)
+    grid = np.arange(50.0, t_end, 0.01)
+    x = sol.sol(grid)[0]
+    up = grid[1:][(x[:-1] < 0) & (x[1:] >= 0)]
+    period = float(np.mean(np.diff(up)))
+    t = 50.0 + rng.uniform(0, period) + period / samples_per_cycle * np.arange(n)
+    return np.asarray(sol.sol(t)[0], dtype=np.float64)
+
+
+def _rossler(n: int, rng: np.random.Generator, samples_per_cycle: float) -> F:
+    def f(_t: float, p: F) -> list[float]:
+        return [-p[1] - p[2], p[0] + 0.2 * p[1], 0.2 + p[2] * (p[0] - 5.7)]
+
+    dt = 5.9 / samples_per_cycle  # the mean return time of the Rossler attractor is about 5.9
+    t = 100.0 + dt * np.arange(n)
+    y0 = np.array([1.0, 1.0, 0.0]) + rng.normal(0, 0.5, 3)
+    sol = solve_ivp(f, (0.0, float(t[-1]) + 1.0), y0, method="LSODA", t_eval=t, rtol=1e-7)
+    return np.asarray(sol.y[0], dtype=np.float64)
+
+
+def _mackey_glass(n: int, rng: np.random.Generator, samples_per_cycle: float) -> F:
+    dt, tau = 0.1, 17.0
+    lag = round(tau / dt)
+    step = max(1, round(50.0 / samples_per_cycle / dt))  # its pseudo-period is about 50
+    burn = round(500.0 / dt)
+    x = np.empty(lag + 1 + burn + n * step)
+    x[: lag + 1] = 1.2 + rng.normal(0, 0.05, lag + 1)
+    for i in range(lag + 1, len(x)):
+        xl = x[i - 1 - lag]
+        x[i] = x[i - 1] + dt * (0.2 * xl / (1 + xl**10) - 0.1 * x[i - 1])
+    return np.asarray(x[lag + 1 + burn :: step][:n], dtype=np.float64)
+
+
+def novel(n: int, rng: np.random.Generator) -> F:
+    """Systems the lab never saw: the van der Pol relaxation oscillator (mu 1-5), the Rossler attractor
+    and the Mackey-Glass delay equation (tau 17), each sampled at 8-32 points per cycle."""
+    per_cycle = rng.uniform(*PERIOD)
+    kind = int(rng.integers(0, 3))
+    gen = (_van_der_pol, _rossler, _mackey_glass)[kind]
+    return _unit(gen(n, rng, per_cycle))
+
+
+GENERATORS = {"periodic": periodic, "shape": waveform, "chaos": chaotic, "novel": novel}
 
 
 def window(task: str, n: int, noise: float, cls: int, rng: np.random.Generator) -> F:
@@ -246,18 +314,20 @@ def topology(x: F) -> list[float]:
     return out
 
 
-def row(task: tuple[str, int, float, int, int, int]) -> list[float]:
+def row(task: tuple[str, int, float, int, int, int, int]) -> list[float]:
     """Draw one window from its own seed and compute all three feature groups."""
-    name, n, noise, split, cls, i = task
+    name, n, noise, split, cls, i, seed = task
     rng = np.random.default_rng(
-        [SEED, TASKS.index(name), n, NOISES.index(noise) if noise in NOISES else 99, split, cls, i]
+        [seed, TASK_IDS[name], n, NOISES.index(noise) if noise in NOISES else 99, split, cls, i]
     )
     x = window(name, n, noise, cls, rng)
     return [*strong_stats(x), *topology(x), *ft.framework(x)]
 
 
-def rows(name: str, n: int, noise: float, split: int, per_class: int, workers: int) -> tuple[F, Ints]:
-    tasks = [(name, n, noise, split, c, i) for c in (0, 1) for i in range(per_class)]
+def rows(
+    name: str, n: int, noise: float, split: int, per_class: int, workers: int, seed: int = SEED
+) -> tuple[F, Ints]:
+    tasks = [(name, n, noise, split, c, i, seed) for c in (0, 1) for i in range(per_class)]
     if workers <= 1:
         out = [row(t) for t in tasks]
     else:
@@ -302,29 +372,39 @@ def choose_l2(x: F, y: Ints, seed: int) -> float:
     return best
 
 
-def cell(name: str, n: int, noise: float, per_class: int, workers: int, boots: int) -> dict[str, Any]:
-    xtr, ytr = rows(name, n, noise, 0, per_class, workers)
-    xte, yte = rows(name, n, noise, 1, per_class, workers)
+def cell(
+    name: str,
+    n: int,
+    noise: float,
+    per_class: int,
+    workers: int,
+    boots: int,
+    seed0: int = SEED,
+    level: float = LEVEL,
+) -> dict[str, Any]:
+    xtr, ytr = rows(name, n, noise, 0, per_class, workers, seed0)
+    xte, yte = rows(name, n, noise, 1, per_class, workers, seed0)
     ok_tr, ok_te = np.isfinite(xtr).all(1), np.isfinite(xte).all(1)
     xtr, ytr, xte, yte = xtr[ok_tr], ytr[ok_tr], xte[ok_te], yte[ok_te]
     losses: dict[str, F] = {}
     out: dict[str, Any] = {"train": len(ytr), "test": len(yte), "models": {}}
     for k, m in enumerate(MODELS):
         cols = columns(m)
-        l2 = choose_l2(xtr[:, cols], ytr, SEED + k)
+        l2 = choose_l2(xtr[:, cols], ytr, seed0 + k)
         p = lab.predict(lab.fit_softmax(xtr[:, cols], ytr, 2, l2), xte[:, cols])
         losses[m] = lab.log_losses(p, yte)
         out["models"][m] = {"l2": l2, "log_loss": float(losses[m].mean()), "auc": auc(p[:, 1], yte)}
-    seed = SEED + 100
-    out["gain"] = lab.bootstrap_gain(losses["stats"] - losses["both"], yte, boots, seed, LEVEL)
+    seed = seed0 + 100
+    out["gain"] = lab.bootstrap_gain(losses["stats"] - losses["both"], yte, boots, seed, level)
     out["topology_vs_stats"] = lab.bootstrap_gain(
-        losses["stats"] - losses["topology"], yte, boots, seed, LEVEL
+        losses["stats"] - losses["topology"], yte, boots, seed, level
     )
     out["framework_gain"] = lab.bootstrap_gain(
-        losses["stats"] - losses["stats+framework"], yte, boots, seed, LEVEL
+        losses["stats"] - losses["stats+framework"], yte, boots, seed, level
     )
-    g = out["gain"]
+    g, fg = out["gain"], out["framework_gain"]
     out["topology_helps"] = bool(g["gain"] >= MIN_GAIN and g["lo"] > 0)
+    out["framework_helps"] = bool(fg["gain"] >= MIN_GAIN and fg["lo"] > 0)
     return out
 
 
@@ -351,6 +431,48 @@ def run(per_class: int, workers: int, boots: int) -> dict[str, Any]:
     return res
 
 
+def confirm(per_class: int, workers: int, boots: int) -> dict[str, Any]:
+    """The registered confirmation: new seeds for the nine cells, four cells of unseen systems."""
+    res: dict[str, Any] = {
+        "config": {"per_class": per_class, "seed": SEED_CONFIRM, "boots": boots, "level": LEVEL_CONFIRM},
+        "cells": {},
+    }
+    for name, n, noise in (*REPLICATE, *NOVEL):
+        key = f"{name} {n} {noise:g}"
+        res["cells"][key] = cell(name, n, noise, per_class, workers, boots, SEED_CONFIRM, LEVEL_CONFIRM)
+    c = res["cells"]
+    low = [f"{t} {n} {z:g}" for t, n, z in REPLICATE if z <= 1.0]
+    novel_keys = [f"{t} {n} {z:g}" for t, n, z in NOVEL]
+    res["claims"] = {
+        "framework_replicated": sum(c[k]["framework_helps"] for k in low) >= len(low) - 1,
+        "topology_replicated": sum(c[k]["topology_helps"] for k in TOPOLOGY_NICHE) >= len(TOPOLOGY_NICHE) - 1,
+        "framework_generalizes": sum(c[k]["framework_helps"] for k in novel_keys) >= len(novel_keys) - 1,
+        "topology_generalizes": sum(c[k]["topology_helps"] for k in novel_keys) >= len(novel_keys) - 1,
+    }
+    res["counts"] = {
+        "framework, 8 cells at noise <= 1": sum(c[k]["framework_helps"] for k in low),
+        "topology, 5 niche cells": sum(c[k]["topology_helps"] for k in TOPOLOGY_NICHE),
+        "framework, 4 novel cells": sum(c[k]["framework_helps"] for k in novel_keys),
+        "topology, 4 novel cells": sum(c[k]["topology_helps"] for k in novel_keys),
+    }
+    return res
+
+
+def compact_confirm(res: dict[str, Any]) -> str:
+    lines = ["cell | AUC stats / +topology / +framework | gain of +topology | gain of +framework | helps t/f"]
+    for k, c in res["cells"].items():
+        m, g, f = c["models"], c["gain"], c["framework_gain"]
+        lines.append(
+            f"{k:>16} | {m['stats']['auc']:.3f} / {m['both']['auc']:.3f} / {m['stats+framework']['auc']:.3f}"
+            f" | {g['gain']:+.4f} [{g['lo']:+.4f}, {g['hi']:+.4f}]"
+            f" | {f['gain']:+.4f} [{f['lo']:+.4f}, {f['hi']:+.4f}]"
+            f" | {c['topology_helps']}/{c['framework_helps']}"
+        )
+    lines.append(f"counts: {res['counts']}")
+    lines.append(f"claims: {res['claims']}")
+    return "\n".join(lines)
+
+
 def compact(res: dict[str, Any]) -> str:
     lines = ["cell | AUC stats / topology / both / framework | gain of both over stats [interval] | helps"]
     for k, c in res["cells"].items():
@@ -369,12 +491,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--per-class", type=int, default=PER_CLASS)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--boots", type=int, default=BOOTS)
+    p.add_argument("--confirm", action="store_true", help="the registered confirmation run")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
-    res = run(a.per_class, a.workers, a.boots)
+    res = confirm(a.per_class, a.workers, a.boots) if a.confirm else run(a.per_class, a.workers, a.boots)
     with open(a.out, "w") as fh:
         fh.write(json.dumps(res, indent=1) + "\n")
-    print(compact(res))
+    print(compact_confirm(res) if a.confirm else compact(res))
     return 0
 
 

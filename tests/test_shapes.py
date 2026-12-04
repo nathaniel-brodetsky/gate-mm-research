@@ -73,10 +73,13 @@ def test_spectral_and_topology_features() -> None:
 
 
 def test_row_has_every_feature() -> None:
-    r = sh.row(("periodic", 128, 1.0, 0, 1, 0))
+    r = sh.row(("periodic", 128, 1.0, 0, 1, 0, sh.SEED))
     assert len(r) == len(sh.STATS) + len(sh.TOPOLOGY) + len(ft.FRAMEWORK)
     assert np.isfinite(r).all()
-    assert sh.row(("periodic", 128, 1.0, 0, 1, 0)) == r
+    assert sh.row(("periodic", 128, 1.0, 0, 1, 0, sh.SEED)) == r
+    assert sh.row(("periodic", 128, 1.0, 0, 1, 0, sh.SEED_CONFIRM)) != r
+    # the first run drew its windows with the task's index in TASKS: the confirmation keeps those seeds
+    assert all(sh.TASK_IDS[t] == i for i, t in enumerate(sh.TASKS))
     assert sh.columns("both").tolist() == list(range(len(sh.STATS) + len(sh.TOPOLOGY)))
     assert len(sh.columns("stats+framework")) == len(sh.STATS) + len(ft.FRAMEWORK)
 
@@ -105,3 +108,38 @@ def test_run_and_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         assert all(m["l2"] in sh.L2_GRID for m in c["models"].values())
     assert res["cells"]["periodic 128 1"]["models"]["stats"]["auc"] > 0.9  # an easy cell: a sanity check
     assert isinstance(res["niche"], list)
+
+
+def test_novel_systems_cycle_at_the_asked_rate() -> None:
+    from scipy.signal import periodogram
+
+    for k, gen in enumerate((sh._van_der_pol, sh._rossler, sh._mackey_glass)):
+        for per_cycle in (8.0, 24.0):
+            x = gen(256, np.random.default_rng(k), per_cycle)
+            assert np.isfinite(x).all()
+            f, p = periodogram(x - x.mean())
+            assert 1 / f[1:][np.argmax(p[1:])] == pytest.approx(per_cycle, rel=0.15)
+    w = sh.window("novel", 128, 0.5, 1, np.random.default_rng(9))
+    assert w.std() == pytest.approx(1.0)
+
+
+def test_confirm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sh, "REPLICATE", (("chaos", 128, 0.5), ("chaos", 128, 1.0)))
+    monkeypatch.setattr(sh, "TOPOLOGY_NICHE", ("chaos 128 0.5",))
+    monkeypatch.setattr(sh, "NOVEL", (("novel", 128, 0.5),))
+    out = tmp_path / "c.json"
+    args = ["--confirm", "--per-class", "25", "--workers", "2", "--boots", "50", "--out", str(out)]
+    assert sh.main(args) == 0
+    res = json.loads(out.read_text())
+    assert set(res["cells"]) == {"chaos 128 0.5", "chaos 128 1", "novel 128 0.5"}
+    assert res["config"]["seed"] == sh.SEED_CONFIRM
+    assert set(res["claims"]) == {
+        "framework_replicated",
+        "topology_replicated",
+        "framework_generalizes",
+        "topology_generalizes",
+    }
+    for c in res["cells"].values():
+        f = c["framework_gain"]
+        assert c["framework_helps"] == (f["gain"] >= sh.MIN_GAIN and f["lo"] > 0)
+    assert pytest.approx(1 - 0.05 / 22) == sh.LEVEL_CONFIRM

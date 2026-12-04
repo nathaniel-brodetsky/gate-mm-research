@@ -80,3 +80,22 @@ q = 2 measures exactly what the surrogate removes. This needs its own test on ne
 
 Why returns gave nothing: their structure is far weaker than their noise, and the nonlinearity they have
 (volatility clustering) is caught by autocorrelations of |returns|.
+
+## Confirmation, registered before its run (2026-12-04)
+
+The framework's nine cells were found by a reported, not a deciding, comparison; the topology niche was
+decided once. Both are tested again on new seeds (20261217, every window and every fold new), and on
+systems the lab never saw (`python -m mmlab.mftda.shapes --confirm`).
+
+- **Replication:** the nine cells (shape and chaos at lengths 128 and 256 and noise 0.5 and 1; chaos
+  256 at noise 2), 500 windows per class to fit and 500 to test, the same features, models and penalty
+  choice.
+- **Generalisation:** a task "novel": the van der Pol relaxation oscillator (μ from 1 to 5), the Rössler
+  attractor and the Mackey–Glass delay equation (τ = 17), each sampled at 8–32 points per cycle, plus
+  noise, against IAAFT surrogates; lengths 128 and 256, noise 0.5 and 1 (four cells).
+- **Rule:** in a cell, the framework (topology) helps if statistics plus the framework (topology) lower
+  the test log loss of the statistics by at least 0.02 nats with the lower end of the 1 − 0.05/22
+  interval above 0 (22 tests: 9 + 5 replications, 4 + 4 on the new systems).
+- **Claims:** the framework's niche is replicated if it helps in at least 7 of the 8 cells at noise
+  ≤ 1; the topology niche if it helps in at least 4 of its 5 cells; either generalises if it helps in
+  at least 3 of the 4 new cells.
