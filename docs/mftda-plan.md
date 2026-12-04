@@ -435,3 +435,37 @@ close to its mean (b_ma_gap), h(2) from the same window.
   least-structure group's, and above both plain momentum and plain reversal, each interval clear of
   the line. A candidate is registered and tested once on 2026; otherwise the direction question is
   closed.
+
+### h(2) structure: findings (2026-12-04)
+
+From `results/mftda/binance_hurst.json` [бэктест]: no cell of eight is a candidate. The most-structure
+group's balanced accuracy is 47.2–52.4%, every interval holding 50%; its edge over the least-structure
+group runs from −1.04% to +3.51%, every interval holding 0. Even the most-structure tercile sits close
+to a random walk: its median |h(2) − 0.5| is 0.10–0.11.
+
+| window, horizon | moves | decisions | most structure: balanced accuracy | most − least |
+|---|---|---|---|---|
+| 4h, 1 day | all | 19,396 | 49.2% [46.6%, 51.7%] | −0.97% [−3.75%, +1.84%] |
+| 4h, 1 day | large | 12,237 | 49.9% [46.5%, 53.1%] | +0.12% [−3.51%, +3.61%] |
+| 4h, 7 days | all | 19,341 | 47.7% [43.7%, 51.9%] | −0.95% [−5.03%, +3.25%] |
+| 4h, 7 days | large | 12,039 | 47.2% [41.4%, 53.4%] | −1.04% [−6.37%, +5.09%] |
+| 1d, 1 day | all | 18,649 | 50.4% [48.8%, 52.2%] | −0.22% [−2.32%, +2.12%] |
+| 1d, 1 day | large | 11,571 | 51.1% [49.1%, 53.1%] | +0.45% [−2.61%, +3.67%] |
+| 1d, 7 days | all | 18,599 | 50.7% [47.6%, 53.6%] | +1.40% [−2.10%, +4.75%] |
+| 1d, 7 days | large | 11,536 | 52.4% [48.7%, 56.2%] | +3.51% [−1.47%, +8.29%] |
+
+h(2) of a 256-bar window, paired with the sign of the trend, does not say which way the next move
+goes. The direction question is closed.
+
+## Conclusion of the study (2026-12-04)
+
+- No target was found where the framework adds information beyond simple statistics of the same
+  window: synthetic targets 1 and 1b (+0.0006 and −0.0001 nats against a bar of 0.02), Binance
+  targets 2, 3, 5 and 7, and the three probes asked for after them (E(D) / Delta alpha, entropy
+  weighting, h(2) structure).
+- Direction is out of the vector's reach by construction: every feature is unchanged when the
+  window's returns change sign (`tests/test_mftda_features.py` checks it).
+- Targets 4 (change detection) and 6 (pausing a Gate maker) were not run: they rest on the same
+  features, and every result above says these re-measure what the statistics measure.
+- No candidate was registered, so the holdout 2026-01 to 2026-11 stays untouched; using it needs a new
+  hypothesis, registered here before any of it is downloaded.

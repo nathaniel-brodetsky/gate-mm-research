@@ -77,3 +77,11 @@ def test_long_baseline_and_multifractal_part() -> None:
     assert len(ft.MULTIFRACTAL) == 13
     assert ft.MULTIFRACTAL[0] == "h_q-5"
     np.testing.assert_allclose(ft.multifractal(r[:256]), ft.framework(r[:256])[3:])
+
+
+def test_framework_is_unchanged_when_returns_change_sign() -> None:
+    r = np.random.default_rng(8).gamma(2.0, 1.0, 256) - 1.5  # skewed, with a drift
+    np.testing.assert_allclose(ft.framework(-r), ft.framework(r), rtol=1e-9, atol=1e-12)
+    skew = ft.BASELINE.index("skew")
+    assert ft.baseline(r)[skew] > 0.5
+    assert ft.baseline(-r)[skew] == pytest.approx(-ft.baseline(r)[skew])
