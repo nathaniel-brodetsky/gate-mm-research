@@ -1,8 +1,9 @@
 # H-004: Adding the multifractal-topological features to boosted trees on window statistics lowers the log loss of forecasting a 20% fall of a Binance USD-M perpetual within 7 days
 
-- **Status:** registered
+- **Status:** rejected
 - **Registered:** 2026-12-04 (after target 8 of `docs/mftda-plan.md` on 2020–2025, commit 6985045;
   before any kline of 2026 was downloaded)
+- **Decided:** 2026-12-04, on 2026-01 to 2026-11 (see Results)
 
 ## Economic rationale
 
@@ -110,4 +111,25 @@ D-002 governs hypotheses about the edge of quoting; this one borrows its way of 
 
 ## Results
 
-Pending: tested once on 2026 by `python -m mmlab.mftda.h004 test`.
+**Lab** (`results/mftda/h004_lab.json`, commit b7f85bb, pushed before the download): the development
+gain is reproduced, +0.0055 nats over 19,341 decisions in 60 months. α = 5%, the largest level of the
+grid: size 3.1% with the differences centred on 0; power 35.8% at the development effect and 10.7% at
+half of it.
+
+**Test** (`results/mftda/h004_test.json`, commit 4e3af05), run once: 3,280 decisions of 10 contracts in
+11 months, 147 falls of at least 20% within 7 days (4.5% of decisions, against 10.0% in 2021–2025).
+
+| | log loss | AUC |
+|---|---|---|
+| boosted trees, statistics (S) | 0.1815 | 0.608 |
+| boosted trees, S + framework | 0.1842 | 0.556 |
+| ridge, S (reported only) | 0.1910 | 0.388 |
+
+G = −0.0027 nats; one-sided p = 0.72 > α. **H-004 is rejected.** The gain is positive in 5 of 11
+months (May to September) and negative in the other 6, worst in February (−0.042). Both boosted models
+chose depth 2 (218 and 252 rounds).
+
+The framework's one development candidate does not hold in 2026: the point estimate has the wrong
+sign. With a power of 36% a rejection alone would not rule an effect out, but nothing in 2026 points to
+one. Reported only: in 2026 the ridge model on the statistics ranked falls worse than chance (AUC 0.388),
+so the cell's best development model was the worst one here.

@@ -525,3 +525,13 @@ accuracy stays at 46.8–52.0%. Boosting beats ridge on S in two drawdown cells 
 The candidate is registered as H-004 (`hypotheses/H-004-boosted-framework-drawdown.md`) and tested once
 on 2026 by `python -m mmlab.mftda.h004`: the level is fixed on development data first (`lab`), then the
 months 2026-01 to 2026-11 are downloaded under H-004 and scored (`test`).
+
+### H-004: result (2026-12-04)
+
+Rejected on its one test (`hypotheses/H-004-boosted-framework-drawdown.md`, Results). The level was
+fixed on 2021–2025 and pushed before 2026 was downloaded (α = 5%, size 3.1%, power 35.8%). On 3,280
+decisions of 2026-01 to 2026-11 (147 falls), boosted trees with the framework do worse than without
+it: G = −0.0027 nats, p = 0.72. The holdout 2026-01 to 2026-11 is used.
+
+The study ends here: under linear models and under boosted trees, on synthetic data and on Binance
+perpetuals, the framework adds no information that survives a test on data not used to choose it.
