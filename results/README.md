@@ -159,3 +159,7 @@ statistics, the framework and both, on the drawdown and direction cells of targe
 `mftda/h004_lab.json` and `mftda/h004_test.json` are `python -m mmlab.mftda.h004 lab` and `test`: the
 level of H-004 fixed on 2021–2025, then its one test on 2026. `binance/B001_h004_summary.csv` lists the
 hourly data through 2026-11.
+
+`landscapes/gk_crypto.json` and `landscapes/gk_crypto_series.csv` are `python -m mmlab.mftda.landscapes`:
+H-005 and H-006, Gidea and Katz (2018) on BTC, ETH, LTC and XRP perpetuals, 2020–2026; the series hold
+the daily index return, both landscape norms and the two tau series.
