@@ -152,3 +152,6 @@ and log E with log Delta alpha as two columns, on drawdown risk and three-class 
 
 `mftda/binance_hurst.json` is `python -m mmlab.mftda.binance_hurst`: the h(2) structure test of
 direction (balanced accuracy by tercile of |h(2) − 0.5|).
+
+`mftda/binance_boost.json` is `python -m mmlab.mftda.binance_boost`: target 8, XGBoost on the
+statistics, the framework and both, on the drawdown and direction cells of targets 2 and 7.

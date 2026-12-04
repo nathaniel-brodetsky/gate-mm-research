@@ -469,3 +469,30 @@ goes. The direction question is closed.
   features, and every result above says these re-measure what the statistics measure.
 - No candidate was registered, so the holdout 2026-01 to 2026-11 stays untouched; using it needs a new
   hypothesis, registered here before any of it is downloaded.
+
+## Target 8: boosted trees (`python -m mmlab.mftda.binance_boost`), registered before its run
+
+Asked for on 2026-12-04, after the conclusion above: every model so far was linear, while the 2025
+framework fed its vector to XGBoost. Trees can use interactions a linear model cannot (a wide spectrum
+together with high volatility, say). They cannot undo the sign symmetry: alone, the framework still
+cannot see direction; with the statistics it can add only through interactions with them.
+
+- Data and cells: the cached windows of B-001; the six drawdown cells of target 2 and the four
+  three-class direction cells of target 7; walk-forward by calendar year 2021–2025; in each cell every
+  model is scored on the same decisions.
+- Models: XGBoost 3.4.1 (CPU, histogram method) on the 13 statistics, on the 16 framework features and
+  on both; learning rate 0.03, minimum child weight 20, leaf L2 1, no row or column sampling, 4
+  threads, seed 20261211. Tuning inside each training set only: its last 20% of decisions validate
+  (earlier ones train where their label ends before the first of them); the depth (2, 3 or 4) and the
+  number of rounds (early stopping, patience 50, at most 2,000) with the lowest validation log loss are
+  refitted on the whole training set. Beside them, ridge logistic regression on the statistics at its
+  best ridge, as before.
+- Measure: test log loss (binary for drawdowns, three classes for direction); the gain is the
+  statistics' loss minus that of both, both boosted; month-block bootstrap, 2,000 draws, 1 − 0.05/10 =
+  99.5% intervals (10 cells).
+- Candidate, in a cell: a gain of at least 0.005 nats with its interval above 0. Reported, not
+  deciding: AUC, accuracy, sign balanced accuracy among the outer classes, size AUC, the framework alone
+  against the statistics, boosting against the linear model.
+- A candidate is registered and tested once on 2026; the holdout is downloaded only with the owner's
+  written permission. With none, the framework is closed for nonlinear models too, and the conclusion
+  above stands.
