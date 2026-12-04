@@ -99,3 +99,36 @@ systems the lab never saw (`python -m mmlab.mftda.shapes --confirm`).
 - **Claims:** the framework's niche is replicated if it helps in at least 7 of the 8 cells at noise
   ≤ 1; the topology niche if it helps in at least 4 of its 5 cells; either generalises if it helps in
   at least 3 of the 4 new cells.
+
+## Confirmation: findings (2026-12-04)
+
+From `results/mftda/shapes_confirm.json` [синтетика], run once (commit af8329a; registered in 731de87
+before it). Gain over the statistics alone, 1 − 0.05/22 interval:
+
+| cell | + topology | + framework |
+|---|---|---|
+| shape 128, noise 0.5 | **+0.1331 [+0.0799, +0.1823]** | **+0.1332 [+0.0911, +0.1806]** |
+| shape 128, noise 1 | +0.0099 [−0.0084, +0.0317] | **+0.0739 [+0.0375, +0.1063]** |
+| shape 256, noise 0.5 | **+0.0993 [+0.0634, +0.1394]** | **+0.0923 [+0.0565, +0.1318]** |
+| shape 256, noise 1 | **+0.0474 [+0.0145, +0.0794]** | **+0.0836 [+0.0498, +0.1148]** |
+| chaos 128, noise 0.5 | **+0.1273 [+0.0811, +0.1663]** | **+0.1703 [+0.1235, +0.2133]** |
+| chaos 128, noise 1 | +0.0031 [−0.0155, +0.0216] | **+0.0477 [+0.0264, +0.0723]** |
+| chaos 256, noise 0.5 | **+0.0964 [+0.0599, +0.1369]** | **+0.1149 [+0.0769, +0.1646]** |
+| chaos 256, noise 1 | −0.0019 [−0.0197, +0.0138] | **+0.0708 [+0.0311, +0.1113]** |
+| chaos 256, noise 2 | −0.0037 [−0.0139, +0.0076] | −0.0014 [−0.0117, +0.0093] |
+| novel 128, noise 0.5 | **+0.0330 [+0.0011, +0.0672]** | +0.0047 [−0.0073, +0.0163] |
+| novel 128, noise 1 | +0.0022 [−0.0142, +0.0190] | +0.0099 [−0.0022, +0.0220] |
+| novel 256, noise 0.5 | **+0.0474 [+0.0081, +0.0817]** | −0.0055 [−0.0164, +0.0062] |
+| novel 256, noise 1 | −0.0036 [−0.0196, +0.0116] | +0.0004 [−0.0104, +0.0113] |
+
+Claims, as registered:
+
+- **The framework's niche is replicated**: it helps in 8 of the 8 cells at noise ≤ 1 (needed 7).
+- **The topology niche is replicated**: 5 of 5 (needed 4).
+- **Neither generalises**: on the van der Pol, Rössler and Mackey–Glass systems the framework helps in
+  0 of 4 cells and topology in 2 of 4 (needed 3); topology's two are the cells at noise 0.5.
+
+Reading, not a test: the systems where the framework helps have sharp features, the jumps of a
+sawtooth or a square wave, narrow pulses, the folds of the logistic and Henon maps; the new systems are
+smooth flows. MF-DFA measures local singularities, and an IAAFT surrogate smooths them away; that would
+explain both halves. It is a hypothesis for a separate registered test, not a finding.
