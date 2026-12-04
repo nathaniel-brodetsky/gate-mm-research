@@ -1,0 +1,1212 @@
+{
+ "config": {
+  "xgboost": "3.4.1",
+  "depths": [
+   2,
+   3,
+   4
+  ],
+  "eta": 0.03,
+  "max_rounds": 2000,
+  "patience": 50,
+  "min_child_weight": 20.0,
+  "leaf_l2": 1.0,
+  "validation_share": 0.2,
+  "threads": 4,
+  "seed": 20261211,
+  "boots": 2000,
+  "level": 0.995,
+  "min_gain": 0.005
+ },
+ "drawdown": {
+  "4h 1d 5%": {
+   "decisions": 19431,
+   "dropped_not_finite": 114,
+   "events": 4150,
+   "base_rate": 0.21357624414595233,
+   "models": {
+    "stats": {
+     "log_loss": 0.47016447819922846,
+     "auc": 0.710231313316876
+    },
+    "framework": {
+     "log_loss": 0.4881114995576878,
+     "auc": 0.6699065695410397
+    },
+    "both": {
+     "log_loss": 0.47006869548539126,
+     "auc": 0.7106979452395012
+    }
+   },
+   "stats_linear": {
+    "ridge": 0.1,
+    "log_loss": 0.4727150117349665,
+    "auc": 0.7068857854032451
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 2,
+      "rounds": 92
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 65
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 341
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 271
+     },
+     "2025": {
+      "depth": 3,
+      "rounds": 101
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 2,
+      "rounds": 100
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 63
+     },
+     "2023": {
+      "depth": 3,
+      "rounds": 68
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 171
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 142
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 2,
+      "rounds": 103
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 69
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 263
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 273
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 90
+     }
+    }
+   },
+   "gain": {
+    "gain": 9.578271383726032e-05,
+    "lo": -0.0015282663778375112,
+    "hi": 0.0015628917512323338,
+    "p_not_positive": 0.4235
+   },
+   "framework_vs_stats": {
+    "gain": -0.0179470213584593,
+    "lo": -0.028305388109954116,
+    "hi": -0.009200598264660471,
+    "p_not_positive": 1.0
+   },
+   "boosted_vs_linear_stats": {
+    "gain": 0.0025505335357380765,
+    "lo": -0.0031673658319165935,
+    "hi": 0.007639875999330741,
+    "p_not_positive": 0.099
+   },
+   "candidate": false
+  },
+  "4h 7d 10%": {
+   "decisions": 19341,
+   "dropped_not_finite": 114,
+   "events": 6267,
+   "base_rate": 0.324026679075539,
+   "models": {
+    "stats": {
+     "log_loss": 0.6041469122147943,
+     "auc": 0.6416593736689867
+    },
+    "framework": {
+     "log_loss": 0.599989116178309,
+     "auc": 0.6477166442598146
+    },
+    "both": {
+     "log_loss": 0.6030046028471182,
+     "auc": 0.6395061360893993
+    }
+   },
+   "stats_linear": {
+    "ridge": 0.1,
+    "log_loss": 0.6016746115606937,
+    "auc": 0.6445738083463919
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 3,
+      "rounds": 4
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 65
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 115
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 275
+     },
+     "2025": {
+      "depth": 3,
+      "rounds": 62
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 3,
+      "rounds": 48
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 6
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 59
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 313
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 143
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 3,
+      "rounds": 4
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 58
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 106
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 184
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 68
+     }
+    }
+   },
+   "gain": {
+    "gain": 0.0011423093676760352,
+    "lo": -0.0026399349453617143,
+    "hi": 0.006183087606324425,
+    "p_not_positive": 0.2185
+   },
+   "framework_vs_stats": {
+    "gain": 0.004157796036485275,
+    "lo": -0.011860840237671812,
+    "hi": 0.020278478439631518,
+    "p_not_positive": 0.2385
+   },
+   "boosted_vs_linear_stats": {
+    "gain": -0.0024723006541005625,
+    "lo": -0.029900350756491025,
+    "hi": 0.018051463884542113,
+    "p_not_positive": 0.5765
+   },
+   "candidate": false
+  },
+  "4h 7d 20%": {
+   "decisions": 19341,
+   "dropped_not_finite": 114,
+   "events": 1926,
+   "base_rate": 0.09958120055839925,
+   "models": {
+    "stats": {
+     "log_loss": 0.32034807138269733,
+     "auc": 0.5611061470802107
+    },
+    "framework": {
+     "log_loss": 0.31087090367285886,
+     "auc": 0.6526513738738134
+    },
+    "both": {
+     "log_loss": 0.3148186466469155,
+     "auc": 0.6239673548632149
+    }
+   },
+   "stats_linear": {
+    "ridge": 0.1,
+    "log_loss": 0.30109524612077126,
+    "auc": 0.6770018088153437
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 4,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 5
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 38
+     },
+     "2024": {
+      "depth": 4,
+      "rounds": 167
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 64
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 4,
+      "rounds": 28
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 25
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 47
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 219
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 189
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 4,
+      "rounds": 6
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 5
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 41
+     },
+     "2024": {
+      "depth": 4,
+      "rounds": 179
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 117
+     }
+    }
+   },
+   "gain": {
+    "gain": 0.005529424735781837,
+    "lo": 0.00012948534349599593,
+    "hi": 0.012314054893954497,
+    "p_not_positive": 0.0015
+   },
+   "framework_vs_stats": {
+    "gain": 0.009477167709838481,
+    "lo": -0.005751574641453024,
+    "hi": 0.023377051699216177,
+    "p_not_positive": 0.041
+   },
+   "boosted_vs_linear_stats": {
+    "gain": -0.01925282526192608,
+    "lo": -0.05250762700297522,
+    "hi": 0.0024336088587850716,
+    "p_not_positive": 0.9895
+   },
+   "candidate": true
+  },
+  "1d 1d 5%": {
+   "decisions": 18689,
+   "dropped_not_finite": 0,
+   "events": 4016,
+   "base_rate": 0.2148857616779924,
+   "models": {
+    "stats": {
+     "log_loss": 0.4769554499121684,
+     "auc": 0.6986441883254143
+    },
+    "framework": {
+     "log_loss": 0.5252840093780511,
+     "auc": 0.573525761670825
+    },
+    "both": {
+     "log_loss": 0.4810722194978595,
+     "auc": 0.691304943111762
+    }
+   },
+   "stats_linear": {
+    "ridge": 0.1,
+    "log_loss": 0.4871070383305853,
+    "auc": 0.6739269834042145
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 2,
+      "rounds": 41
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 45
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 353
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 108
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 163
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 4,
+      "rounds": 207
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 211
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 70
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 72
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 96
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 4,
+      "rounds": 107
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 50
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 430
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 196
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 130
+     }
+    }
+   },
+   "gain": {
+    "gain": -0.004116769585691048,
+    "lo": -0.007342235279551995,
+    "hi": -0.0012922462209140207,
+    "p_not_positive": 1.0
+   },
+   "framework_vs_stats": {
+    "gain": -0.04832855946588268,
+    "lo": -0.06613562303114243,
+    "hi": -0.03453273041052141,
+    "p_not_positive": 1.0
+   },
+   "boosted_vs_linear_stats": {
+    "gain": 0.01015158841841691,
+    "lo": 0.00223237977823609,
+    "hi": 0.018205500215976098,
+    "p_not_positive": 0.0
+   },
+   "candidate": false
+  },
+  "1d 7d 10%": {
+   "decisions": 18599,
+   "dropped_not_finite": 0,
+   "events": 6062,
+   "base_rate": 0.32593150169363944,
+   "models": {
+    "stats": {
+     "log_loss": 0.6081865701639431,
+     "auc": 0.6379835975844723
+    },
+    "framework": {
+     "log_loss": 0.6274380083163653,
+     "auc": 0.5811885305145071
+    },
+    "both": {
+     "log_loss": 0.6077057621198292,
+     "auc": 0.6380008016916578
+    }
+   },
+   "stats_linear": {
+    "ridge": 0.1,
+    "log_loss": 0.613169204603359,
+    "auc": 0.6244177741966919
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 3,
+      "rounds": 36
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 2
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 317
+     },
+     "2024": {
+      "depth": 4,
+      "rounds": 142
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 45
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 4,
+      "rounds": 92
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 117
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 62
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 123
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 19
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 3,
+      "rounds": 65
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 5
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 286
+     },
+     "2024": {
+      "depth": 4,
+      "rounds": 91
+     },
+     "2025": {
+      "depth": 3,
+      "rounds": 43
+     }
+    }
+   },
+   "gain": {
+    "gain": 0.0004808080441138073,
+    "lo": -0.005580405778069257,
+    "hi": 0.005427353461986168,
+    "p_not_positive": 0.3465
+   },
+   "framework_vs_stats": {
+    "gain": -0.019251438152422303,
+    "lo": -0.03933483291604309,
+    "hi": 0.0029370578589959454,
+    "p_not_positive": 0.9945
+   },
+   "boosted_vs_linear_stats": {
+    "gain": 0.004982634439415951,
+    "lo": -0.018318068744862276,
+    "hi": 0.024696880979714713,
+    "p_not_positive": 0.247
+   },
+   "candidate": false
+  },
+  "1d 7d 20%": {
+   "decisions": 18599,
+   "dropped_not_finite": 0,
+   "events": 1873,
+   "base_rate": 0.10070433894295393,
+   "models": {
+    "stats": {
+     "log_loss": 0.32585458308425913,
+     "auc": 0.5745546335557961
+    },
+    "framework": {
+     "log_loss": 0.3359870739825615,
+     "auc": 0.4989570444753251
+    },
+    "both": {
+     "log_loss": 0.326356133949983,
+     "auc": 0.563098067090448
+    }
+   },
+   "stats_linear": {
+    "ridge": 0.1,
+    "log_loss": 0.31376671199102224,
+    "auc": 0.6398995550213903
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 2,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 37
+     },
+     "2023": {
+      "depth": 4,
+      "rounds": 172
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 120
+     },
+     "2025": {
+      "depth": 3,
+      "rounds": 87
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 2,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 10
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 29
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 165
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 25
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 2,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 42
+     },
+     "2023": {
+      "depth": 4,
+      "rounds": 157
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 122
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 46
+     }
+    }
+   },
+   "gain": {
+    "gain": -0.0005015508657238054,
+    "lo": -0.004817647731712529,
+    "hi": 0.003719833178670341,
+    "p_not_positive": 0.615
+   },
+   "framework_vs_stats": {
+    "gain": -0.010132490898302354,
+    "lo": -0.025240107216409208,
+    "hi": 0.002656722830938892,
+    "p_not_positive": 0.9845
+   },
+   "boosted_vs_linear_stats": {
+    "gain": -0.012087871093236903,
+    "lo": -0.05028290916864545,
+    "hi": 0.012999641599740477,
+    "p_not_positive": 0.867
+   },
+   "candidate": false
+  }
+ },
+ "direction": {
+  "4h 1d": {
+   "decisions": 19431,
+   "class_shares": [
+    6404,
+    7194,
+    5833
+   ],
+   "models": {
+    "stats": {
+     "log_loss": 1.073156436471398,
+     "accuracy": 0.41485255519530645,
+     "sign_balanced_accuracy": 0.5198415281979707,
+     "size_auc": 0.6276233947237364
+    },
+    "framework": {
+     "log_loss": 1.0830768936228938,
+     "accuracy": 0.39673717255931246,
+     "sign_balanced_accuracy": 0.4994277802757641,
+     "size_auc": 0.6044977655987055
+    },
+    "both": {
+     "log_loss": 1.0733587167113834,
+     "accuracy": 0.4116103134167053,
+     "sign_balanced_accuracy": 0.5165476306864184,
+     "size_auc": 0.6286794762299192
+    }
+   },
+   "stats_linear": {
+    "ridge": 0.1,
+    "log_loss": 1.0740357351671228,
+    "accuracy": 0.41747722711131696,
+    "sign_balanced_accuracy": 0.5085731632242106,
+    "size_auc": 0.6318925846175509
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 2,
+      "rounds": 155
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 16
+     },
+     "2023": {
+      "depth": 3,
+      "rounds": 118
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 181
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 83
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 3,
+      "rounds": 83
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 32
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 97
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 203
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 32
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 3,
+      "rounds": 102
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 16
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 169
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 202
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 83
+     }
+    }
+   },
+   "gain": {
+    "gain": -0.0002022802399854701,
+    "lo": -0.002344133078642787,
+    "hi": 0.0018233602686564133,
+    "p_not_positive": 0.599
+   },
+   "framework_vs_stats": {
+    "gain": -0.009920457151496071,
+    "lo": -0.016338808392248112,
+    "hi": -0.004507032468349734,
+    "p_not_positive": 1.0
+   },
+   "boosted_vs_linear_stats": {
+    "gain": 0.0008792986957249173,
+    "lo": -0.00398737409767972,
+    "hi": 0.0055675246658657696,
+    "p_not_positive": 0.311
+   },
+   "accuracy_both_minus_stats": {
+    "gain": -0.003242241778601204,
+    "lo": -0.010987537840974138,
+    "hi": 0.0035865995277934116,
+    "p_not_positive": 0.8865
+   },
+   "candidate": false
+  },
+  "4h 7d": {
+   "decisions": 19357,
+   "class_shares": [
+    6540,
+    7318,
+    5499
+   ],
+   "models": {
+    "stats": {
+     "log_loss": 1.0909650281292045,
+     "accuracy": 0.3862685333471096,
+     "sign_balanced_accuracy": 0.4957386330458749,
+     "size_auc": 0.5764198905710944
+    },
+    "framework": {
+     "log_loss": 1.0869732918307822,
+     "accuracy": 0.3857519243684455,
+     "sign_balanced_accuracy": 0.5184418017621218,
+     "size_auc": 0.5795898003984091
+    },
+    "both": {
+     "log_loss": 1.0902295342075743,
+     "accuracy": 0.3830138967815261,
+     "sign_balanced_accuracy": 0.4995481246798834,
+     "size_auc": 0.5710232568149143
+    }
+   },
+   "stats_linear": {
+    "ridge": 1.0,
+    "log_loss": 1.0893341382874897,
+    "accuracy": 0.401508498217699,
+    "sign_balanced_accuracy": 0.5088266256917438,
+    "size_auc": 0.5906063787724967
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 2,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 28
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 89
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 146
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 40
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 4,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 1
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 103
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 107
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 41
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 4,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 15
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 95
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 87
+     },
+     "2025": {
+      "depth": 4,
+      "rounds": 27
+     }
+    }
+   },
+   "gain": {
+    "gain": 0.0007354939216303321,
+    "lo": -0.0022218563694116457,
+    "hi": 0.003549860954012316,
+    "p_not_positive": 0.236
+   },
+   "framework_vs_stats": {
+    "gain": 0.003991736298422328,
+    "lo": -0.003400490365099503,
+    "hi": 0.013091113878552432,
+    "p_not_positive": 0.0675
+   },
+   "boosted_vs_linear_stats": {
+    "gain": -0.0016308898417149095,
+    "lo": -0.009706204231009468,
+    "hi": 0.006355018405980233,
+    "p_not_positive": 0.7115
+   },
+   "accuracy_both_minus_stats": {
+    "gain": -0.0032546365655835097,
+    "lo": -0.01731568868149597,
+    "hi": 0.009837080573761805,
+    "p_not_positive": 0.7265
+   },
+   "candidate": false
+  },
+  "1d 1d": {
+   "decisions": 18689,
+   "class_shares": [
+    6032,
+    7118,
+    5539
+   ],
+   "models": {
+    "stats": {
+     "log_loss": 1.0881803387276072,
+     "accuracy": 0.38081224249558565,
+     "sign_balanced_accuracy": 0.48892034802172013,
+     "size_auc": 0.581811103122836
+    },
+    "framework": {
+     "log_loss": 1.0970411853443265,
+     "accuracy": 0.3646530044411151,
+     "sign_balanced_accuracy": 0.48856187592872913,
+     "size_auc": 0.5356167290361626
+    },
+    "both": {
+     "log_loss": 1.0862657442827313,
+     "accuracy": 0.37936754240462306,
+     "sign_balanced_accuracy": 0.4887970961156554,
+     "size_auc": 0.5938258120716233
+    }
+   },
+   "stats_linear": {
+    "ridge": 1.0,
+    "log_loss": 1.0904321807152606,
+    "accuracy": 0.39199529134785166,
+    "sign_balanced_accuracy": 0.494862912633494,
+    "size_auc": 0.5850316876474839
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 3,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 1
+     },
+     "2023": {
+      "depth": 3,
+      "rounds": 132
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 116
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 48
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 4,
+      "rounds": 25
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 4
+     },
+     "2023": {
+      "depth": 4,
+      "rounds": 26
+     },
+     "2024": {
+      "depth": 3,
+      "rounds": 61
+     },
+     "2025": {
+      "depth": 3,
+      "rounds": 11
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 2,
+      "rounds": 25
+     },
+     "2022": {
+      "depth": 2,
+      "rounds": 3
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 106
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 122
+     },
+     "2025": {
+      "depth": 3,
+      "rounds": 38
+     }
+    }
+   },
+   "gain": {
+    "gain": 0.0019145944448759296,
+    "lo": -0.0004746956824075498,
+    "hi": 0.005130326790750539,
+    "p_not_positive": 0.0265
+   },
+   "framework_vs_stats": {
+    "gain": -0.008860846616719247,
+    "lo": -0.015623149274291785,
+    "hi": -0.003305060358111116,
+    "p_not_positive": 1.0
+   },
+   "boosted_vs_linear_stats": {
+    "gain": 0.0022518419876532345,
+    "lo": -0.004676025319150801,
+    "hi": 0.010932601205548748,
+    "p_not_positive": 0.207
+   },
+   "accuracy_both_minus_stats": {
+    "gain": -0.0014447000909625983,
+    "lo": -0.016926861271301753,
+    "hi": 0.012751420121961876,
+    "p_not_positive": 0.599
+   },
+   "candidate": false
+  },
+  "1d 7d": {
+   "decisions": 18615,
+   "class_shares": [
+    6317,
+    7078,
+    5220
+   ],
+   "models": {
+    "stats": {
+     "log_loss": 1.1010895993707013,
+     "accuracy": 0.3395648670427075,
+     "sign_balanced_accuracy": 0.4683532000555577,
+     "size_auc": 0.5251697102505171
+    },
+    "framework": {
+     "log_loss": 1.0974164828514383,
+     "accuracy": 0.35761482675261885,
+     "sign_balanced_accuracy": 0.5049854676640362,
+     "size_auc": 0.5484200886600388
+    },
+    "both": {
+     "log_loss": 1.0937249805530098,
+     "accuracy": 0.32651087832393233,
+     "sign_balanced_accuracy": 0.4675267341001021,
+     "size_auc": 0.5700142235592095
+    }
+   },
+   "stats_linear": {
+    "ridge": 1.0,
+    "log_loss": 1.0939426641871783,
+    "accuracy": 0.3549825409615901,
+    "sign_balanced_accuracy": 0.5046148506402173,
+    "size_auc": 0.5620282402578943
+   },
+   "chosen": {
+    "stats": {
+     "2021": {
+      "depth": 3,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 1
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 153
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 38
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 46
+     }
+    },
+    "framework": {
+     "2021": {
+      "depth": 4,
+      "rounds": 1
+     },
+     "2022": {
+      "depth": 4,
+      "rounds": 36
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 10
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 49
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 5
+     }
+    },
+    "both": {
+     "2021": {
+      "depth": 2,
+      "rounds": 14
+     },
+     "2022": {
+      "depth": 3,
+      "rounds": 1
+     },
+     "2023": {
+      "depth": 2,
+      "rounds": 1
+     },
+     "2024": {
+      "depth": 2,
+      "rounds": 67
+     },
+     "2025": {
+      "depth": 2,
+      "rounds": 69
+     }
+    }
+   },
+   "gain": {
+    "gain": 0.0073646188176913485,
+    "lo": -0.0003715276999626357,
+    "hi": 0.016122369802755495,
+    "p_not_positive": 0.003
+   },
+   "framework_vs_stats": {
+    "gain": 0.003673116519263043,
+    "lo": -0.005146329712400976,
+    "hi": 0.012457749687330747,
+    "p_not_positive": 0.1345
+   },
+   "boosted_vs_linear_stats": {
+    "gain": -0.007146935183523167,
+    "lo": -0.018227992709539124,
+    "hi": 0.002683534736924236,
+    "p_not_positive": 0.9705
+   },
+   "accuracy_both_minus_stats": {
+    "gain": -0.01305398871877518,
+    "lo": -0.030846749249624678,
+    "hi": 0.004607950734223557,
+    "p_not_positive": 0.9795
+   },
+   "candidate": false
+  }
+ },
+ "candidates": [
+  "drawdown 4h 7d 20%"
+ ]
+}
