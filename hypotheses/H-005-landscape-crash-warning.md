@@ -1,8 +1,9 @@
 # H-005: Before crash onsets of a BTC-ETH-LTC-XRP index, the 250-day trend of the low-frequency spectral density of persistence landscape L1 norms is higher than on other days
 
-- **Status:** registered
+- **Status:** rejected
 - **Registered:** 2026-12-04 (before any landscape norm, index crash date or indicator of this
   hypothesis was computed; see Periods for what these data were used for before)
+- **Decided:** 2026-12-04 (see Results)
 
 ## Economic rationale
 
@@ -91,8 +92,22 @@ signature is not unusual before these onsets, not that it can never warn.
 
 | # | Date | Variant | Result | Commit |
 |---|---|---|---|---|
-| 1 | 2026-12-04 | as registered | pending | — |
+| 1 | 2026-12-04 | as registered | rejected, p = 0.92 | 6634c40 |
 
 ## Results
 
-Pending: tested once by `python -m mmlab.mftda.landscapes`.
+Run once (`results/landscapes/gk_crypto.json` and `gk_crypto_series.csv`, commit 6634c40; registration
+7fa15a2 pushed before it). 2,509 days from 2020-01-12; τ is scored on 1,712 days, from 2022-03.
+
+| onset | 2022-05-10 | 2022-11-10 | 2025-03-11 | 2025-11-05 | 2026-02-03 | 2026-06-06 | 2026-11-15 |
+|---|---|---|---|---|---|---|---|
+| τ the day before | −0.81 | −0.71 | +0.85 | −0.71 | −0.58 | −0.49 | −0.54 |
+
+Six earlier onsets (2020-03-01 to 2022-01-22) fall before scoring can start. R = 0.311; p = 0.92 > 2.5%.
+**H-005 is rejected.**
+
+Reported only: the signature of Gidea and Katz (τ ≥ 0.89) appears on 1.5% of scored days and before none
+of the seven onsets; τ ≥ 0.85 on 3.6% of days. The same test with the spectral density of realized
+volatility: R = 0.430, p = 0.85; with clouds of 100 days: R = 0.474, p = 0.66. Post hoc, not a test: the
+lower tail of the same null gives p = 0.084; before six of the seven onsets the spectral density of the
+norm was falling, not rising.

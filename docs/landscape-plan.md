@@ -49,3 +49,19 @@ registered. It runs once.
   the evidence standard the original lacked.
 - Signature as common on ordinary days and no forecast gain: the published evidence does not separate
   crashes from ordinary days on crypto, and the norms carry nothing that volatility does not.
+
+## Results (2026-12-04)
+
+Run once, commit 6634c40; both hypotheses are rejected (details in their files).
+
+- **H-005**: before the seven crash onsets that can be scored (2022-05 to 2026-11) the 250-day Kendall
+  tau of the spectral density of the L1 norm was −0.81, −0.71, +0.85, −0.71, −0.58, −0.49 and −0.54;
+  p = 0.92 against every circular shift of the onsets. The signature of Gidea and Katz (tau ≥ 0.89)
+  appears on 1.5% of days and before none of the onsets. Post hoc: the indicator tended to fall, not
+  rise, before onsets (lower-tail p = 0.084).
+- **H-006**: the norms add +0.0086 nats to two realized volatilities in forecasting a 20% fall within 30
+  days, p = 0.39, all of it in 2021. No model ranks the falls better than chance out of sample: the sign
+  of the link between volatility and a fall ahead changes from year to year.
+
+On crypto, the landscape signature of crashes is rare, absent before the crashes it should precede, and
+of no use beyond volatility.

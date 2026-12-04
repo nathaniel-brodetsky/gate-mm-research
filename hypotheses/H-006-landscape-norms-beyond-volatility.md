@@ -1,8 +1,9 @@
 # H-006: Persistence landscape norms of the BTC-ETH-LTC-XRP cloud add to realized volatility in forecasting a 20% fall of their index within 30 days
 
-- **Status:** registered
+- **Status:** rejected
 - **Registered:** 2026-12-04 (before any landscape norm or forecast of this hypothesis was computed; see
   Periods for what these data were used for before)
+- **Decided:** 2026-12-04 (see Results)
 
 ## Economic rationale
 
@@ -75,8 +76,22 @@ into the next month.
 
 | # | Date | Variant | Result | Commit |
 |---|---|---|---|---|
-| 1 | 2026-12-04 | as registered | pending | — |
+| 1 | 2026-12-04 | as registered | rejected, p = 0.39 | 6634c40 |
 
 ## Results
 
-Pending: tested once by `python -m mmlab.mftda.landscapes`.
+Run once (`results/landscapes/gk_crypto.json`, commit 6634c40): 2,064 decisions in 2021–2026, 367 with
+a fall of 20% within 30 days (17.8%).
+
+| model | log loss | AUC |
+|---|---|---|
+| V: realized volatility | 0.5265 | 0.346 |
+| V + N: volatility and landscape norms | 0.5179 | 0.370 |
+| N: norms alone (reported only) | 0.5082 | 0.373 |
+
+G = +0.0086 nats; one-sided p = 0.39 > 2.5%. **H-006 is rejected.** G by year: 2021 +0.113, 2022 −0.072,
+2023–2026 between −0.005 and +0.002; the whole gain is one year.
+
+Every model ranks the falls worse than chance. Post hoc, not a test: the rank correlation of 50-day
+volatility with a fall ahead changes sign from year to year (−0.33 in 2026, +0.33 in 2023), so a model
+fitted on earlier years points the wrong way; within a year the AUC of model V runs from 0.26 to 0.55.
