@@ -50,3 +50,33 @@ topology alone against the statistics, the framework added to the statistics.
   register a hypothesis and test it on data not used to choose it.
 - No niche: topology adds nothing to strong statistics even where data have a shape, and the question
   of where it is "super" is closed for this feature set.
+
+## Findings (2026-12-04)
+
+From `results/mftda/shapes.json` [синтетика], run once (commit b9244e1; the rule was pushed in 3f045eb
+before it). Log-loss gain of statistics + topology over the statistics, 99.72% interval, and AUC of the
+statistics → both:
+
+| cell | noise 0.5 | noise 1 | noise 2 |
+|---|---|---|---|
+| periodic 128 | +0.0004 [−0.0006, +0.0014]; 1.000 → 1.000 | −0.0021 [−0.0096, +0.0038]; 1.000 → 1.000 | +0.0018 [−0.0133, +0.0144]; 0.939 → 0.939 |
+| periodic 256 | +0.0014 [+0.0005, +0.0028]; 1.000 → 1.000 | −0.0027 [−0.0121, +0.0025]; 1.000 → 1.000 | −0.0095 [−0.0234, +0.0085]; 0.986 → 0.985 |
+| shape 128 | **+0.1825 [+0.1370, +0.2291]**; 0.924 → 0.983 | +0.0195 [−0.0073, +0.0430]; 0.755 → 0.777 | −0.0071 [−0.0160, +0.0019]; 0.603 → 0.584 |
+| shape 256 | **+0.1270 [+0.0833, +0.1726]**; 0.969 → 0.994 | **+0.0297 [+0.0040, +0.0559]**; 0.788 → 0.816 | +0.0015 [−0.0030, +0.0063]; 0.618 → 0.619 |
+| chaos 128 | **+0.1401 [+0.0925, +0.1902]**; 0.922 → 0.972 | +0.0133 [−0.0020, +0.0297]; 0.770 → 0.776 | −0.0081 [−0.0185, +0.0022]; 0.617 → 0.619 |
+| chaos 256 | **+0.1017 [+0.0596, +0.1442]**; 0.982 → 0.997 | +0.0092 [−0.0116, +0.0307]; 0.859 → 0.864 | +0.0020 [−0.0021, +0.0057]; 0.650 → 0.654 |
+
+The niche is five cells: topology adds to strong statistics in telling a nonlinear shape or a chaotic
+attractor from a surrogate with the same spectrum and values, when the noise is at most half the signal
+(and for shapes in windows of 256 at equal noise). It adds nothing to the detection of a cycle in noise,
+where the periodogram already sees everything, and nothing once the noise matches the signal. Alone,
+topology is weaker than the statistics in every cell: its value is that it sees something else.
+
+Reported, not deciding, and so exploratory: the 16 features of the 2025 framework added to the
+statistics gain at least 0.02 nats with the interval above 0 in nine cells, every shape and chaos cell
+at noise 0.5 and 1 and chaos 256 at noise 2 (+0.0226 [+0.0087, +0.0359]); in the five cells of the niche
+by +0.13 to +0.16. Where MF-DFA meets a surrogate that keeps the spectrum and the values, h(q) away from
+q = 2 measures exactly what the surrogate removes. This needs its own test on new seeds before it counts.
+
+Why returns gave nothing: their structure is far weaker than their noise, and the nonlinearity they have
+(volatility clustering) is caught by autocorrelations of |returns|.
