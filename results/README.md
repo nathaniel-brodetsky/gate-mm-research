@@ -155,3 +155,7 @@ direction (balanced accuracy by tercile of |h(2) − 0.5|).
 
 `mftda/binance_boost.json` is `python -m mmlab.mftda.binance_boost`: target 8, XGBoost on the
 statistics, the framework and both, on the drawdown and direction cells of targets 2 and 7.
+
+`mftda/h004_lab.json` and `mftda/h004_test.json` are `python -m mmlab.mftda.h004 lab` and `test`: the
+level of H-004 fixed on 2021–2025, then its one test on 2026. `binance/B001_h004_summary.csv` lists the
+hourly data through 2026-11.

@@ -496,3 +496,32 @@ cannot see direction; with the statistics it can add only through interactions w
 - A candidate is registered and tested once on 2026; the holdout is downloaded only with the owner's
   written permission. With none, the framework is closed for nonlinear models too, and the conclusion
   above stands.
+
+### Target 8: findings (2026-12-04)
+
+From `results/mftda/binance_boost.json` [бэктест], log loss with boosted trees on the statistics (S),
+on S plus the framework (S + F) and on the framework alone (F), and ridge on S at its best ridge:
+
+| cell | S | S + F | F | ridge S | gain of S + F over S (99.5%) |
+|---|---|---|---|---|---|
+| 4h, 1 day, 5% | 0.4702 | 0.4701 | 0.4881 | 0.4727 | +0.0001 [−0.0015, +0.0016] |
+| 4h, 7 days, 10% | 0.6041 | 0.6030 | 0.6000 | 0.6017 | +0.0011 [−0.0026, +0.0062] |
+| 4h, 7 days, 20% | 0.3203 | 0.3148 | 0.3109 | 0.3011 | **+0.0055 [+0.0001, +0.0123]** |
+| 1d, 1 day, 5% | 0.4770 | 0.4811 | 0.5253 | 0.4871 | −0.0041 [−0.0073, −0.0013] |
+| 1d, 7 days, 10% | 0.6082 | 0.6077 | 0.6274 | 0.6132 | +0.0005 [−0.0056, +0.0054] |
+| 1d, 7 days, 20% | 0.3259 | 0.3264 | 0.3360 | 0.3138 | −0.0005 [−0.0048, +0.0037] |
+| direction 4h, 1 day | 1.0732 | 1.0734 | 1.0831 | 1.0740 | −0.0002 [−0.0023, +0.0018] |
+| direction 4h, 7 days | 1.0910 | 1.0902 | 1.0870 | 1.0893 | +0.0007 [−0.0022, +0.0035] |
+| direction 1d, 1 day | 1.0882 | 1.0863 | 1.0970 | 1.0904 | +0.0019 [−0.0005, +0.0051] |
+| direction 1d, 7 days | 1.1011 | 1.0937 | 1.0974 | 1.0939 | +0.0074 [−0.0004, +0.0161] |
+
+One candidate: 4h windows, a fall of 20% within 7 days, just past the bar (0.005) and the interval.
+It is weak in two ways: boosted trees on S are poor in that cell (AUC 0.561; early stopping kept 1 and 5
+trees in 2021 and 2022), and ridge on S alone beats both boosted models (0.3011 against 0.3148). In the
+cell of 1d windows and a 5% fall within 1 day the framework makes boosted trees worse. Sign balanced
+accuracy stays at 46.8–52.0%. Boosting beats ridge on S in two drawdown cells with 1d windows (1 day and
+7 days, 10%) and in two direction cells.
+
+The candidate is registered as H-004 (`hypotheses/H-004-boosted-framework-drawdown.md`) and tested once
+on 2026 by `python -m mmlab.mftda.h004`: the level is fixed on development data first (`lab`), then the
+months 2026-01 to 2026-11 are downloaded under H-004 and scored (`test`).
