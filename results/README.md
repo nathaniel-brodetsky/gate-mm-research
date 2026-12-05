@@ -166,3 +166,8 @@ the daily index return, both landscape norms and the two tau series.
 
 `mftda/shapes.json` is `python -m mmlab.mftda.shapes`: the shape lab, topology against strong statistics on
 periodic, shape and chaos tasks (docs/shape-plan.md).
+
+`binance/B001_5m_summary.csv` lists the 5-minute klines of B-001, 2020–2025 (docs/intraday-plan.md, step 1).
+
+`intraday/filters.json` is `python -m mmlab.mftda.intraday filters`: step 2 of the intraday track, noise
+filters on shuffled windows and real windows against IAAFT surrogates on 5- and 10-minute bars.

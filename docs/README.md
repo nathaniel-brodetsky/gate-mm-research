@@ -16,7 +16,7 @@ Stage reports (`stageN-*.md`) and technical decision records (`decisions/`).
 | [Landscapes of crashes on crypto: a pre-registered test of Gidea and Katz (2018)](landscape-plan.md) | complete: H-005 rejected (p 0.92), H-006 rejected (p 0.39) |
 | [The shape lab: is there a task on which topology beats strong statistics?](shape-plan.md) | niche replicated on new seeds (framework 8/8, topology 5/5); does not generalise to smooth systems (0/4, 2/4); sharp features carry most of the framework's gain, not all |
 | [The framework explorer: rare, precise rules for falls](explorer.md) | a tool, not a test: explore 2020–2023, check 2024–2025, a candidate is tested on data after 2026-11 |
-| [The framework on 5-minute bars: intraday falls](intraday-plan.md) | open: step 1 (5-minute data, 2020–2025) registered |
+| [The framework on 5-minute bars: intraday falls](intraday-plan.md) | open: step 1 done (5-minute data, 2020–2025); step 2 (noise filters, structure gate) registered |
 | [Stage 4 — USDT-M perpetuals (separate track)](stage4-plan.md) | concluded: passive market making not viable |
 | [Stage 4 — report: passive market making on illiquid Gate USDT perpetuals](stage4-report.md) | complete |
 | [H-001 / H-002 results, development period](results/h001-h002-development.md) | generated |
