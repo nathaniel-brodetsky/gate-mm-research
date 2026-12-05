@@ -174,3 +174,7 @@ filters on shuffled windows and real windows against IAAFT surrogates on 5- and 
 
 `networks/dev.json` is `python -m mmlab.mftda.networks`: persistent homology of the correlation network of
 10 B-001 contracts against falls of their equal-weight index, walk-forward 2021–2025 (docs/network-plan.md).
+
+`binance/B001_bookdepth_days.csv` is `python -m mmlab.data_ingestion.binance_bookdepth availability`: the
+daily bookDepth files of each B-001 contract in the archive listing, nothing downloaded
+(docs/orderbook-plan.md, step 1).
