@@ -1,4 +1,4 @@
-# The framework on 5-minute bars: intraday falls (plan)
+# The framework on 5-minute bars: intraday falls (plan; closed at step 2)
 
 Opened 2026-12-05. Each step is registered here before it runs.
 
@@ -73,7 +73,39 @@ artifact of every filter on the topology features, and the gaps of the 5-minute 
     python -m mmlab.mftda.intraday filters data/processed/B001_5m --out results/intraday/filters.json \
         --workers 16
 
-## Later steps
+### Step 2 result (2026-12-06): the gate is shut, the track closes
 
-Targets, features and the decision rule are registered before any forecast is scored, against a volatility
-twin as in the explorer ([explorer.md](explorer.md)). A candidate is tested once on data after 2026-11.
+Registered in 7166725, run in 1482587; `results/intraday/filters.json`. 1,100 windows per bar size.
+
+The four contracts with breaks miss the same days, a hole in the archive: 2022-02-26 to 2022-02-28 (864
+bars) and 2022-04-01 to 2022-04-02 (576 bars). No window crosses them.
+
+| Bar | Filter | Artifact (spreads) | AUC, statistics | AUC, + framework | Framework gain, nats | Topology gain, nats |
+|---|---|---|---|---|---|---|
+| 5m | none | 0.00 | 0.931 | 0.927 | -0.0458 (-0.1513, +0.0146) | +0.0079 (-0.0076, +0.0222) |
+| 5m | ema | 2.11, dropped | 0.802 | 0.805 | +0.0042 (-0.0029, +0.0112) | +0.0418 (+0.0083, +0.0679) |
+| 5m | median3 | 2.96, dropped | 0.879 | 0.877 | -0.0188 (-0.0660, +0.0069) | +0.0022 (-0.0079, +0.0120) |
+| 5m | clip | 0.11 | 0.936 | 0.932 | -0.0490 (-0.1494, +0.0042) | +0.0060 (-0.0112, +0.0215) |
+| 10m | none | 0.00 | 0.934 | 0.937 | +0.0065 (-0.0026, +0.0154) | +0.0126 (-0.0047, +0.0290) |
+| 10m | ema | 1.96, dropped | 0.801 | 0.804 | +0.0085 (-0.0095, +0.0296) | +0.0426 (+0.0132, +0.0752) |
+| 10m | median3 | 3.04, dropped | 0.867 | 0.869 | +0.0019 (-0.0039, +0.0074) | -0.0004 (-0.0156, +0.0146) |
+| 10m | clip | 0.17 | 0.936 | 0.936 | +0.0034 (-0.0085, +0.0137) | +0.0082 (-0.0098, +0.0251) |
+
+- **Filters.** Both smoothing filters shift the framework's features on shuffled windows by two to three
+  spreads: they draw structure of their own, and are dropped. Clipping is harmless and changes nothing.
+  No filter is carried forward on either bar size.
+- **Structure.** Real windows are far from their IAAFT surrogates, and the 21 statistics see it alone
+  (AUC 0.93): volatility clustering and the rhythm of the day. The framework adds nothing to them: -0.046
+  nats on 5-minute bars, where it overfits, and +0.0065 on 10-minute bars, a third of the bar with an
+  interval that reaches zero.
+- **Topology under ema** (reported, not deciding) gains about 0.04 nats with an interval above zero, on
+  both bar sizes. Smoothing first costs the statistics 0.13 of AUC, and topology wins back a part of it
+  from a filter that draws its own structure; with no filter its gain is not distinguishable from zero.
+
+By the registered gate the track closes before any forecast: in 5- and 10-minute windows of these
+contracts, the framework sees nothing that strong statistics miss.
+
+## Later steps (not run)
+
+Targets, features and the decision rule would have been registered before any forecast was scored, against
+a volatility twin as in the explorer ([explorer.md](explorer.md)). The gate of step 2 closed the track.
