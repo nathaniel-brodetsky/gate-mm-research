@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фреймворк на B-001: редкие и точные правила</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+  if (typeof Plotly === "undefined") {  // the second CDN, if the first is unreachable
+    document.write('<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"><\/script>');
+  }
+</script>
+<style>
+  :root { --ink: #1d1d1f; --mute: #6b6b70; --line: #e3e3e6; --bg: #f6f6f7; --accent: #2f6fde; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { padding: 16px 24px 6px; }
+  h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  h2 { font-size: 15px; margin: 0 0 6px; font-weight: 600; }
+  .sub { color: var(--mute); margin: 0; font-size: 12.5px; }
+  main { display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 14px; padding: 8px 24px 24px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .panel + .panel { margin-top: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+  label { display: inline-flex; gap: 6px; align-items: center; }
+  select, input[type=number] { font: inherit; padding: 2px 4px; }
+  input[type=number] { width: 4.6em; }
+  input[type=range] { width: 160px; }
+  .cond { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+  .cond .head { font-weight: 600; }
+  .cond.off .body { opacity: 0.45; }
+  select.feat { max-width: 250px; }
+  .val { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 12.5px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; color: var(--mute); font-weight: 400; }
+  thead th { font-weight: 600; }
+  td.hidden { color: var(--mute); font-style: italic; }
+  tr.key td { font-weight: 600; }
+  button { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--accent);
+           background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { background: #fff; color: var(--mute); border-color: var(--line); cursor: default; }
+  .warn { color: #8a2d0b; background: #fff3e3; border-radius: 6px; padding: 6px 8px; margin: 8px 0 0; font-size: 13px; }
+  .note { color: var(--mute); font-size: 12.5px; }
+  #ruletext { margin: 0 0 4px; }
+  #plot { min-height: 640px; }
+  #caption { color: var(--mute); font-size: 12.5px; margin: 6px 2px 0; }
+  ol#log { padding-left: 20px; font-size: 12.5px; color: var(--mute); margin: 8px 0 0; }
+  #noplotly { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Фреймворк на Binance B-001: редкие и точные правила падений</h1>
+  <p class="sub" id="source"></p>
+</header>
+<main>
+  <div>
+    <div class="panel">
+      <h2>Что ищем</h2>
+      <div class="row">
+        <label>Бары <select id="bar"></select></label>
+        <label>Горизонт <select id="days"><option value="1">1 день</option><option value="7">7 дней</option></select></label>
+      </div>
+      <div class="row">
+        <label>Падение не меньше <input type="range" id="fall" min="3" max="40" step="1"></label>
+        <span class="val" id="fallv"></span>
+      </div>
+      <div id="conds"></div>
+    </div>
+    <div class="panel">
+      <h2>Правило</h2>
+      <p id="ruletext"></p>
+      <table>
+        <thead><tr><th></th><th id="hexp"></th><th id="hchk"></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="warns"></div>
+      <div class="row" style="margin-top: 10px">
+        <button id="check" type="button"></button><span class="note" id="checks"></span>
+      </div>
+      <ol id="log"></ol>
+      <p class="note">Эпизод: сигналы, между которыми не больше горизонта, на любых контрактах. Нижняя граница:
+        5-й перцентиль точности, если пересэмплировать целые эпизоды. Двойник: столько же сигналов в годы
+        поиска по одной волатильности EWMA. Правило отсюда только кандидат: честная проверка — данные после
+        ноября 2026, с правилом, записанным до их чтения.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="row">
+      <label>Вид <select id="view">
+        <option value="map">2D: точки</option>
+        <option value="heat">2D: доля падений по клеткам</option>
+        <option value="cloud">3D: облако</option>
+        <option value="curve">Кривая точности</option>
+        <option value="time">Когда срабатывает</option>
+      </select></label>
+    </div>
+    <div id="plot"></div>
+    <p id="caption"></p>
+    <p id="noplotly" class="warn">Plotly не загрузился: графикам нужен интернет (cdn.plot.ly). Таблица слева работает и без него.</p>
+  </div>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+</script>
+<script>
+"use strict";
+const D = DATA, C = D.columns, N = C.day.length;
+const DAY_MS = 86400000;
+const VOL = "b_ewma_vol";
+const BOOT_DRAWS = 1000, BOOT_SEED = 20261205;
+const MIN_BIN = 15, BINS = 20, CLOUD_MAX = 5000;
+const SWEEP = [50, 60, 70, 75, 80, 85, 88, 90, 92, 94, 95, 96, 97, 97.5, 98, 98.5, 99, 99.3, 99.5, 99.7, 99.8];
+const RED = "#d1495b", GREY = "#9aa0a6", BLUE = "#2f6fde";
+const NAMES = {
+  f_h1_total: "H1: сумма длин баров", f_h1_max: "H1: самый длинный бар", f_h1_entropy: "H1: энтропия баров",
+  f_delta_alpha: "Δα: ширина спектра", f_alpha0: "α0: вершина спектра",
+  b_std: "std доходностей", b_skew: "асимметрия", b_excess_kurtosis: "эксцесс", b_max_abs_z: "max |z|",
+  b_tail_share: "доля хвостов", b_acf1: "ACF, лаг 1", b_acf2: "ACF, лаг 2", b_variance_ratio8: "variance ratio 8",
+  b_abs_acf1: "ACF |r|, лаг 1", b_abs_acf5: "ACF |r|, лаг 5", b_abs_acf20: "ACF |r|, лаг 20",
+  b_ewma_vol: "волатильность EWMA", b_ma_gap: "отрыв от средней",
+};
+const EXP = D.explore_years.join("–"), CHK = D.check_years.join("–");
+
+function label(f) {
+  if (NAMES[f]) return NAMES[f];
+  const m = /^f_h_q([+-]\d+)$/.exec(f);
+  return m ? "h(q = " + Number(m[1]) + ")" : f;
+}
+function fmtPct(x, d = 1) { return Number.isFinite(x) ? (100 * x).toFixed(d) + "%" : "—"; }
+function fmtNum(x) {
+  if (!Number.isFinite(x)) return "—";
+  const a = Math.abs(x);
+  return a !== 0 && (a < 1e-3 || a >= 1e4) ? x.toExponential(2) : String(Number(x.toPrecision(3)));
+}
+
+// ---- data access ----------------------------------------------------------------------------------
+const byBar = D.bars.map((_, b) => { const out = []; for (let i = 0; i < N; i++) if (C.bar[i] === b) out.push(i); return out; });
+const sortedCache = new Map();
+function sortedExplore(b, f) {
+  const key = b + "|" + f;
+  let s = sortedCache.get(key);
+  if (!s) {
+    const col = C[f], v = [];
+    for (const i of byBar[b]) if (C.period[i] === 0) v.push(col[i]);
+    s = Float64Array.from(v).sort();
+    sortedCache.set(key, s);
+  }
+  return s;
+}
+function quantile(s, q) {
+  if (!s.length) return NaN;
+  const h = (s.length - 1) * q, lo = Math.floor(h), hi = Math.ceil(h);
+  return s[lo] + (s[hi] - s[lo]) * (h - lo);
+}
+function pct(s, x) {
+  let lo = 0, hi = s.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] <= x) lo = m + 1; else hi = m; }
+  return 100 * lo / s.length;
+}
+function labelCol() { return C["dd_" + S.days + "d"]; }
+function dateOf(i) { return new Date(C.day[i] * DAY_MS).toISOString().slice(0, 10); }
+function hover(i) { return D.symbols[C.symbol[i]] + " " + dateOf(i) + "<br>худшая точка " + fmtPct(labelCol()[i]); }
+
+// ---- state ----------------------------------------------------------------------------------------
+const S = {
+  bar: Math.max(0, D.bars.indexOf("4h")), days: 7, fall: 20, view: "map",
+  conds: [
+    { f: "f_delta_alpha", side: "high", p: 95, on: true },
+    { f: "f_h1_total", side: "high", p: 90, on: false },
+    { f: VOL, side: "high", p: 90, on: false },
+  ],
+  checks: 0, checkedKey: null, log: [],
+};
+
+// ---- rules and their scores -----------------------------------------------------------------------
+function cutsFor(conds) { return conds.map(c => quantile(sortedExplore(S.bar, c.f), c.p / 100)); }
+function makeRule(conds, cut) {
+  const act = [];
+  conds.forEach((c, k) => { if (c.on) act.push([C[c.f], c.side === "high", cut[k]]); });
+  return i => {
+    for (const [col, high, v] of act) if (high ? !(col[i] >= v) : !(col[i] <= v)) return false;
+    return true;
+  };
+}
+function ruleKey() {
+  return JSON.stringify([S.bar, S.days, S.fall, S.conds.filter(c => c.on).map(c => [c.f, c.side, c.p])]);
+}
+function ruleText(cut) {
+  const on = [];
+  S.conds.forEach((c, k) => { if (c.on) on.push(label(c.f) + (c.side === "high" ? " ≥ " : " ≤ ") + "p" + c.p + " (" + fmtNum(cut[k]) + ")"); });
+  const what = D.bars[S.bar] + ", падение ≥ " + S.fall + "% за " + (S.days === 1 ? "1 день" : S.days + " дней");
+  return (on.length ? on.join(" и ") : "нет условий: сигнал каждый день, это база") + " → " + what;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function lowerBound(eps) {
+  if (eps.length < 2) return NaN;
+  const r = mulberry32(BOOT_SEED), v = new Float64Array(BOOT_DRAWS), m = eps.length;
+  for (let b = 0; b < BOOT_DRAWS; b++) {
+    let n = 0, h = 0;
+    for (let k = 0; k < m; k++) { const e = eps[Math.floor(r() * m)]; n += e.n; h += e.h; }
+    v[b] = h / n;
+  }
+  v.sort();
+  return v[Math.floor(0.05 * BOOT_DRAWS)];
+}
+function evaluate(period, fires) {
+  const dd = labelCol(), thr = -S.fall / 100;
+  let nAll = 0, eAll = 0, n = 0, h = 0, cur = null, last = -1e9;
+  const eps = [];
+  for (const i of byBar[S.bar]) {
+    if (C.period[i] !== period) continue;
+    const d = dd[i];
+    if (d === null) continue;
+    const y = d <= thr ? 1 : 0;
+    nAll++; eAll += y;
+    if (!fires(i)) continue;
+    n++; h += y;
+    const day = C.day[i];
+    if (cur && day - last <= S.days) { cur.n++; cur.h += y; } else { cur = { n: 1, h: y }; eps.push(cur); }
+    last = day;
+  }
+  return {
+    nAll, eAll, base: nAll ? eAll / nAll : NaN, n, h, prec: n ? h / n : NaN, share: nAll ? n / nAll : NaN,
+    eps: eps.length, epsHit: eps.reduce((s, e) => s + (e.h > 0 ? 1 : 0), 0), lb: lowerBound(eps),
+  };
+}
+function twinRule(k) {
+  if (k <= 0) return () => false;
+  const dd = labelCol(), col = C[VOL], v = [];
+  for (const i of byBar[S.bar]) if (C.period[i] === 0 && dd[i] !== null) v.push(col[i]);
+  v.sort((a, b) => b - a);
+  const cut = v[Math.min(k, v.length) - 1];
+  return i => col[i] >= cut;
+}
+function computeAll() {
+  const cut = cutsFor(S.conds), rule = makeRule(S.conds, cut);
+  const E = evaluate(0, rule), twin = twinRule(E.n), TE = evaluate(0, twin);
+  const checked = S.checkedKey === ruleKey();
+  return { cut, rule, E, TE, checked, K: checked ? evaluate(1, rule) : null, TK: checked ? evaluate(1, twin) : null };
+}
+
+// ---- the table --------------------------------------------------------------------------------------
+function cells(R) {
+  return [
+    ["База: дни с падением", r => fmtPct(r.base) + " из " + r.nAll],
+    ["Сигналов (доля дней)", r => r.n + " (" + fmtPct(r.share, 2) + ")"],
+    ["Эпизодов (с падением)", r => r.eps + " (" + r.epsHit + ")"],
+    ["Точность", r => fmtPct(r.prec), true],
+    ["Нижняя граница, 5%", r => fmtPct(r.lb), true],
+    ["Выше базы", r => (r.n && r.base > 0 ? (r.prec / r.base).toFixed(1) + "×" : "—")],
+  ];
+}
+function renderStats(R) {
+  document.getElementById("ruletext").textContent = ruleText(R.cut);
+  document.querySelectorAll(".cond .cut").forEach((el, k) => { el.textContent = "= " + fmtNum(R.cut[k]); });
+  document.getElementById("hexp").textContent = "Поиск " + EXP;
+  document.getElementById("hchk").textContent = "Проверка " + CHK;
+  const rows = [];
+  for (const [name, f, key] of cells(R)) {
+    const k = R.checked ? "<td>" + f(R.K) + "</td>" : '<td class="hidden">скрыто</td>';
+    rows.push("<tr" + (key ? ' class="key"' : "") + "><td>" + name + "</td><td>" + f(R.E) + "</td>" + k + "</tr>");
+  }
+  const tw = r => fmtPct(r.prec) + " (≥ " + fmtPct(r.lb) + ")";
+  rows.push("<tr><td>Двойник по волатильности: точность (граница)</td><td>" + tw(R.TE) + "</td>" +
+    (R.checked ? "<td>" + tw(R.TK) + "</td>" : '<td class="hidden">скрыто</td>') + "</tr>");
+  document.getElementById("tbody").innerHTML = rows.join("");
+  const w = [];
+  if (R.E.n === 0) w.push("Правило ни разу не сработало в годы поиска.");
+  else if (R.E.eps < 10) w.push("В годы поиска меньше 10 эпизодов: точность почти ничего не значит.");
+  if (R.E.h > 0 && R.TE.prec >= R.E.prec) w.push("Одна волатильность даёт не меньшую точность: правило может быть просто режимом высокой волатильности.");
+  if (S.checks >= 3) w.push("Годы проверки открыты " + S.checks + " раз. После нескольких проверок они становятся частью поиска; честная проверка — только новые данные.");
+  document.getElementById("warns").innerHTML = w.map(t => '<p class="warn">' + t + "</p>").join("");
+  const btn = document.getElementById("check");
+  btn.textContent = R.checked ? "Проверено на " + CHK : "Проверить на " + CHK;
+  btn.disabled = R.checked;
+  document.getElementById("checks").textContent = "проверок: " + S.checks;
+  document.getElementById("log").innerHTML = S.log.map(t => "<li>" + t + "</li>").join("");
+}
+function doCheck() {
+  const key = ruleKey();
+  if (S.checkedKey === key) return;
+  S.checks++;
+  S.checkedKey = key;
+  const R = computeAll();
+  S.log.push(ruleText(R.cut) + ": поиск " + fmtPct(R.E.prec) + " (" + R.E.eps + " эп.), проверка " +
+    fmtPct(R.K.prec) + " (" + R.K.eps + " эп., граница " + fmtPct(R.K.lb) + "), двойник " + fmtPct(R.TK.prec));
+  render();
+}
+
+// ---- plots ----------------------------------------------------------------------------------------
+const plotDiv = document.getElementById("plot");
+const CONFIG = { responsive: true, displaylogo: false };
+function coords(f, idx) { const s = sortedExplore(S.bar, f), col = C[f]; return idx.map(i => pct(s, col[i])); }
+function rowsFor(period) { const dd = labelCol(); return byBar[S.bar].filter(i => C.period[i] === period && dd[i] !== null); }
+function span(c) { return !c.on ? [0, 100] : c.side === "high" ? [c.p, 100] : [0, c.p]; }
+function axisTitle(k) { return "Условие " + (k + 1) + ": " + label(S.conds[k].f) + ", перцентиль " + EXP; }
+function baseLayout(xt, yt) {
+  return {
+    height: 640, margin: { l: 70, r: 20, t: 40, b: 60 }, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+    font: { family: "-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif", size: 12 },
+    xaxis: { title: { text: xt }, range: [0, 100], zeroline: false, gridcolor: "#eee" },
+    yaxis: { title: { text: yt }, range: [0, 100], zeroline: false, gridcolor: "#eee" },
+    legend: { orientation: "h", x: 0, y: 1.07 },
+  };
+}
+function ruleRect() {
+  const [x0, x1] = span(S.conds[0]), [y0, y1] = span(S.conds[1]);
+  return { type: "rect", x0, x1, y0, y1, line: { color: BLUE, width: 1.5 }, fillcolor: "rgba(47,111,222,0.06)" };
+}
+function split(idx) {
+  const dd = labelCol(), thr = -S.fall / 100, ev = [], no = [];
+  idx.forEach((i, k) => (dd[i] <= thr ? ev : no).push(k));
+  return [ev, no];
+}
+function drawMap() {
+  const idx = rowsFor(0), x = coords(S.conds[0].f, idx), y = coords(S.conds[1].f, idx), [ev, no] = split(idx);
+  const tr = (ks, name, size, color, op) => ({
+    type: "scattergl", mode: "markers", name, x: ks.map(k => x[k]), y: ks.map(k => y[k]),
+    text: ks.map(k => hover(idx[k])), hoverinfo: "text", marker: { size, color, opacity: op },
+  });
+  const layout = baseLayout(axisTitle(0), axisTitle(1));
+  layout.shapes = [ruleRect()];
+  Plotly.react(plotDiv, [tr(no, "без падения", 3, GREY, 0.35), tr(ev, "падение ≥ " + S.fall + "%", 6, RED, 0.85)], layout, CONFIG);
+  return "Дни " + EXP + ", бары " + D.bars[S.bar] + "; координаты — перцентили. Синяя рамка — правило по условиям 1 и 2" +
+    (S.conds[2].on ? "; условие 3 на этой карте не видно" : "") + ".";
+}
+function drawHeat() {
+  const idx = rowsFor(0), x = coords(S.conds[0].f, idx), y = coords(S.conds[1].f, idx), dd = labelCol(), thr = -S.fall / 100;
+  const n = Array.from({ length: BINS }, () => new Array(BINS).fill(0));
+  const e = Array.from({ length: BINS }, () => new Array(BINS).fill(0));
+  idx.forEach((i, k) => {
+    const bx = Math.min(BINS - 1, Math.floor(x[k] * BINS / 100)), by = Math.min(BINS - 1, Math.floor(y[k] * BINS / 100));
+    n[by][bx]++;
+    if (dd[i] <= thr) e[by][bx]++;
+  });
+  const z = n.map((row, r) => row.map((c, q) => (c >= MIN_BIN ? e[r][q] / c : null)));
+  const text = n.map((row, r) => row.map((c, q) => c + " дней, падений " + e[r][q]));
+  const centers = Array.from({ length: BINS }, (_, k) => (k + 0.5) * 100 / BINS);
+  const layout = baseLayout(axisTitle(0), axisTitle(1));
+  layout.shapes = [ruleRect()];
+  Plotly.react(plotDiv, [{
+    type: "heatmap", x: centers, y: centers, z, text, zmin: 0,
+    hovertemplate: "%{text}<br>доля падений %{z:.1%}<extra></extra>",
+    colorscale: [[0, "#fff7e6"], [0.5, "#f4a259"], [1, "#b5172e"]],
+    colorbar: { title: { text: "доля<br>падений" }, tickformat: ".0%" },
+  }], layout, CONFIG);
+  return "Клетки по " + (100 / BINS) + " перцентилей, дни " + EXP + "; пустая клетка — меньше " + MIN_BIN + " дней. Синяя рамка — правило по условиям 1 и 2.";
+}
+function drawCloud() {
+  const idx = rowsFor(0), xyz = [0, 1, 2].map(k => coords(S.conds[k].f, idx)), [ev, no] = split(idx);
+  const step = Math.max(1, Math.ceil(no.length / CLOUD_MAX)), noS = no.filter((_, j) => j % step === 0);
+  const tr = (ks, name, size, color, op) => ({
+    type: "scatter3d", mode: "markers", name, x: ks.map(k => xyz[0][k]), y: ks.map(k => xyz[1][k]), z: ks.map(k => xyz[2][k]),
+    text: ks.map(k => hover(idx[k])), hoverinfo: "text", marker: { size, color, opacity: op },
+  });
+  const r = [0, 1, 2].map(k => span(S.conds[k])), bx = [], by = [], bz = [];
+  const corner = m => [r[0][m & 1], r[1][(m >> 1) & 1], r[2][(m >> 2) & 1]];
+  for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) {
+    if (a & bit) continue;
+    const p = corner(a), q = corner(a | bit);
+    bx.push(p[0], q[0], null); by.push(p[1], q[1], null); bz.push(p[2], q[2], null);
+  }
+  const box = { type: "scatter3d", mode: "lines", name: "правило", x: bx, y: by, z: bz, hoverinfo: "skip", line: { color: BLUE, width: 4 } };
+  const ax = k => ({ title: { text: label(S.conds[k].f) }, range: [0, 100] });
+  Plotly.react(plotDiv, [tr(noS, "без падения", 2, GREY, 0.3), tr(ev, "падение ≥ " + S.fall + "%", 3.5, RED, 0.9), box], {
+    height: 640, margin: { l: 0, r: 0, t: 30, b: 0 }, legend: { orientation: "h", x: 0, y: 1.04 },
+    scene: { xaxis: ax(0), yaxis: ax(1), zaxis: ax(2), aspectmode: "cube" },
+  }, CONFIG);
+  return "Оси — перцентили " + EXP + " условий 1, 2 и 3. Серые — каждый " + step + "-й день без падения, красные — все дни с падением. " +
+    "Синяя рамка — правило; выключенное условие занимает всю ось. Крутить мышью.";
+}
+function drawCurve() {
+  const c0 = S.conds[0], high = c0.side === "high";
+  const ps = high ? SWEEP : SWEEP.map(p => Number((100 - p).toFixed(1)));
+  const pts = ps.map(p => {
+    const conds = S.conds.map((c, k) => (k === 0 ? { ...c, p, on: true } : c));
+    const E = evaluate(0, makeRule(conds, cutsFor(conds)));
+    return { p, E, T: evaluate(0, twinRule(E.n)) };
+  });
+  const hov = pts.map(o => "порог p" + o.p + "<br>" + o.E.n + " сигналов, " + o.E.eps + " эпизодов<br>точность " +
+    fmtPct(o.E.prec) + ", граница " + fmtPct(o.E.lb) + "<br>двойник " + fmtPct(o.T.prec));
+  const size = pts.map(o => Math.min(16, 4 + Math.sqrt(o.E.eps)));
+  const base = pts[0].E.base;
+  const traces = [
+    { type: "scatter", mode: "lines+markers", name: "точность правила", x: ps, y: pts.map(o => o.E.prec), text: hov, hoverinfo: "text", line: { color: RED, width: 2 }, marker: { size } },
+    { type: "scatter", mode: "lines", name: "её нижняя граница", x: ps, y: pts.map(o => o.E.lb), hoverinfo: "skip", line: { color: RED, width: 1.5, dash: "dash" } },
+    { type: "scatter", mode: "lines+markers", name: "двойник по волатильности", x: ps, y: pts.map(o => o.T.prec), hoverinfo: "skip", line: { color: GREY, width: 2 }, marker: { size: 4 } },
+  ];
+  const layout = baseLayout("Порог условия 1 (" + label(c0.f) + (high ? ", ≥" : ", ≤") + "), перцентиль " + EXP, "Точность в годы поиска");
+  layout.xaxis.range = undefined;
+  layout.xaxis.autorange = high ? true : "reversed";
+  layout.yaxis.range = undefined;
+  layout.yaxis.rangemode = "tozero";
+  layout.yaxis.tickformat = ".0%";
+  layout.shapes = [
+    { type: "line", xref: "paper", x0: 0, x1: 1, y0: base, y1: base, line: { color: "#555", width: 1, dash: "dot" } },
+    { type: "line", yref: "paper", x0: c0.p, x1: c0.p, y0: 0, y1: 1, line: { color: BLUE, width: 1 } },
+  ];
+  layout.annotations = [{ xref: "paper", x: 0.01, y: base, yanchor: "bottom", showarrow: false, text: "база " + fmtPct(base), font: { color: "#555" } }];
+  Plotly.react(plotDiv, traces, layout, CONFIG);
+  return "Только " + EXP + ". Двигается порог условия 1, остальные условия как заданы; размер точки — число эпизодов. " +
+    "Серая линия — столько же сигналов по одной волатильности EWMA. Синяя вертикаль — текущий порог.";
+}
+function drawTime(R) {
+  const dd = labelCol(), thr = -S.fall / 100, periods = R.checked ? [0, 1] : [0];
+  const mk = () => ({ x: [], y: [], t: [] }), ev = mk(), hit = mk(), miss = mk();
+  for (const i of byBar[S.bar]) {
+    if (!periods.includes(C.period[i]) || dd[i] === null) continue;
+    const y = dd[i] <= thr, s = R.rule(i), g = s ? (y ? hit : miss) : (y ? ev : null);
+    if (!g) continue;
+    g.x.push(dateOf(i)); g.y.push(D.symbols[C.symbol[i]]); g.t.push(hover(i));
+  }
+  const tr = (g, name, marker) => ({ type: "scattergl", mode: "markers", name, x: g.x, y: g.y, text: g.t, hoverinfo: "text", marker });
+  const layout = {
+    height: 640, margin: { l: 90, r: 20, t: 40, b: 50 }, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+    legend: { orientation: "h", x: 0, y: 1.07 },
+    xaxis: { type: "date", range: [D.explore_years[0] + "-01-01", D.check_years[1] + "-12-31"], gridcolor: "#eee" },
+    yaxis: { type: "category", categoryorder: "array", categoryarray: D.symbols, gridcolor: "#eee" },
+    shapes: [{ type: "line", yref: "paper", x0: D.check_years[0] + "-01-01", x1: D.check_years[0] + "-01-01", y0: 0, y1: 1, line: { color: "#555", width: 1, dash: "dot" } }],
+    annotations: [],
+  };
+  if (!R.checked) {
+    layout.shapes.push({ type: "rect", yref: "paper", x0: D.check_years[0] + "-01-01", x1: D.check_years[1] + "-12-31", y0: 0, y1: 1, fillcolor: "rgba(0,0,0,0.05)", line: { width: 0 } });
+    layout.annotations.push({ yref: "paper", x: D.check_years[0] + "-12-31", y: 0.5, showarrow: false, text: CHK + " скрыты до проверки", font: { color: "#555" } });
+  }
+  Plotly.react(plotDiv, [
+    tr(ev, "падение без сигнала", { size: 4, color: "rgba(209,73,91,0.35)" }),
+    tr(miss, "сигнал, падения не было", { size: 8, color: "rgba(0,0,0,0)", line: { color: "#555", width: 1.2 } }),
+    tr(hit, "сигнал, падение было", { size: 8, color: RED }),
+  ], layout, CONFIG);
+  return "Каждый контракт — строка. Если сигналы собраны в одном-двух обвалах, точность держится на одном-двух эпизодах.";
+}
+function renderPlot(R) {
+  if (typeof Plotly === "undefined") { document.getElementById("noplotly").style.display = "block"; return; }
+  const draw = { map: drawMap, heat: drawHeat, cloud: drawCloud, curve: drawCurve, time: drawTime }[S.view];
+  document.getElementById("caption").textContent = draw(R);
+}
+
+// ---- controls -----------------------------------------------------------------------------------
+let pending = false;
+function render() { const R = computeAll(); renderStats(R); renderPlot(R); }
+function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; render(); }); } }
+function featureSelect(sel, value) {
+  for (const [name, list] of [["Фреймворк", D.framework], ["Статистики", D.statistics]]) {
+    const g = document.createElement("optgroup");
+    g.label = name;
+    for (const f of list) { const o = document.createElement("option"); o.value = f; o.textContent = label(f); g.appendChild(o); }
+    sel.appendChild(g);
+  }
+  sel.value = value;
+}
+function buildControls() {
+  const bar = document.getElementById("bar");
+  D.bars.forEach((b, k) => { const o = document.createElement("option"); o.value = String(k); o.textContent = b; bar.appendChild(o); });
+  bar.value = String(S.bar);
+  bar.onchange = () => { S.bar = Number(bar.value); schedule(); };
+  const days = document.getElementById("days");
+  days.value = String(S.days);
+  days.onchange = () => { S.days = Number(days.value); schedule(); };
+  const fall = document.getElementById("fall"), fallv = document.getElementById("fallv");
+  fall.value = String(S.fall);
+  fallv.textContent = S.fall + "%";
+  fall.oninput = () => { S.fall = Number(fall.value); fallv.textContent = S.fall + "%"; schedule(); };
+  const view = document.getElementById("view");
+  view.value = S.view;
+  view.onchange = () => { S.view = view.value; schedule(); };
+  const box = document.getElementById("conds");
+  S.conds.forEach((c, k) => {
+    const div = document.createElement("div");
+    div.className = "cond" + (c.on ? "" : " off");
+    div.innerHTML = '<div class="head"><label><input type="checkbox" class="on"> Условие ' + (k + 1) + " · ось " + "XYZ"[k] + "</label></div>" +
+      '<div class="body"><div class="row"><select class="feat"></select><select class="side"><option value="high">≥</option><option value="low">≤</option></select></div>' +
+      '<div class="row"><label>перцентиль <input type="range" class="pr" min="0.1" max="99.9" step="0.1"></label><input type="number" class="pn" min="0.1" max="99.9" step="0.1"><span class="val cut"></span></div></div>';
+    box.appendChild(div);
+    const on = div.querySelector(".on"), feat = div.querySelector(".feat"), side = div.querySelector(".side");
+    const pr = div.querySelector(".pr"), pn = div.querySelector(".pn");
+    on.checked = c.on;
+    featureSelect(feat, c.f);
+    side.value = c.side;
+    pr.value = pn.value = String(c.p);
+    on.onchange = () => { c.on = on.checked; div.className = "cond" + (c.on ? "" : " off"); schedule(); };
+    feat.onchange = () => { c.f = feat.value; schedule(); };
+    side.onchange = () => { c.side = side.value; schedule(); };
+    const setP = v => { const p = Math.min(99.9, Math.max(0.1, Math.round(Number(v) * 10) / 10)); if (Number.isFinite(p)) { c.p = p; pr.value = pn.value = String(p); schedule(); } };
+    pr.oninput = () => setP(pr.value);
+    pn.onchange = () => setP(pn.value);
+  });
+  document.getElementById("check").onclick = doCheck;
+  document.getElementById("source").textContent = "Данные: " + D.source + " · sha256 " + String(D.sha256).slice(0, 12) + " · " +
+    D.rows + " решений, " + D.symbols.length + " контрактов · собрано " + D.built + ". Пороги — перцентили " + EXP +
+    "; цифры " + CHK + " видны только после кнопки «Проверить».";
+}
+buildControls();
+render();
+</script>
+</body>
+</html>

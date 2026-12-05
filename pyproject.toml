@@ -23,7 +23,7 @@ dev = ["pytest==9.2.0", "ruff==0.17.6", "mypy==2.4.1"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-mmlab = ["py.typed"]
+mmlab = ["py.typed", "mftda/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
