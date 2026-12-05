@@ -178,3 +178,8 @@ filters on shuffled windows and real windows against IAAFT surrogates on 5- and 
 `binance/B001_bookdepth_days.csv` is `python -m mmlab.data_ingestion.binance_bookdepth availability`: the
 daily bookDepth files of each B-001 contract in the archive listing, nothing downloaded
 (docs/orderbook-plan.md, step 1).
+
+`binance/B001_bookdepth_quality.csv` and `binance/B001_bookdepth_bad_days.csv` are
+`python -m mmlab.data_ingestion.binance_bookdepth check`: per contract and month, the cover, complete
+snapshots, outward shrinking and price misses of the bookDepth minutes, and the bad days left out
+(docs/orderbook-plan.md, step 2).

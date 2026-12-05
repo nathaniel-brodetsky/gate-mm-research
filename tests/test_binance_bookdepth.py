@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import threading
 import urllib.parse
 import urllib.request
+import zipfile
 from collections.abc import Iterator
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+import polars as pl
 import pytest
 
 from mmlab.data_ingestion import binance_bookdepth as bd
@@ -41,12 +46,53 @@ def listing(symbol: str, marker: str) -> bytes:
     ).encode()
 
 
+def snapshot(ts: str, price: float, bid_in: float = 10.0, bid_out: float = 30.0) -> list[str]:
+    """Rows of one snapshot: bands -1, -0.2, 0.2 and 1 percent, cumulative outward."""
+    return [
+        f"{ts},-1.00,{bid_out},{bid_out * price * 0.995}",
+        f"{ts},-0.20,{bid_in},{bid_in * price * 0.999}",
+        f"{ts},0.20,12,{12 * price * 1.001}",
+        f"{ts},1.00,40,{40 * price * 1.005}",
+    ]
+
+
+def zipped(name: str, lines: list[str]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(name, "\n".join(lines) + "\n")
+    return buf.getvalue()
+
+
+DAY1 = ["timestamp,percentage,depth,notional"]
+DAY1 += snapshot("2023-01-01 00:00:08", 100.0) + snapshot("2023-01-01 00:00:38", 100.0)  # two in minute 0
+DAY1 += snapshot("2023-01-01 00:01:08", 120.0)  # the price is 20% off the close
+DAY1 += snapshot("2023-01-01 00:02:08", 100.0, bid_in=10.0, bid_out=5.0)  # shrinks outward
+MS2 = 1672617600000  # 2023-01-02T00:00Z, as integers and without a header
+DAY2 = [",".join([str(MS2 + 8000), *r.split(",")[1:]]) for r in snapshot("x", 100.0)]
+FILES: dict[str, bytes] = {}
+for _day, _lines in (("2023-01-01", DAY1), ("2023-01-02", DAY2)):
+    _path = urllib.parse.urlparse(bd.day_url("AUSDT", _day, "")).path
+    FILES[_path] = zipped(f"AUSDT-bookDepth-{_day}.csv", _lines)
+    FILES[_path + ".CHECKSUM"] = f"{hashlib.sha256(FILES[_path]).hexdigest()}  x.zip\n".encode()
+
+
 class _Handler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         pass
 
     def do_GET(self) -> None:
         u = urllib.parse.urlparse(self.path)
+        if u.path in FILES:
+            body = FILES[u.path]
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if u.path.startswith("/data/"):
+            self.send_response(404)
+            self.end_headers()
+            return
         q = urllib.parse.parse_qs(u.query, keep_blank_values=True)
         symbol = q["prefix"][0][len(bd.PREFIX) :].strip("/")
         if u.path != "/list" or symbol not in OBJECTS:
@@ -102,3 +148,83 @@ def test_main(server: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     assert lines[1].startswith("AUSDT,2023-01-01,2025-12-31,4,")
     assert lines[2].startswith("BUSDT,,,0,0,")
     assert "after 2025: 1" in capsys.readouterr().out
+
+
+def test_band_names_and_sides() -> None:
+    assert [bd.band_name(x) for x in (-1.0, -0.2, 0.2, 5.0)] == ["m1", "m0_2", "p0_2", "p5"]
+    cols = ["minute", "d_m5", "d_m0_2", "d_m1", "d_p1", "d_p0_2", "n_m1"]
+    assert bd._side_bands(cols, "m") == ["m0_2", "m1", "m5"]
+    assert bd._side_bands(cols, "p") == ["p0_2", "p1"]
+
+
+def test_download_parse_build_and_check(
+    server: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    raw = tmp_path / "raw"
+    res = bd.download(["AUSDT"], raw, "2023-01-01", "2023-01-03", OPENER, server, sleep=0)
+    assert (res["downloaded"], res["kept"], res["missing"]) == (2, 0, 1)
+    assert res["missing_days"] == {"AUSDT": ["2023-01-03"]}
+    again = bd.download(["AUSDT"], raw, "2023-01-01", "2023-01-02", OPENER, server, sleep=0)
+    assert (again["downloaded"], again["kept"]) == (0, 2)
+    with pytest.raises(PermissionError, match="holdout"):
+        bd.download(
+            ["AUSDT"], raw, "2025-12-31", "2026-01-01", OPENER, server, sleep=0, hypotheses_dir=tmp_path
+        )
+    d1 = bd.parse_day((raw / "AUSDT" / "AUSDT-bookDepth-2023-01-01.zip").read_bytes())
+    assert d1["t_ms"][0] == 1672531208000
+    d2 = bd.parse_day((raw / "AUSDT" / "AUSDT-bookDepth-2023-01-02.zip").read_bytes())
+    assert d2["t_ms"].to_list() == [MS2 + 8000] * 4
+    m = bd.minutes(d1)
+    assert m["minute"].to_list() == [1672531200000, 1672531260000, 1672531320000]
+    assert m["t_ms"][0] == 1672531238000  # the later of the two snapshots of minute 0
+    assert {"d_m1", "d_m0_2", "d_p0_2", "d_p1", "n_m1", "n_p1"} <= set(m.columns)
+    out = tmp_path / "books"
+    rows = bd.build(["AUSDT"], raw, out)
+    assert rows == [{"symbol": "AUSDT", "minutes": 4, "bands": 4}]
+    fives = tmp_path / "fives"
+    fives.mkdir()
+    t5 = 1672531200000 - 300_000 + 300_000 * np.arange(400, dtype=np.int64)
+    pl.DataFrame({"open_time": t5, "close": np.full(400, 100.0)}).write_parquet(fives / "AUSDT.parquet")
+    q = bd.check(out, fives)
+    day1 = q.filter(pl.col("day") == "2023-01-01").row(0, named=True)
+    assert day1["minutes"] == 3
+    assert day1["full_share"] == 1.0
+    assert day1["shrink_share"] == pytest.approx(1 / 3)
+    assert day1["miss_share"] == pytest.approx(1 / 3)
+    assert day1["bad"] is True  # 3 of 1,440 minutes, and a third of them off
+    args = [
+        "check",
+        str(out),
+        str(fives),
+        "--out",
+        str(tmp_path / "q.csv"),
+        "--bad-days",
+        str(tmp_path / "b.csv"),
+    ]
+    assert bd.main(args) == 0
+    assert "AUSDT" in capsys.readouterr().out
+    assert pl.read_csv(tmp_path / "b.csv").height == 2
+
+
+def test_main_download_and_build(server: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    u = tmp_path / "u.json"
+    u.write_text(json.dumps({"symbols": ["AUSDT", "EOSUSDT"]}))
+    raw = tmp_path / "raw"
+    args = [
+        "download",
+        str(u),
+        str(raw),
+        "--start",
+        "2023-01-01",
+        "--end",
+        "2023-01-02",
+        "--exclude",
+        "EOSUSDT",
+    ]
+    assert bd.main([*args, "--base", server, "--sleep", "0"], OPENER) == 0
+    assert "2 downloaded, 0 kept, 0 missing" in capsys.readouterr().out
+    assert not (raw / "EOSUSDT").exists()
+    shut = ["download", str(u), str(raw), "--start", "2025-12-31", "--end", "2026-01-01", "--base", server]
+    assert bd.main(shut, OPENER) == 2
+    assert bd.main(["build", str(u), str(raw), str(tmp_path / "out"), "--exclude", "EOSUSDT"]) == 0
+    assert "AUSDT        minutes 4  bands 4" in capsys.readouterr().out
