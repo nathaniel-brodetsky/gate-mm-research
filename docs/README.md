@@ -17,6 +17,7 @@ Stage reports (`stageN-*.md`) and technical decision records (`decisions/`).
 | [The shape lab: is there a task on which topology beats strong statistics?](shape-plan.md) | niche replicated on new seeds (framework 8/8, topology 5/5); does not generalise to smooth systems (0/4, 2/4); sharp features carry most of the framework's gain, not all |
 | [The framework explorer: rare, precise rules for falls](explorer.md) | a tool, not a test: explore 2020–2023, check 2024–2025, a candidate is tested on data after 2026-11 |
 | [The framework on 5-minute bars: intraday falls](intraday-plan.md) | closed at step 2: the framework adds nothing to strong statistics on 5- and 10-minute windows (−0.046 and +0.0065 nats); smoothing filters draw structure of their own |
+| [Topology of the correlation network against market falls](network-plan.md) | registered: 10 contracts, 6 cells, walk-forward 2021–2025 |
 | [Stage 4 — USDT-M perpetuals (separate track)](stage4-plan.md) | concluded: passive market making not viable |
 | [Stage 4 — report: passive market making on illiquid Gate USDT perpetuals](stage4-report.md) | complete |
 | [H-001 / H-002 results, development period](results/h001-h002-development.md) | generated |

@@ -171,3 +171,6 @@ periodic, shape and chaos tasks (docs/shape-plan.md).
 
 `intraday/filters.json` is `python -m mmlab.mftda.intraday filters`: step 2 of the intraday track, noise
 filters on shuffled windows and real windows against IAAFT surrogates on 5- and 10-minute bars.
+
+`networks/dev.json` is `python -m mmlab.mftda.networks`: persistent homology of the correlation network of
+10 B-001 contracts against falls of their equal-weight index, walk-forward 2021–2025 (docs/network-plan.md).
