@@ -59,6 +59,18 @@ put("EUSDT", "2020-01", [row(JAN, 1.0)], checksum="0" * 64)
 put("BUSDT", "2020-03", [row(JAN, 1.0)])  # listed after 2020-01
 put("币安USDT", "2020-01", [row(JAN, 2.0)])  # a non-ASCII symbol (the real listing has some)
 
+FIVE = ba.STEP_MS["5m"]
+
+
+def put5(symbol: str, ym: str, lines: list[str]) -> None:
+    path = urllib.parse.urlparse(ba.kline_url(symbol, ym, "", "5m")).path
+    body = zipped(f"{symbol}-5m-{ym}.csv", lines)
+    FILES[path] = body
+    FILES[path + ".CHECKSUM"] = f"{hashlib.sha256(body).hexdigest()}  {symbol}-5m-{ym}.zip\n".encode()
+
+
+put5("AUSDT", "2020-01", [row(JAN, 10.0), row(JAN + FIVE, 10.5), row(JAN + 3 * FIVE, 11.0, 0.0)])
+
 PAGES = {
     "": (["AUSDT", "BUSDT", "CBUSD", "币安USDT"], "data/futures/um/monthly/klines/币安USDT/"),
     "data/futures/um/monthly/klines/币安USDT/": (["DUSDT", "EUSDT"], ""),
@@ -286,3 +298,45 @@ def test_main(server: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     lines = summary.read_text().splitlines()
     assert lines[0] == "symbol,rows,first,last,gaps,missing_hours,off_grid,zero_volume_hours"
     assert lines[2].startswith("DUSDT,1,2020-01-01T00:00")
+
+
+def test_five_minute_klines(server: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert ba.kline_url("AUSDT", "2020-01", "", "5m").endswith("/AUSDT/5m/AUSDT-5m-2020-01.zip")
+    with pytest.raises(ValueError, match="interval"):
+        ba.kline_url("AUSDT", "2020-01", "", "10m")
+    raw = tmp_path / "raw"
+    res = ba.download(["AUSDT"], raw, "2020-01", "2020-02", OPENER, server, sleep=0, interval="5m")
+    assert (res["interval"], res["downloaded"], res["missing"]) == ("5m", 1, 1)
+    assert (raw / "AUSDT" / "AUSDT-5m-2020-01.zip").is_file()
+    ba.download(["AUSDT"], raw, "2020-01", "2020-01", OPENER, server, sleep=0)  # an hourly file beside it
+    rows = ba.build(["AUSDT"], raw, tmp_path / "out", "5m")
+    df = pl.read_parquet(tmp_path / "out" / "AUSDT.parquet")
+    assert df["open_time"].to_list() == [JAN, JAN + FIVE, JAN + 3 * FIVE]  # the hourly file is not mixed in
+    r = rows[0]
+    assert (r["gaps"], r["missing_bars"], r["off_grid"], r["zero_volume_bars"]) == (1, 1, 0, 1)
+    assert "missing_hours" not in r
+    with pytest.raises(PermissionError, match="holdout"):
+        ba.download(
+            ["AUSDT"],
+            raw,
+            "2025-12",
+            "2026-01",
+            OPENER,
+            server,
+            sleep=0,
+            hypotheses_dir=tmp_path,
+            interval="5m",
+        )
+    u = tmp_path / "u.json"
+    u.write_text(json.dumps({"symbols": ["AUSDT"]}))
+    args = ["download", str(u), str(tmp_path / "r2"), "--end", "2020-01", "--base", server, "--sleep", "0"]
+    assert ba.main([*args, "--interval", "5m"], OPENER) == 0
+    assert "5m 2020-01..2020-01: 1 downloaded, 0 kept, 0 missing" in capsys.readouterr().out
+    summary = tmp_path / "s5.csv"
+    build = ["build", str(u), str(tmp_path / "r2"), str(tmp_path / "o2"), "--summary", str(summary)]
+    assert ba.main([*build, "--interval", "5m"]) == 0
+    assert (
+        summary.read_text().splitlines()[0]
+        == "symbol,rows,first,last,gaps,missing_bars,off_grid,zero_volume_bars"
+    )
+    assert "missing bars 1" in capsys.readouterr().out

@@ -1,4 +1,4 @@
-"""Binance USD-M futures hourly klines from the public archive (data.binance.vision), read-only.
+"""Binance USD-M futures klines (1h, and 5m for the intraday track) from the public archive, read-only.
 
 For the MF-TDA real-data targets (docs/mftda-plan.md). No keys: public files only.
 
@@ -10,7 +10,9 @@ For the MF-TDA real-data targets (docs/mftda-plan.md). No keys: public files onl
   from 2026-01 (the holdout) are refused unless `--open-holdout H-NNN` names a hypothesis file in
   `hypotheses/` whose status is registered or later.
 - `build`: one parquet per symbol (open time in ms, OHLC, volumes, trade count), sorted and
-  de-duplicated, and a summary row per symbol: first and last hour, rows, gaps in the hourly grid.
+  de-duplicated, and a summary row per symbol: first and last bar, rows, gaps in the bar grid.
+- `--interval 5m` (download and build) reads the archive's 5-minute klines instead, for the intraday
+  track (docs/intraday-plan.md); file names carry the interval, and the holdout rule is the same.
 
 Files from 2022 on start with a header row; earlier ones do not. Times are in milliseconds (a value
 above 10^14 is taken as microseconds and converted).
@@ -21,6 +23,8 @@ Usage:
         --start 2020-01 --end 2025-12
     python -m mmlab.data_ingestion.binance_archive build configs/universe_B001.json data/raw/binance_um \
         data/processed/B001_1h --summary results/binance/B001_summary.csv
+    python -m mmlab.data_ingestion.binance_archive download configs/universe_B001.json \
+        data/raw/binance_um_5m --interval 5m --start 2020-01 --end 2025-12
 """
 
 from __future__ import annotations
@@ -55,6 +59,7 @@ INTERVAL: Final = "1h"
 FIRST_MONTH: Final = "2020-01"
 HOLDOUT_START: Final = "2026-01"
 HOUR_MS: Final = 3_600_000
+STEP_MS: Final = {"1h": HOUR_MS, "5m": 300_000}  # the intervals this client reads
 USER_AGENT: Final = "mmlab-archive/0.1"
 COLUMNS: Final = (
     "open_time",
@@ -116,10 +121,12 @@ def months(start: str, end: str) -> list[str]:
     return out
 
 
-def kline_url(symbol: str, ym: str, base: str = BASE_URL) -> str:
+def kline_url(symbol: str, ym: str, base: str = BASE_URL, interval: str = INTERVAL) -> str:
     """The monthly zip's URL; the symbol is percent-encoded (the listing has non-ASCII symbols)."""
+    if interval not in STEP_MS:
+        raise ValueError(f"interval {interval!r} is not one of {sorted(STEP_MS)}")
     q = urllib.parse.quote(symbol, safe="")
-    return f"{base}/{PREFIX}{q}/{INTERVAL}/{q}-{INTERVAL}-{ym}.zip"
+    return f"{base}/{PREFIX}{q}/{interval}/{q}-{interval}-{ym}.zip"
 
 
 def listing_pages(
@@ -207,6 +214,7 @@ def download(
     sleep: float = 0.1,
     open_holdout: str | None = None,
     hypotheses_dir: Path = Path("hypotheses"),
+    interval: str = INTERVAL,
 ) -> dict[str, Any]:
     if end >= HOLDOUT_START and (why := holdout_allowed(open_holdout, hypotheses_dir)):
         raise PermissionError(why)
@@ -216,12 +224,12 @@ def download(
         folder = raw / s
         folder.mkdir(parents=True, exist_ok=True)
         for ym in months(start, end):
-            target = folder / f"{s}-{INTERVAL}-{ym}.zip"
+            target = folder / f"{s}-{interval}-{ym}.zip"
             ok = folder / f"{target.name}.sha256"
             if target.is_file() and ok.is_file() and ok.read_text().strip() == _sha256(target.read_bytes()):
                 counts["kept"] += 1
                 continue
-            url = kline_url(s, ym, base)
+            url = kline_url(s, ym, base, interval)
             status, body = _get(opener, url)
             if status == 404:
                 counts["missing"] += 1
@@ -239,7 +247,7 @@ def download(
             ok.write_text(digest + "\n")
             counts["downloaded"] += 1
             time.sleep(sleep)
-    return {"start": start, "end": end, **counts, "missing_months": missing}
+    return {"start": start, "end": end, "interval": interval, **counts, "missing_months": missing}
 
 
 def _sha256(b: bytes) -> str:
@@ -268,8 +276,8 @@ def parse_klines(body: bytes) -> pl.DataFrame:
     return pl.DataFrame(data)
 
 
-def build_symbol(folder: Path, symbol: str) -> pl.DataFrame:
-    frames = [parse_klines(p.read_bytes()) for p in sorted(folder.glob(f"{symbol}-{INTERVAL}-*.zip"))]
+def build_symbol(folder: Path, symbol: str, interval: str = INTERVAL) -> pl.DataFrame:
+    frames = [parse_klines(p.read_bytes()) for p in sorted(folder.glob(f"{symbol}-{interval}-*.zip"))]
     if not frames:
         return _empty()
     return pl.concat(frames).unique("open_time", keep="last").sort("open_time")
@@ -279,18 +287,20 @@ def _empty() -> pl.DataFrame:
     return pl.DataFrame(schema={c: (pl.Int64 if c in ("open_time", "count") else pl.Float64) for c in KEEP})
 
 
-def summarize(df: pl.DataFrame, symbol: str) -> dict[str, Any]:
+def summarize(df: pl.DataFrame, symbol: str, step_ms: int = HOUR_MS) -> dict[str, Any]:
+    """Rows, span and grid gaps; counts are named in hours for 1h bars (as before) and in bars otherwise."""
     t = df["open_time"].to_numpy()
     d = np.diff(t)
+    unit = "hours" if step_ms == HOUR_MS else "bars"
     return {
         "symbol": symbol,
         "rows": len(t),
         "first": _iso(int(t[0])) if len(t) else "",
         "last": _iso(int(t[-1])) if len(t) else "",
-        "gaps": int(np.sum(d != HOUR_MS)),
-        "missing_hours": int(np.sum(np.maximum(d // HOUR_MS - 1, 0))),
-        "off_grid": int(np.sum(t % HOUR_MS != 0)),
-        "zero_volume_hours": int(np.sum(df["volume"].to_numpy() == 0)),
+        "gaps": int(np.sum(d != step_ms)),
+        f"missing_{unit}": int(np.sum(np.maximum(d // step_ms - 1, 0))),
+        "off_grid": int(np.sum(t % step_ms != 0)),
+        f"zero_volume_{unit}": int(np.sum(df["volume"].to_numpy() == 0)),
     }
 
 
@@ -298,18 +308,18 @@ def _iso(ms: int) -> str:
     return time.strftime("%Y-%m-%dT%H:%M", time.gmtime(ms / 1000))
 
 
-def build(symbols: Sequence[str], raw: Path, out: Path) -> list[dict[str, Any]]:
+def build(symbols: Sequence[str], raw: Path, out: Path, interval: str = INTERVAL) -> list[dict[str, Any]]:
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for s in symbols:
-        df = build_symbol(raw / s, s)
+        df = build_symbol(raw / s, s, interval)
         df.write_parquet(out / f"{s}.parquet")
-        rows.append(summarize(df, s))
+        rows.append(summarize(df, s, STEP_MS[interval]))
     return rows
 
 
 def _parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Binance USD-M hourly klines from the public archive.")
+    p = argparse.ArgumentParser(description="Binance USD-M klines from the public archive.")
     sub = p.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("universe")
     u.add_argument("--out", required=True)
@@ -328,6 +338,8 @@ def _parser() -> argparse.ArgumentParser:
     b.add_argument("raw")
     b.add_argument("out")
     b.add_argument("--summary", required=True)
+    for x in (d, b):
+        x.add_argument("--interval", default=INTERVAL, choices=sorted(STEP_MS))
     for x in (u, d):
         x.add_argument("--base", default=BASE_URL)
     u.add_argument("--list-url", default=LIST_URL)
@@ -348,16 +360,26 @@ def main(argv: Sequence[str] | None = None, opener: urllib.request.OpenerDirecto
     symbols = json.loads(Path(a.universe).read_text())["symbols"]
     if a.cmd == "download":
         try:
-            res = download(symbols, Path(a.raw), a.start, a.end, opener, a.base, a.sleep, a.open_holdout)
+            res = download(
+                symbols,
+                Path(a.raw),
+                a.start,
+                a.end,
+                opener,
+                a.base,
+                a.sleep,
+                a.open_holdout,
+                interval=a.interval,
+            )
         except PermissionError as e:
             print(f"refused: {e}", file=sys.stderr)
             return 2
         got, kept, miss = res["downloaded"], res["kept"], res["missing"]
-        print(f"{a.start}..{a.end}: {got} downloaded, {kept} kept, {miss} missing")
+        print(f"{a.interval} {a.start}..{a.end}: {got} downloaded, {kept} kept, {miss} missing")
         for s, ms in res["missing_months"].items():
             print(f"  {s}: missing {ms[0]}..{ms[-1]} ({len(ms)} months)")
         return 0
-    rows = build(symbols, Path(a.raw), Path(a.out))
+    rows = build(symbols, Path(a.raw), Path(a.out), a.interval)
     path = Path(a.summary)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as f:
@@ -366,7 +388,9 @@ def main(argv: Sequence[str] | None = None, opener: urllib.request.OpenerDirecto
         w.writerows(rows)
     for r in rows:
         span = f"{r['first']} .. {r['last']}"
-        print(f"{r['symbol']:<12} {span}  rows {r['rows']}  gaps {r['gaps']}  missing h {r['missing_hours']}")
+        missing = r.get("missing_hours", r.get("missing_bars"))
+        unit = "h" if "missing_hours" in r else "bars"
+        print(f"{r['symbol']:<12} {span}  rows {r['rows']}  gaps {r['gaps']}  missing {unit} {missing}")
     return 0
 
 
