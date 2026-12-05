@@ -1,4 +1,4 @@
-# Topology of the correlation network against market falls (plan)
+# Topology of the correlation network against market falls (plan; closed)
 
 Registered 2026-12-06, before any feature is computed on the archive.
 
@@ -47,3 +47,27 @@ Either way the order book (Binance's public depth files) comes next, in a plan o
 
     python -m mmlab.mftda.networks data/processed/B001_1h --out results/networks/dev.json \
         --features data/interim/networks_B001.parquet
+
+## Findings (2026-12-06, `results/networks/dev.json`)
+
+Registered in 14b7ea5, run in 094b803. About 1,780 test decisions per cell, 2021-2025 [backtest].
+
+| Window | Cell | Base rate | AUC, baselines | AUC, + topology | AUC, topology | Gain, nats |
+|---|---|---|---|---|---|---|
+| 7d | 1 day, 5% | 0.108 | 0.678 | 0.632 | 0.516 | -0.0098 (-0.0214, -0.0010) |
+| 7d | 7 days, 10% | 0.221 | 0.510 | 0.490 | 0.472 | -0.0052 (-0.0177, +0.0055) |
+| 7d | 7 days, 20% | 0.054 | 0.571 | 0.586 | 0.505 | +0.0034 (-0.0010, +0.0086) |
+| 30d | 1 day, 5% | 0.110 | 0.689 | 0.654 | 0.533 | -0.0085 (-0.0186, -0.0016) |
+| 30d | 7 days, 10% | 0.223 | 0.559 | 0.497 | 0.467 | -0.0155 (-0.0617, +0.0198) |
+| 30d | 7 days, 20% | 0.054 | 0.667 | 0.439 | 0.489 | -0.0414 (-0.1449, +0.0073) |
+
+- **No candidate.** Topology adds nothing to the baselines in any cell; for 1-day falls of 5% it makes the
+  forecast worse, with intervals below zero on both windows.
+- **Alone it is near chance.** Topology by itself reaches an AUC of 0.47 to 0.53 where the baselines reach
+  0.51 to 0.69, and it is worse than the baselines in all six cells.
+- The one positive cell (7-day window, 20% in 7 days, +0.0034 nats) is below the bar and its interval
+  reaches zero; by year it is positive in 2024 and 2025 only.
+
+Closed: the persistent homology of the correlation network of these 10 contracts, its Betti-1 peak and
+the movement of its diagrams add nothing to volatility and correlation statistics for falls of the market.
+The order book comes next, in a plan of its own.
