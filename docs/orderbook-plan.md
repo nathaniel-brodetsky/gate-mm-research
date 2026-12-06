@@ -1,4 +1,4 @@
-# Topology of the order book (plan; closed at step 3, reopened at step 4)
+# Topology of the order book (plan; closed at step 4)
 
 Opened 2026-12-06. Each step is registered here before it runs.
 
@@ -169,6 +169,37 @@ they are not a clean test. No candidate closes the track for good.
     python -m mmlab.mftda.orderbook data/processed/B001_bookdepth_1m data/processed/B001_5m \
         --bad-days results/binance/B001_bookdepth_bad_days_range.csv --out results/orderbook/dev_v2.json \
         --features data/interim/orderbook_B001_v2.parquet --version 2 --workers 10
+
+### Step 4 result (2026-12-06): no candidate, the track closes for good
+
+Registered in 24c7369, run in e562788; `results/orderbook/dev_v2.json`, with the bar-range check in
+`results/binance/B001_bookdepth_quality_range.csv` and `B001_bookdepth_bad_days_range.csv` [backtest].
+
+**The first fault was misread.** The bar-range rule leaves the bad days almost as they were: 643 instead of
+645, nine days fewer and seven more, the worst contract still ETC at 11.8%. On 2025-10-10 nine contracts
+are still bad, and on 2025-10-11 to 2025-10-13 eight, with nearly every snapshot off its own bar: the
+archive's depth series is broken around the October crash, and the check of step 2 did not cause the
+loss. Market days rose from 1,036 to 1,037.
+
+| Part | Cell | Decisions | AUC base / both / topo | Gain, nats | Smallest detectable | Log loss: constant / both |
+|---|---|---|---|---|---|---|
+| market | 1 day, 5% | 681 | 0.644 / 0.643 / 0.619 | -0.0076 (-0.0235, +0.0051) | 0.0189 | 0.3846 / 0.3672 |
+| market | 7 days, 10% | 676 | 0.555 / 0.502 / 0.548 | -0.2142 (-0.6002, -0.0096) | 0.3895 | 0.5866 / 0.7989 |
+| market | 7 days, 20% | 676 | 0.416 / 0.464 / 0.493 | +0.0209 (-0.4413, +0.5777) | 0.6720 | 0.2290 / 0.6100 |
+| contracts | 1 day, 5% | 6,759 | 0.700 / 0.701 / 0.627 | +0.0005 (-0.0014, +0.0025) | 0.0025 | 0.4497 / 0.4066 |
+| contracts | 7 days, 10% | 6,704 | 0.633 / 0.630 / 0.591 | +0.0009 (-0.0071, +0.0103) | 0.0115 | 0.6376 / 0.5899 |
+| contracts | 7 days, 20% | 6,704 | 0.506 / 0.496 / 0.519 | -0.0050 (-0.0177, +0.0026) | 0.0134 | 0.2729 / 0.2794 |
+
+- **No candidate** in six cells.
+- **Stationary baselines work where the old ones did not.** For 1-day falls of the market the baselines
+  now beat the constant forecast (0.3672 against 0.3846), and topology adds nothing to them.
+- **One precise null.** For a contract's own 1-day fall of 5%, the test could have found a gain of 0.0025
+  nats, half the bar; topology adds +0.0005, with its interval ending at +0.0025.
+- **The 7-day market cells say nothing.** They could detect only gains of 0.39 and 0.67 nats, and no
+  model beats the constant there: two years hold too few 7-day market falls.
+
+By the rule of step 4 the track closes for good: the shape of the bookDepth profile adds no gain the
+data could detect, and for 1-day falls of a contract none above 0.0025 nats.
 
 ## Later steps (not run)
 
