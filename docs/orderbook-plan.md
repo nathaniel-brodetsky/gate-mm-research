@@ -1,4 +1,4 @@
-# Topology of the order book (plan)
+# Topology of the order book (plan; closed at step 3)
 
 Opened 2026-12-06. Each step is registered here before it runs.
 
@@ -104,7 +104,35 @@ Module `mmlab.mftda.orderbook`, seed 20261221; the good days of step 2 only.
         --bad-days results/binance/B001_bookdepth_bad_days.csv --out results/orderbook/dev.json \
         --features data/interim/orderbook_B001.parquet --workers 10
 
-## Later steps (each registered before it runs)
+### Step 3 result (2026-12-06): no candidate, the track closes
+
+Registered in 51d3884, run in 2030c9f; `results/orderbook/dev.json`. 10,286 good contract-days, 1,036
+market days; test decisions 2024-2025 [backtest].
+
+| Part | Cell | Decisions | Base rate | AUC base / both / topo | Gain, nats | Topo minus base |
+|---|---|---|---|---|---|---|
+| market | 1 day, 5% | 681 | 0.119 | 0.569 / 0.585 / 0.628 | -0.0027 (-0.0164, +0.0086) | -0.0009 |
+| market | 7 days, 10% | 676 | 0.225 | 0.513 / 0.522 / 0.540 | -0.1265 (-0.2461, -0.0207) | +0.3387 |
+| market | 7 days, 20% | 676 | 0.055 | 0.511 / 0.533 / 0.493 | -0.4887 (-0.8873, -0.1706) | +0.0111 |
+| contracts | 1 day, 5% | 6,759 | 0.155 | 0.697 / 0.696 / 0.626 | +0.0002 (-0.0012, +0.0018) | -0.0251 |
+| contracts | 7 days, 10% | 6,704 | 0.277 | 0.616 / 0.606 / 0.593 | -0.0045 (-0.0110, +0.0016) | -0.0260 |
+| contracts | 7 days, 20% | 6,704 | 0.069 | 0.483 / 0.482 / 0.520 | -0.0047 (-0.0152, +0.0031) | +0.0407 |
+
+- **No candidate.** Topology adds nothing to the baselines in any market cell; in the two 7-day cells the
+  forecast with it is worse, with intervals below zero, almost all of it in 2025.
+- **The market models are not forecasts at all** (post hoc): no model, with or without topology, beats a
+  constant forecast of the test period's own base rate in any market cell (log loss 0.365 against
+  0.374-0.377 for 1-day falls, 0.533 against 0.71-1.18 and 0.212 against 0.51-1.01 for the 7-day cells).
+  Two years of about 340 decisions each, with features whose levels drift (depth near the price grew),
+  push the ridge models out of their range in 2025. The large "topo minus base" values only say that the
+  baselines failed worse.
+- **Per contract** (reported) the baselines beat the constant for 1-day falls (0.407 against 0.432) and
+  topology adds nothing to them; on 7-day falls no model beats the constant.
+
+By the registered rule the track closes: the shape of the bookDepth profile, read as a daily cloud with
+H0 and H1, adds nothing to depth and volatility statistics for falls of the market or of a contract.
+
+## Later steps (not run)
 
 The sublevel persistence of a single book, planned in step 1, is not used: with five bands a side, a
 profile has at most a few local minima, too few for a filtration to say more than the shares themselves.
