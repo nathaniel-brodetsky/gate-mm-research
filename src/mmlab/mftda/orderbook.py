@@ -22,6 +22,13 @@ gain is at least 0.005 nats and its interval lies above zero.
 Contracts (reported, not deciding): the same cells for each contract's own fall, from its own features,
 pooled over the 10 contracts.
 
+Version 2 (step 4, `--version 2`), after the faults of step 3 were seen: the bad days come from the
+quality check's bar-range rule, which does not drop fast falls; the baselines hold no level that drifts
+over the years (log notional within 1% against its mean over 7 and over 30 days, imbalances, the slope
+against its 30-day mean, volatilities); the market and the contracts both decide, at 1 - 0.05/6; a
+candidate must also beat a constant forecast of the training base rate; and each test reports the
+smallest gain it could detect with 80% power.
+
 Usage:
     python -m mmlab.mftda.orderbook data/processed/B001_bookdepth_1m data/processed/B001_5m \
         --bad-days results/binance/B001_bookdepth_bad_days.csv --out results/orderbook/dev.json \
@@ -38,6 +45,7 @@ import sys
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from statistics import NormalDist
 from typing import Any
 
 import numpy as np
@@ -69,6 +77,10 @@ LEVEL = 1.0 - 0.05 / len(CELLS)
 BOOTS = 2000
 SEED = 20261221
 BASE = ("depth1", "depth1_change", "imb1", "imb5", "slope", "vol_day", "vol_7d")
+# Version 2 (step 4): no level that drifts over the years; the market and the contracts both decide.
+BASE_V2 = ("depth1_change", "depth1_change30", "imb1", "imb5", "slope_change30", "vol_day", "vol_7d")
+LEVEL_V2 = 1.0 - 0.05 / (2 * len(CELLS))
+POWER_Z = 0.8416  # the normal quantile of 80% power, for the smallest gain each test could detect
 TOPO = ("h0_total", "h0_max", "h0_entropy", "h1_total", "h1_max", "h1_count", "h1_entropy")
 MODELS = ("base", "topo", "both")
 
@@ -158,17 +170,24 @@ def day_rows(book: pl.DataFrame, closes: pl.DataFrame, bad: set[str]) -> pl.Data
     return depth_change(df)
 
 
-def depth_change(df: pl.DataFrame) -> pl.DataFrame:
-    """depth1 minus its mean over the good days among the 7 before (NaN if none)."""
+def change(df: pl.DataFrame, col: str, days: int, name: str) -> pl.DataFrame:
+    """col minus its mean over the good days among the `days` before (NaN if none)."""
     day = df["day_n"].to_numpy()
-    dep = df["depth1"].to_numpy()
+    val = df[col].to_numpy()
     pos = {int(d): i for i, d in enumerate(day)}
     out = np.full(len(day), np.nan)
     for i, d in enumerate(day):
-        prev = [dep[pos[k]] for k in range(int(d) - 7, int(d)) if k in pos]
+        prev = [val[pos[k]] for k in range(int(d) - days, int(d)) if k in pos]
         if prev:
-            out[i] = dep[i] - float(np.mean(prev))
-    return df.with_columns(pl.Series("depth1_change", out))
+            out[i] = val[i] - float(np.mean(prev))
+    return df.with_columns(pl.Series(name, out))
+
+
+def depth_change(df: pl.DataFrame) -> pl.DataFrame:
+    """depth1 against the 7 days before; for version 2 also depth1 and slope against the 30 days before."""
+    df = change(df, "depth1", 7, "depth1_change")
+    df = change(df, "depth1", 30, "depth1_change30")
+    return change(df, "slope", 30, "slope_change30")
 
 
 def contract_task(task: tuple[str, str, str, list[str]]) -> pl.DataFrame:
@@ -216,41 +235,63 @@ def label_name(days: int, x: float) -> str:
     return nw.label_name(days, x)
 
 
-def columns(model: str) -> list[str]:
-    return {"base": list(BASE), "topo": list(TOPO), "both": [*BASE, *TOPO]}[model]
+def columns(model: str, version: int = 1) -> list[str]:
+    base = list(BASE if version == 1 else BASE_V2)
+    return {"base": base, "topo": list(TOPO), "both": [*base, *TOPO]}[model]
 
 
-def walk(df: pl.DataFrame, y_col: str, days: int, boots: int, seed: int) -> dict[str, Any]:
-    sub = df.select("t_ms", *columns("both"), y_col).drop_nulls().drop_nans().sort("t_ms")
+def detectable(gain: dict[str, float], level: float) -> float:
+    """The smallest gain the test would find with 80% power: its standard error, read off the bootstrap
+    interval, times the two normal quantiles."""
+    z = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    return float((gain["hi"] - gain["lo"]) / (2 * z) * (z + POWER_Z))
+
+
+def walk(
+    df: pl.DataFrame, y_col: str, days: int, boots: int, seed: int, version: int = 1, level: float = LEVEL
+) -> dict[str, Any]:
+    sub = df.select("t_ms", *columns("both", version), y_col).drop_nulls().drop_nans().sort("t_ms")
     t = sub["t_ms"].to_numpy().astype(np.int64)
     y = sub[y_col].to_numpy().astype(np.int64)
-    probs = {m: np.full(len(t), np.nan) for m in MODELS}
+    probs = {m: np.full(len(t), np.nan) for m in (*MODELS, "constant")}
     for year in TEST_YEARS:
         lo, hi = be.year_start_ms(year), be.year_start_ms(year + 1)
         test, train = (t >= lo) & (t < hi), t + days * DAY_MS <= lo
         if not test.any() or len(np.unique(y[train])) < 2:
             continue
         for m in MODELS:
-            x = sub.select(columns(m)).to_numpy()
+            x = sub.select(columns(m, version)).to_numpy()
             probs[m][test] = nw.fit_predict(x[train], y[train], t[train], x[test], days)[0]
+        probs["constant"][test] = float(y[train].mean())
     keep = np.isfinite(probs["base"])
     tk, yk = t[keep], y[keep]
     if not keep.any():
         return {"decisions": 0, "events": 0, "candidate": False}
-    losses = {m: lab.log_losses(np.column_stack([1 - probs[m][keep], probs[m][keep]]), yk) for m in MODELS}
+    names = (*MODELS, "constant")
+    losses = {m: lab.log_losses(np.column_stack([1 - probs[m][keep], probs[m][keep]]), yk) for m in names}
     d = losses["base"] - losses["both"]
     months = be.month_of(tk)
-    gain = be.month_bootstrap(d, months, boots, seed, LEVEL)
+    gain = be.month_bootstrap(d, months, boots, seed, level)
     years = be.year_of(tk)
+    beats_constant = bool(losses["both"].mean() < losses["constant"].mean())
+    candidate = gain["gain"] >= MIN_GAIN and gain["lo"] > 0 and (version == 1 or beats_constant)
     return {
         "decisions": len(tk),
         "events": int(yk.sum()),
         "base_rate": float(yk.mean()),
-        "models": {m: {"log_loss": float(losses[m].mean()), "auc": auc(probs[m][keep], yk)} for m in MODELS},
+        "models": {
+            m: {
+                "log_loss": float(losses[m].mean()),
+                "auc": auc(probs[m][keep], yk) if m != "constant" else 0.5,
+            }
+            for m in names
+        },
         "gain": gain,
-        "topo_vs_base": be.month_bootstrap(losses["base"] - losses["topo"], months, boots, seed + 1, LEVEL),
+        "detectable_gain": detectable(gain, level),
+        "beats_constant": beats_constant,
+        "topo_vs_base": be.month_bootstrap(losses["base"] - losses["topo"], months, boots, seed + 1, level),
         "gain_by_year": {int(yr): float(d[years == yr].mean()) for yr in np.unique(years)},
-        "candidate": bool(gain["gain"] >= MIN_GAIN and gain["lo"] > 0),
+        "candidate": bool(candidate),
     }
 
 
@@ -258,7 +299,13 @@ def walk(df: pl.DataFrame, y_col: str, days: int, boots: int, seed: int) -> dict
 
 
 def run(
-    books: Path, fives: Path, bad_days: Path, workers: int, boots: int = BOOTS, nodes: Sequence[str] = NODES
+    books: Path,
+    fives: Path,
+    bad_days: Path,
+    workers: int,
+    boots: int = BOOTS,
+    nodes: Sequence[str] = NODES,
+    version: int = 1,
 ) -> tuple[dict[str, Any], pl.DataFrame, pl.DataFrame]:
     bad = pl.read_csv(bad_days, schema_overrides={"day": pl.String})
     tasks = [(s, str(books), str(fives), bad.filter(pl.col("symbol") == s)["day"].to_list()) for s in nodes]
@@ -280,7 +327,7 @@ def run(
                 ],
             )
         )
-    feats = [*BASE, *TOPO]
+    feats = list(dict.fromkeys([*BASE, *BASE_V2, *TOPO]))
     market = (
         per.group_by("t_ms")
         .agg(pl.len().alias("contracts"), *[pl.col(f).mean() for f in feats])
@@ -291,12 +338,15 @@ def run(
         market = market.with_columns(
             pl.Series(label_name(days, x), [fall(idx, t, int(at), days, x) for at in market["t_ms"]])
         )
+    level = LEVEL if version == 1 else LEVEL_V2
     res: dict[str, Any] = {
         "config": {
+            "version": version,
             "nodes": list(nodes),
+            "baselines": list(BASE if version == 1 else BASE_V2),
             "cells": [list(c) for c in CELLS],
             "test_years": list(TEST_YEARS),
-            "level": LEVEL,
+            "level": level,
             "min_gain": MIN_GAIN,
             "seed": SEED,
         },
@@ -308,9 +358,11 @@ def run(
     }
     for k, (days, x) in enumerate(CELLS):
         name = label_name(days, x)
-        res["market"][name] = walk(market, name, days, boots, SEED + k)
-        res["contracts"][name] = walk(per, name, days, boots, SEED + 100 + k)
-    res["candidates"] = [n for n, v in res["market"].items() if v["candidate"]]
+        res["market"][name] = walk(market, name, days, boots, SEED + k, version, level)
+        res["contracts"][name] = walk(per, name, days, boots, SEED + 100 + k, version, level)
+    res["candidates"] = [f"market {n}" for n, v in res["market"].items() if v["candidate"]]
+    if version == 2:  # in version 2 the contracts decide too
+        res["candidates"] += [f"contracts {n}" for n, v in res["contracts"].items() if v["candidate"]]
     return res, per, market
 
 
@@ -327,8 +379,13 @@ def compact(res: dict[str, Any]) -> str:
                 f"auc base {m['base']['auc']:.3f} both {m['both']['auc']:.3f} topo {m['topo']['auc']:.3f}  "
                 f"gain {g['gain']:+.4f} [{g['lo']:+.4f}, {g['hi']:+.4f}]  topo-base {tg['gain']:+.4f}"
             )
-            lines.append("    by year: " + ", ".join(f"{y} {d:+.4f}" for y, d in v["gain_by_year"].items()))
-    lines.append(f"candidates (market): {', '.join(res['candidates']) or 'none'}")
+            lines.append(
+                "    by year: "
+                + ", ".join(f"{y} {d:+.4f}" for y, d in v["gain_by_year"].items())
+                + f"  | constant {m['constant']['log_loss']:.4f} both {m['both']['log_loss']:.4f}"
+                + f"  | detectable {v['detectable_gain']:.4f}"
+            )
+    lines.append(f"candidates: {', '.join(res['candidates']) or 'none'}")
     return "\n".join(lines)
 
 
@@ -342,9 +399,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--boots", type=int, default=BOOTS)
     p.add_argument("--nodes", default=",".join(NODES))
+    p.add_argument("--version", type=int, default=1, choices=[1, 2])
     a = p.parse_args(argv)
     res, per, _ = run(
-        Path(a.books), Path(a.fives), Path(a.bad_days), a.workers, a.boots, tuple(a.nodes.split(","))
+        Path(a.books),
+        Path(a.fives),
+        Path(a.bad_days),
+        a.workers,
+        a.boots,
+        tuple(a.nodes.split(",")),
+        a.version,
     )
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)

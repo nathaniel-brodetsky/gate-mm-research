@@ -138,4 +138,41 @@ def test_run_and_main(
     ]
     assert ob.main([*args, "--nodes", ",".join(SYMS), "--features", str(tmp_path / "f.parquet")]) == 0
     assert json.loads(out.read_text())["config"]["nodes"] == list(SYMS)
-    assert "candidates (market):" in capsys.readouterr().out
+    assert "candidates:" in capsys.readouterr().out
+
+
+def test_version_two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ob, "topology", lambda p: [float(np.abs(p).mean()), *([float(p[:, 1].std())] * 6)])
+    books, fives = tmp_path / "books", tmp_path / "fives"
+    books.mkdir()
+    fives.mkdir()
+    for k, s in enumerate(SYMS):
+        book_frame(490, 30 + k).write_parquet(books / f"{s}.parquet")
+        closes_frame(490, 40).with_columns(pl.col("close") * (1 + 0.1 * k)).write_parquet(
+            fives / f"{s}.parquet"
+        )
+    bad = tmp_path / "bad.csv"
+    pl.DataFrame({"symbol": ["AAAUSDT"], "day": ["2024-01-05"]}).write_csv(bad)
+    monkeypatch.setattr(ob, "MIN_CONTRACTS", 2)
+    res, per, _ = ob.run(books, fives, bad, workers=1, boots=50, nodes=SYMS, version=2)
+    assert res["config"]["version"] == 2
+    assert res["config"]["baselines"] == list(ob.BASE_V2)
+    assert res["config"]["level"] == ob.LEVEL_V2
+    assert {"depth1_change30", "slope_change30"} <= set(per.columns)
+    for part in ("market", "contracts"):
+        for v in res[part].values():
+            assert "constant" in v["models"]
+            assert v["detectable_gain"] > 0
+            assert isinstance(v["beats_constant"], bool)
+    assert all(c.startswith(("market ", "contracts ")) for c in res["candidates"])
+
+
+def test_change_and_detectable() -> None:
+    df = pl.DataFrame({"day_n": [0, 1, 2, 10], "x": [1.0, 3.0, 5.0, 7.0]})
+    out = ob.change(df, "x", 2, "dx")["dx"].to_list()
+    assert math.isnan(out[0])
+    assert out[1:3] == [2.0, 3.0]
+    assert math.isnan(out[3])  # no good day among the two before day 10
+    g = {"gain": 0.0, "lo": -0.02, "hi": 0.02}
+    z = 1.959963984540054
+    assert ob.detectable(g, 0.95) == pytest.approx(0.02 / z * (z + ob.POWER_Z))

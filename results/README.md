@@ -186,3 +186,7 @@ snapshots, outward shrinking and price misses of the bookDepth minutes, and the 
 
 `orderbook/dev.json` is `python -m mmlab.mftda.orderbook`: H0 and H1 of each day's cloud of order-book
 profiles against falls of the market, walk-forward 2024–2025 (docs/orderbook-plan.md, step 3).
+
+`binance/B001_bookdepth_quality_range.csv`, `binance/B001_bookdepth_bad_days_range.csv` and
+`orderbook/dev_v2.json` are step 4 of the order-book track: the quality check with the bar-range price rule,
+and version 2 of `python -m mmlab.mftda.orderbook` (docs/orderbook-plan.md).

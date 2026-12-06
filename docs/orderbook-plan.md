@@ -1,4 +1,4 @@
-# Topology of the order book (plan; closed at step 3)
+# Topology of the order book (plan; closed at step 3, reopened at step 4)
 
 Opened 2026-12-06. Each step is registered here before it runs.
 
@@ -131,6 +131,44 @@ market days; test decisions 2024-2025 [backtest].
 
 By the registered rule the track closes: the shape of the bookDepth profile, read as a daily cloud with
 H0 and H1, adds nothing to depth and volatility statistics for falls of the market or of a contract.
+
+## Step 4: a corrected second test (registered 2026-12-06)
+
+Step 3 closed the track by its rule. Read afterwards, its design had three faults, and this step reruns
+the test without them. It is a second look at the same data chosen after the first result, so a
+candidate from it is not evidence by itself: it only earns a test on data not yet read.
+
+1. **The quality check dropped the crash it should have kept.** Its price rule (more than 2% from the
+   last 5-minute close) marks real moves of a few percent within minutes as faults: on 2025-10-10 nine of
+   the ten contracts were bad, on 2025-10-11 and 2025-10-12 eight, so the market lost its sharpest days.
+   The new rule `range` marks a snapshot only if its innermost bands imply a price more than 1.5% outside
+   the low-high range of its own 5-minute bar: a fast fall passes, a depth series stuck at an old price
+   (2025-04-21 to 2025-05-19) does not. Cover, missing bands and outward shrinking are checked as before,
+   with the same 90% and 5% limits and the same stop at a fifth of a contract's days.
+2. **A baseline drifted.** The log notional within 1% grew over 2023-2025, and the models left their
+   range in 2025. Version 2 of `mmlab.mftda.orderbook` drops that level and the slope's level: the
+   baselines are the log notional within 1% against its mean over the 7 and over the 30 good days before,
+   the imbalances within 1% and 5%, the slope against its 30-day mean, and the volatilities of the day and
+   of 7 days. Topology is unchanged.
+3. **No model was compared with a constant.** A candidate must now also have a lower log loss than a
+   constant forecast of the training base rate, and every test reports the smallest gain it could detect
+   with 80% power (its standard error from the month bootstrap, times 1.96 + 0.84 at its level).
+
+The market and the contracts both decide, six cells at 1 - 0.05/6; a cell is a candidate if its gain is
+at least 0.005 nats with its interval above zero and the model with topology beats the constant. Test
+years 2024 and 2025 as before.
+
+A candidate becomes an indicator with a fixed definition (features, model fitted on 2023-2025, the cell),
+registered as a hypothesis and tracked on bookDepth files from 2026-12-01 on, on paper only. The 2026
+files of January to November have not been read, but the prices of 2026 were used by H-004 to H-006, so
+they are not a clean test. No candidate closes the track for good.
+
+    python -m mmlab.data_ingestion.binance_bookdepth check data/processed/B001_bookdepth_1m \
+        data/processed/B001_5m --price-rule range --out results/binance/B001_bookdepth_quality_range.csv \
+        --bad-days results/binance/B001_bookdepth_bad_days_range.csv
+    python -m mmlab.mftda.orderbook data/processed/B001_bookdepth_1m data/processed/B001_5m \
+        --bad-days results/binance/B001_bookdepth_bad_days_range.csv --out results/orderbook/dev_v2.json \
+        --features data/interim/orderbook_B001_v2.parquet --version 2 --workers 10
 
 ## Later steps (not run)
 

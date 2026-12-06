@@ -228,3 +228,26 @@ def test_main_download_and_build(server: str, tmp_path: Path, capsys: pytest.Cap
     assert bd.main(shut, OPENER) == 2
     assert bd.main(["build", str(u), str(raw), str(tmp_path / "out"), "--exclude", "EOSUSDT"]) == 0
     assert "AUSDT        minutes 4  bands 4" in capsys.readouterr().out
+
+
+def test_range_rule_keeps_fast_falls_and_drops_stale_books() -> None:
+    t0 = 1672531200000
+    book = pl.DataFrame(
+        {
+            "minute": [t0, t0 + 60_000],
+            "t_ms": [t0 + 10_000, t0 + 70_000],
+            "d_m1": [10.0, 10.0],
+            "n_m1": [10.0 * 80.0, 10.0 * 120.0],  # 80: inside a crashing bar; 120: an old, stuck price
+            "d_p1": [10.0, 10.0],
+            "n_p1": [10.0 * 80.5, 10.0 * 120.5],
+        }
+    )
+    bars = pl.DataFrame(  # a calm bar at 100, then a crashing one from 100 down to 70
+        {"open_time": [t0 - 300_000, t0], "low": [99.0, 70.0], "high": [101.0, 100.0], "close": [100.0, 72.0]}
+    )
+    close_rule = bd.check_symbol(book, bars, "close").row(0, named=True)
+    range_rule = bd.check_symbol(book, bars, "range").row(0, named=True)
+    assert close_rule["miss_share"] == 1.0  # both are more than 2% from the last close, 100
+    assert range_rule["miss_share"] == 0.5  # only the stuck price lies outside 70-100
+    with pytest.raises(ValueError, match="price rule"):
+        bd.check_symbol(book, bars, "mid")

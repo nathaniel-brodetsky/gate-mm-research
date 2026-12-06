@@ -15,11 +15,12 @@ development period) and after (counted only).
 are refused unless a registered hypothesis opens them, as for the klines. `build` keeps the last snapshot
 of every minute and writes one parquet per contract with a column per band: d_<band> (depth) and
 n_<band> (notional), the band named m (bid) or p (ask) and its percentage, e.g. d_m1 and n_p0_2.
-`check` reads the built minutes against the 5-minute closes and writes, per contract and day: minutes
-covered, snapshots with every band, cumulative depth that shrinks outward, and the price implied by the
-innermost bands (notional / depth) more than 2% from the last 5-minute close; a day is bad if fewer than
-90% of its minutes are covered, or more than 5% of its snapshots lack a band, shrink outward or miss the
-price.
+`check` reads the built minutes against the 5-minute bars and writes, per contract and day: minutes
+covered, snapshots with every band, cumulative depth that shrinks outward, and snapshots whose innermost
+bands imply a price (notional / depth) off the market, by one of two rules: `close` (step 2: more than 2%
+from the last 5-minute close) or `range` (step 4: more than 1.5% outside the snapshot's own 5-minute bar,
+low to high); a day is bad if fewer than 90% of its minutes are covered, or more than 5% of its snapshots
+lack a band, shrink outward or miss the price.
 
 Usage:
     python -m mmlab.data_ingestion.binance_bookdepth availability configs/universe_B001.json \
@@ -62,7 +63,8 @@ DEV_END: Final = "2025-12-31"
 HOLDOUT_START: Final = "2026-01-01"
 MINUTE_MS: Final = 60_000
 FIVE_MS: Final = 300_000
-PRICE_TOL: Final = 0.02  # innermost bands' notional / depth against the last 5-minute close
+PRICE_TOL: Final = 0.02  # rule "close": innermost bands' notional / depth against the last 5-minute close
+RANGE_TOL: Final = 0.015  # rule "range": how far outside its own 5-minute bar's low-high range it may lie
 MIN_COVER: Final = 0.9  # minutes of a day with a snapshot
 MAX_BAD_SHARE: Final = 0.05  # snapshots of a day lacking a band, shrinking outward or missing the price
 _NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
@@ -257,16 +259,33 @@ def _side_bands(columns: Sequence[str], side: str) -> list[str]:
     return sorted(names, key=lambda b: float(b[1:].replace("_", ".")))
 
 
-def check_symbol(book: pl.DataFrame, closes: pl.DataFrame) -> pl.DataFrame:
+def check_symbol(book: pl.DataFrame, closes: pl.DataFrame, rule: str = "close") -> pl.DataFrame:
     """Per day: minutes covered, and the shares of snapshots lacking a band, shrinking outward, or whose
-    innermost bands imply a price more than PRICE_TOL from the last 5-minute close."""
+    innermost bands imply a price off the market. Rule "close" (step 2): more than PRICE_TOL from the
+    last 5-minute close, which also flags real moves of more than 2% within minutes. Rule "range" (step 4):
+    more than RANGE_TOL outside the low-high range of the 5-minute bar that holds the snapshot, which a
+    fast fall does not trip but a depth series stuck at an old price does."""
     bid, ask = _side_bands(book.columns, "m"), _side_bands(book.columns, "p")
     d = [f"d_{b}" for b in bid + ask]
-    bars = closes.select((pl.col("open_time") + FIVE_MS).alias("bar_end"), pl.col("close")).sort("bar_end")
-    b = book.sort("t_ms").join_asof(bars, left_on="t_ms", right_on="bar_end", strategy="backward")
-    b = b.with_columns(
-        pl.when(pl.col("t_ms") - pl.col("bar_end") <= 2 * FIVE_MS).then(pl.col("close")).alias("close")
-    )
+    if rule == "close":
+        bars = closes.select((pl.col("open_time") + FIVE_MS).alias("bar_end"), pl.col("close")).sort(
+            "bar_end"
+        )
+        b = book.sort("t_ms").join_asof(bars, left_on="t_ms", right_on="bar_end", strategy="backward")
+        b = b.with_columns(
+            pl.when(pl.col("t_ms") - pl.col("bar_end") <= 2 * FIVE_MS).then(pl.col("close")).alias("close")
+        )
+    elif rule == "range":
+        bars = closes.select("open_time", "low", "high").sort("open_time")
+        b = book.sort("t_ms").join_asof(bars, left_on="t_ms", right_on="open_time", strategy="backward")
+        inside = pl.col("t_ms") - pl.col("open_time") < FIVE_MS
+        b = b.with_columns(
+            pl.when(inside).then(pl.col("low")).alias("low"),
+            pl.when(inside).then(pl.col("high")).alias("high"),
+            pl.when(inside).then(pl.col("high")).alias("close"),  # marks the snapshot as priced
+        )
+    else:
+        raise ValueError(f"unknown price rule {rule!r}")
     full = pl.all_horizontal([pl.col(c).is_not_null() for c in d]) if d else pl.lit(False)
     shrink = pl.lit(False)
     for side in (bid, ask):
@@ -276,7 +295,13 @@ def check_symbol(book: pl.DataFrame, closes: pl.DataFrame) -> pl.DataFrame:
     for side in (bid[:1], ask[:1]):
         for band in side:
             implied = pl.col(f"n_{band}") / pl.col(f"d_{band}")
-            miss = miss | ((implied / pl.col("close") - 1).abs() > PRICE_TOL)
+            if rule == "close":
+                miss = miss | ((implied / pl.col("close") - 1).abs() > PRICE_TOL)
+            else:
+                off = (implied < pl.col("low") * (1 - RANGE_TOL)) | (
+                    implied > pl.col("high") * (1 + RANGE_TOL)
+                )
+                miss = miss | off
     b = b.with_columns(
         (pl.col("minute") // 86_400_000).alias("day_n"),
         full.alias("full"),
@@ -310,12 +335,13 @@ def check_symbol(book: pl.DataFrame, closes: pl.DataFrame) -> pl.DataFrame:
     return out
 
 
-def check(books: Path, fives: Path) -> pl.DataFrame:
+def check(books: Path, fives: Path, rule: str = "close") -> pl.DataFrame:
     parts = []
+    cols = ["open_time", "close"] if rule == "close" else ["open_time", "low", "high"]
     for path in sorted(books.glob("*.parquet")):
-        closes = pl.read_parquet(fives / path.name, columns=["open_time", "close"])
+        closes = pl.read_parquet(fives / path.name, columns=cols)
         parts.append(
-            check_symbol(pl.read_parquet(path), closes).with_columns(pl.lit(path.stem).alias("symbol"))
+            check_symbol(pl.read_parquet(path), closes, rule).with_columns(pl.lit(path.stem).alias("symbol"))
         )
     return pl.concat(parts).select("symbol", pl.exclude("symbol"))
 
@@ -349,9 +375,10 @@ def main(argv: Sequence[str] | None = None, opener: urllib.request.OpenerDirecto
     c_.add_argument("fives")
     c_.add_argument("--out", required=True)
     c_.add_argument("--bad-days", required=True)
+    c_.add_argument("--price-rule", default="close", choices=["close", "range"])
     a = p.parse_args(argv)
     if a.cmd == "check":
-        q = check(Path(a.books), Path(a.fives))
+        q = check(Path(a.books), Path(a.fives), a.price_rule)
         for path in (Path(a.out), Path(a.bad_days)):
             path.parent.mkdir(parents=True, exist_ok=True)
         monthly = (
