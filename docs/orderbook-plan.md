@@ -61,10 +61,50 @@ cannot carry the question.
         data/processed/B001_5m --out results/binance/B001_bookdepth_quality.csv \
         --bad-days results/binance/B001_bookdepth_bad_days.csv
 
+Result (2026-12-06, run in 69c3623): the files hold ten bands, ±1% to ±5% in steps of 1%; no ±0.2% band in
+these years. About 1.55 million minutes per contract, 98.7% of the minutes of the period; every snapshot
+has every band, and none shrinks outward. Bad days: 47 to 129 per contract (4.3% to 11.8%), below the
+stop at a fifth, so the track goes on. They are not scattered:
+
+- **Outages, 2023-2024.** Twelve dates on which every contract has a thin day (median cover from 0.07% to
+  88%).
+- **A broken month, 2025-04-21 to 2025-05-19.** On these 29 days, for all ten contracts, nearly every
+  snapshot's innermost bands imply a price more than 2% from the 5-minute close: the depth series does
+  not follow the price. A day of this stretch was reported on GitHub.
+- **Late 2025.** From 2025-08-25, whole days of the same fault, mostly ETC (84 days, all but two of them
+  from 2025-10-08) and ETH (42); a few days for the others, many around 2025-10-10 to 2025-10-15.
+
+All are left out by the rule. The late-2025 faults make 2025 the thinner test year for ETC and ETH.
+
+## Step 3: the book's shape against market falls (registered 2026-12-06)
+
+Module `mmlab.mftda.orderbook`, seed 20261221; the good days of step 2 only.
+
+- **Cloud.** For each contract and day, the book of every fifth minute is a point in band space: the
+  share of the side's depth out to 5% that sits in each 1% band, bid and ask, ten coordinates, each
+  standardised over the day. A day needs 240 of its 288 books.
+- **Topology (7).** H0 of the cloud's Rips filtration (its minimum spanning tree): total, longest,
+  entropy; H1 after edge collapse: total, longest, count, entropy.
+- **Baselines (7).** Log notional within 1% and its change from the mean of the 7 days before; imbalance
+  (bid - ask) / (bid + ask) within 1% and within 5%; slope, log of notional within 5% over within 1%;
+  volatility of 5-minute returns over the day and over 7 days.
+- **Market (deciding).** Each decision at 00:00 UTC uses the day before; each feature is averaged over
+  the contracts with a good day, at least 8 of 10. Target: the equal-weight index of the 10 contracts
+  (5-minute closes) falls 5% within a day, 10% within 7 days, or 20% within 7 days. Walk-forward over
+  2024 and 2025 (2023 only trains), ridge logistic regression with its penalty chosen on the last fifth
+  of the training decisions.
+- **Rule.** Gain = mean log-loss gain of baselines plus topology over baselines, interval from resampling
+  whole months at 1 - 0.05/3. A cell is a candidate if the gain is at least 0.005 nats with its interval
+  above zero; a candidate is registered as a hypothesis and tested once on data after 2026-11. No
+  candidate closes the track.
+- **Contracts (reported, not deciding).** The same three cells for each contract's own fall from its own
+  features, pooled over the ten.
+
+    python -m mmlab.mftda.orderbook data/processed/B001_bookdepth_1m data/processed/B001_5m \
+        --bad-days results/binance/B001_bookdepth_bad_days.csv --out results/orderbook/dev.json \
+        --features data/interim/orderbook_B001.parquet --workers 10
+
 ## Later steps (each registered before it runs)
 
-3. Topology. Two constructions, chosen before any forecast is scored: the depth profile of one moment as a
-   function on the bands (sublevel persistence of the depth added in each band, its walls and gaps), and
-   the cloud of a day's profiles in band space (Rips, H0 and H1), whose loops would be a book that cycles.
-4. Forecasts against a volatility twin and depth statistics (imbalance, depth near the price, its change),
-   walk-forward on the development period; a candidate is tested once on data after 2026-11.
+The sublevel persistence of a single book, planned in step 1, is not used: with five bands a side, a
+profile has at most a few local minima, too few for a filtration to say more than the shares themselves.

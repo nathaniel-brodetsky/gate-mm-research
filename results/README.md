@@ -183,3 +183,6 @@ daily bookDepth files of each B-001 contract in the archive listing, nothing dow
 `python -m mmlab.data_ingestion.binance_bookdepth check`: per contract and month, the cover, complete
 snapshots, outward shrinking and price misses of the bookDepth minutes, and the bad days left out
 (docs/orderbook-plan.md, step 2).
+
+`orderbook/dev.json` is `python -m mmlab.mftda.orderbook`: H0 and H1 of each day's cloud of order-book
+profiles against falls of the market, walk-forward 2024–2025 (docs/orderbook-plan.md, step 3).
