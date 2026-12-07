@@ -190,3 +190,7 @@ profiles against falls of the market, walk-forward 2024–2025 (docs/orderbook-p
 `binance/B001_bookdepth_quality_range.csv`, `binance/B001_bookdepth_bad_days_range.csv` and
 `orderbook/dev_v2.json` are step 4 of the order-book track: the quality check with the bar-range price rule,
 and version 2 of `python -m mmlab.mftda.orderbook` (docs/orderbook-plan.md).
+
+`takens/embedding.json` is `python -m mmlab.mftda.takens select`: the delay and dimension of the Takens
+embedding of six hourly series of B-001, chosen from the windows of 2020–2023 with no label read
+(docs/takens-plan.md, step 1).
