@@ -56,6 +56,31 @@ and many in one.
     python -m mmlab.mftda.takens select data/processed/B001_1h --out results/takens/embedding.json \
         --workers 10
 
+### Step 1 result (run 2026-12-07, 8f05e04)
+
+14,286 windows of decisions in 2020–2023, 1,405 to 1,450 per contract.
+
+| Series | Excess information at lag 1, nats | Delay, hours | False neighbours at m = 2, 3, 4, 5, 6, 7 | Dimension |
+|---|---|---|---|---|
+| return | 0.0131 | 7 (first minimum) | 0.404, 0.180, 0.178, 0.215, 0.271, 0.344 | 4 (lowest share) |
+| absolute return | 0.0117 | 7 (first minimum) | 0.439, 0.186, 0.155, 0.174, 0.209, 0.257 | 4 (lowest share) |
+| range | 0.1136 | 7 (first minimum) | 0.408, 0.175, 0.151, 0.169, 0.205, 0.253 | 4 (lowest share) |
+| log volume | 0.2371 | 7 (first minimum) | 0.394, 0.184, 0.195, 0.242, 0.321, 0.429 | 3 (lowest share) |
+| log trade count | 0.2557 | 11 (first minimum) | 0.390, 0.188, 0.201, 0.255, 0.338, 0.456 | 3 (lowest share) |
+| taker-buy share | 0.0050 | 1 (no dependence) | 0.415, 0.193, 0.196, 0.240, 0.309, 0.406 | 3 (lowest share) |
+
+- **No series has a low dimension.** The share of false neighbours never comes near 5%: its lowest, 15–19% at
+  three or four coordinates, rises again beyond them. A deterministic attractor of a few dimensions brings it
+  near zero (the Hénon map of the unit tests: under 5% at two). What these embeddings hold is noise whose
+  scale has structure, not a low-dimensional dynamics.
+- **Dependence from hour to hour** is largest for volume and trade count (0.24–0.26 nats at lag 1), smaller
+  for the range (0.11), small for returns and their size (0.012–0.013) and absent for the taker-buy share.
+- **The minima that set the delays are shallow.** The excess falls slowly over the day, and the delay marks
+  its first pause: for returns 0.0025 nats at 7 hours against 0.0027 at 8. The rule was fixed before the run
+  and the delays stand.
+
+Step 2 is registered before it runs.
+
 ## Step 2: the forecast test (outline; registered on its own before it runs)
 
 - **Takens features**, from each series' embedding at its step-1 delay and dimension: H0 total; H1 total,
