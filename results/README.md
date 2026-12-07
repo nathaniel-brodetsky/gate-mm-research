@@ -194,3 +194,6 @@ and version 2 of `python -m mmlab.mftda.orderbook` (docs/orderbook-plan.md).
 `takens/embedding.json` is `python -m mmlab.mftda.takens select`: the delay and dimension of the Takens
 embedding of six hourly series of B-001, chosen from the windows of 2020–2023 with no label read
 (docs/takens-plan.md, step 1).
+
+`takens/forecast.json` is `python -m mmlab.mftda.takens forecast`: 62 Takens features of six hourly series
+against 37 baselines for each contract's own falls, walk-forward 2021–2025 (docs/takens-plan.md, step 2).

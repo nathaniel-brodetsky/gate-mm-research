@@ -81,23 +81,48 @@ and many in one.
 
 Step 2 is registered before it runs.
 
-## Step 2: the forecast test (outline; registered on its own before it runs)
+## Step 2: the forecast test (registered 2026-12-07)
 
-- **Takens features**, from each series' embedding at its step-1 delay and dimension: H0 total; H1 total,
-  longest, count and entropy; the correlation dimension (Grassberger and Procaccia: the slope of the log
-  share of pairs closer than r over log r, on a fixed range of r); and the error of a nearest-neighbour
-  forecast (Sugihara and May), the classic test of determinism in an embedding. The same five topology
-  features and the correlation dimension for the joint cloud of the six standardised series, hour by hour.
-- **Baselines**, from the same window, unstandardised: for each series its mean, standard deviation, last
-  24 hours against the window mean, and autocorrelations at lags 1 and 24; for returns also EWMA volatility,
-  realised volatility over 24 hours and 7 days, the return over 24 hours and 7 days, skewness and kurtosis.
-- **Target**: the contract's own fall of 5% within a day, 10% within 7 days and 20% within 7 days, from
-  hourly closes, pooled over the 10 contracts. Walk-forward by year 2021–2025, ridge logistic regression
-  with its penalty chosen on the last fifth of the training decisions.
-- **Rule**: gain = mean log-loss gain of baselines plus Takens features over baselines, interval from
-  resampling whole months at 1 − 0.05/3. A cell is a candidate if its gain is at least 0.005 nats with its
-  interval above zero and the model with Takens features beats a constant forecast of the training base
-  rate. Every cell reports the smallest gain it could detect with 80% power.
+Module `mmlab.mftda.takens`, command `forecast`, seed 20261223. It reads `data/processed/B001_1h` up to
+2025-12-31, no hour of 2026, and the delays and dimensions of step 1 from `results/takens/embedding.json`:
+returns, their size and the range at delay 7 in 4 dimensions; log volume at 7 and log trade count at 11 in
+3; the taker-buy share at 1 in 3.
+
+- **Decisions**: every 00:00 UTC from 2020 to 2025 with a full window, for each contract.
+- **Takens features (62).** For each series, from its standardised window embedded at its delay and
+  dimension: H0 total, longest and entropy (the minimum spanning tree); H1 total, longest, count and entropy
+  (Rips, after edge collapse); the correlation dimension, the slope of log C(r) over log r at the radii that
+  hold 1%, 2%, 5%, 10% and 20% of the pairs of points at least 24 hours apart (Grassberger and Procaccia);
+  and the nearest-neighbour error, the log of the mean squared error of a forecast of the hour after each
+  point of the second half from its 5 nearest neighbours in the first half, over the variance (Sugihara and
+  May). For the joint cloud of the six standardised series, hour by hour (256 points in 6 dimensions): the
+  7 topology features and the correlation dimension.
+- **Baselines (37)**, from the raw window: for each series its mean, standard deviation, mean of the last
+  24 hours minus the window mean, and autocorrelations at lags 1 and 24; for returns also EWMA volatility
+  (λ 0.94), realised volatility over 24 and 168 hours, the return over 24 and 168 hours, skewness and
+  excess kurtosis.
+- **Target**: the contract's own fall. Its cumulative hourly log return from the decision falls to
+  log(1 − X) within H days, (H, X) = (1 day, 5%), (7 days, 10%), (7 days, 20%); no label if an hour is
+  missing or the horizon runs past 2025.
+- **Test**: pooled over the 10 contracts, walk-forward by year 2021–2025. Each year is forecast by a model
+  fitted on the decisions whose labels end before it: ridge logistic regression on standardised columns,
+  its penalty (0.001 to 10) chosen on the last fifth of the training decisions. Gain = mean log-loss gain
+  of baselines plus Takens features over baselines; interval from 2,000 resamples of whole months at
+  1 − 0.05/3.
+- **Rule**: a cell is a candidate if its gain is at least 0.005 nats, its interval lies above zero and the
+  model with Takens features has a lower log loss than a constant forecast of the training base rate.
+- **Reported, not deciding**: Takens features alone against the baselines; for each series and for the
+  joint cloud, the gain of its features alone added to the baselines; the gain by year; the smallest gain
+  each cell could detect with 80% power; the decisions dropped for a feature that could not be computed.
 - **After**: a candidate becomes an indicator with a fixed definition, registered as a hypothesis and
   tracked on paper only on hourly data from 2026-12-01 on; the prices of January to November 2026 were read
   by H-004 to H-006, so they are not a clean test. No candidate closes the track.
+
+Unit tests check the parts on known cases: the correlation dimension of points on a line is near 1 and on a
+plane near 2; the nearest-neighbour error of the Hénon map is far below zero and of noise near it; labels
+match the network study's; no row or label reads 2026; a signal planted in one series' features is found
+and credited to that series, and none is found where none was planted.
+
+    python -m mmlab.mftda.takens forecast data/processed/B001_1h \
+        --embedding results/takens/embedding.json --out results/takens/forecast.json \
+        --features data/interim/takens_B001.parquet --workers 24

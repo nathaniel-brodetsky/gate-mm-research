@@ -8,6 +8,8 @@ import numpy as np
 import polars as pl
 import pytest
 
+from mmlab.mftda import binance_explore as be
+from mmlab.mftda import networks as nw
 from mmlab.mftda import takens as tk
 
 H = tk.HOUR_MS
@@ -161,3 +163,123 @@ def test_select_end_to_end(tmp_path: Path) -> None:
     assert res["series"]["range"]["windows"] == 0  # a constant range has no shape to embed
     json.dumps(res)
     assert "ret" in tk.compact(res)
+
+
+# ---------------------------------------------------------------- step 2
+
+PARAMS = {
+    "ret": (7, 4),
+    "absret": (7, 4),
+    "range": (7, 4),
+    "logvol": (7, 3),
+    "logcount": (11, 3),
+    "taker": (1, 3),
+}
+
+
+def test_columns() -> None:
+    assert len(tk.base_columns()) == 37
+    assert len(tk.takens_columns()) == 62
+    assert tk.takens_columns(("ret",)) == [f"ret_{f}" for f in tk.PER]
+    assert not set(tk.base_columns()) & set(tk.takens_columns())
+
+
+def test_embedding_reads_step_one(tmp_path: Path) -> None:
+    res = {"series": {s: {"delay": d, "dim": m} for s, (d, m) in PARAMS.items()}}
+    (tmp_path / "e.json").write_text(json.dumps(res))
+    assert tk.embedding(tmp_path / "e.json") == PARAMS
+
+
+def test_embed() -> None:
+    z = np.arange(20.0)
+    pts = tk.embed(z, 3, 4)
+    assert pts.shape == (12, 3)
+    np.testing.assert_array_equal(pts[0], [0, 4, 8])
+    np.testing.assert_array_equal(pts[-1], [11, 15, 19])
+
+
+def test_corr_dim_line_and_plane() -> None:
+    rng = np.random.default_rng(6)
+    u = rng.uniform(size=400)
+    line = np.column_stack([u, 2 * u, -u])
+    plane = np.column_stack([rng.uniform(size=400), rng.uniform(size=400), np.zeros(400)])
+    assert 0.8 < tk.corr_dim(line) < 1.2
+    assert 1.6 < tk.corr_dim(plane) < 2.4
+    assert math.isnan(tk.corr_dim(line[:10]))
+
+
+def test_nn_error_determinism_against_noise() -> None:
+    x = henon(256)
+    z = (x - x.mean()) / x.std()
+    assert tk.nn_error(z, 2, 1) < -2.0
+    rng = np.random.default_rng(7)
+    assert abs(tk.nn_error(rng.standard_normal(256), 3, 1)) < 0.5
+
+
+def test_baselines_values() -> None:
+    rng = np.random.default_rng(8)
+    w = rng.standard_normal((256, len(tk.SERIES)))
+    b = dict(zip(tk.base_columns(), tk.baselines(w), strict=True))
+    assert b["b_logvol_mean"] == pytest.approx(w[:, 3].mean())
+    assert b["b_taker_last24"] == pytest.approx(w[-24:, 5].mean() - w[:, 5].mean())
+    assert b["b_ret_rv24"] == pytest.approx(math.sqrt(np.sum(w[-24:, 0] ** 2)))
+    assert b["b_ret_ret168"] == pytest.approx(np.sum(w[-168:, 0]))
+    v = w[:, 1] - w[:, 1].mean()
+    assert b["b_absret_acf1"] == pytest.approx(np.sum(v[:-1] * v[1:]) / np.sum(v**2))
+
+
+def test_takens_features_shape_and_constant_series() -> None:
+    rng = np.random.default_rng(9)
+    w = rng.standard_normal((256, len(tk.SERIES)))
+    f = dict(zip(tk.takens_columns(), tk.takens_features(w, PARAMS), strict=True))
+    assert all(math.isfinite(v) for v in f.values())
+    assert f["logcount_h1_count"] >= 0
+    w[:, 5] = 0.5  # a constant taker share has no shape
+    g = dict(zip(tk.takens_columns(), tk.takens_features(w, PARAMS), strict=True))
+    assert all(math.isnan(g[c]) for c in g if c.startswith(("taker_", "joint_")))
+    assert all(math.isfinite(g[c]) for c in g if c.startswith("ret_"))
+
+
+def test_features_rows_labels_and_cut(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(tk, "takens_features", lambda w, p: list(np.arange(62.0) + w[-1, 0]))
+    t0 = tk.TEST_END_MS - 24 * 40 * H
+    write_hourly(tmp_path, 24 * 60, 10, t0=t0)  # 20 days run past the cut
+    df = tk.features(tmp_path, PARAMS, SYMS, workers=1)
+    assert df["t_ms"].to_numpy().max() < tk.TEST_END_MS
+    assert set(df["symbol"]) == set(SYMS)
+    t, x = tk.hourly(tmp_path / "AAAUSDT.parquet", tk.TEST_END_MS)
+    assert t[-1] < tk.TEST_END_MS
+    one = df.filter(pl.col("symbol") == "AAAUSDT").sort("t_ms")
+    for row in one.iter_rows(named=True):
+        k = int((row["t_ms"] - t[0]) // H)
+        for days, fall in tk.CELLS:
+            want = nw.labels(x[:, 0], k, days, fall)
+            got = row[nw.label_name(days, fall)]
+            assert (math.isnan(want) and math.isnan(got)) or want == got
+    assert math.isnan(one["y_7d_10"][-1])  # no hour from 2026 is read
+
+
+def frame(signal: bool, seed: int) -> pl.DataFrame:
+    rng = np.random.default_rng(seed)
+    days = np.arange(be.year_start_ms(2020), be.year_start_ms(2026), tk.DAY_MS, dtype=np.int64)
+    n = len(days)
+    cols = {c: rng.standard_normal(n) for c in [*tk.base_columns(), *tk.takens_columns()]}
+    z = 2.5 * cols["logvol_h1_total"] if signal else np.zeros(n)
+    p = 1 / (1 + np.exp(-(z - 1.5)))
+    out = pl.DataFrame({"t_ms": days, **cols, "symbol": ["X"] * n})
+    for d, fall in tk.CELLS:
+        out = out.with_columns(
+            pl.Series(nw.label_name(d, fall), (rng.uniform(size=n) < p).astype(np.float64))
+        )
+    return out
+
+
+def test_walk_finds_a_planted_signal() -> None:
+    hit = tk.walk(frame(True, 11), "y_1d_5", 1, 300, 1)
+    assert hit["candidate"]
+    assert hit["gain_by_series"]["logvol"] > 0.05
+    assert hit["gain_by_series"]["ret"] < 0.01
+    assert set(hit["gain_by_year"]) == set(tk.TEST_YEARS)
+    miss = tk.walk(frame(False, 12), "y_1d_5", 1, 300, 1)
+    assert not miss["candidate"]
+    assert miss["detectable_gain"] > 0
