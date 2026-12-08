@@ -74,6 +74,49 @@ a slice are skipped and counted (`slice_bad_lines`); an hour that cannot be read
 `status = error` and the reason, and the survey goes on. The rule, the window and the periods are unchanged;
 no survey result was kept.
 
+### Step 1 result (run 2026-12-08, 08cf7e4)
+
+1,188 drawn hours for each market.
+
+| Drawn hours | BTC_USDT | ETH_USDT |
+|---|---|---|
+| Good in development (2021-08 to 2023-08) | 660 of 761 (86.7%) | 656 of 761 (86.2%) |
+| Good in the held-out months up to 2024-10-11 | 401 of 407 (98.5%) | 401 of 407 (98.5%) |
+| Good from 2024-10-12 | 0 of 20 | 2 of 20 |
+| Files missing | 43 | 43 |
+| Lost updates (id breaks) | 55 | 57 |
+
+A drawn hour is bad for one of three reasons.
+
+- **Missing files**: 43 drawn days for each market, the same days for both: 2 in 2021-09, 12 in 2021-11,
+  1 in 2021-12, 2 in 2022-05, 3 in 2022-11, 22 in 2023-01 and 1 in 2023-02.
+- **Lost updates**: id breaks in 55 BTC and 57 ETH hours, nearly all from 2022-08 to 2023-05; after them
+  the replayed book disagrees with the slices or crosses. They are found hour by hour and left out.
+- **From 2024-10-12**: the files are clean, have no id break and chain to the next hour (19 of 20 drawn
+  hours for each market), yet the replayed book disagrees with the exchange's top-10 slices, first in the
+  prices and then in the best sizes, which only grow. The stream agrees with itself and not with the
+  slices; which of the two shows the true book we do not know. No drawn BTC hour from 2024-10-12 is good,
+  and 2 of 20 ETH hours are.
+
+One hour, BTC_USDT 2022-11-02 00:00, failed for a fault of the code: it was also the next hour of the
+2022-11-01 draw, and the worker done with that draw deleted the shared file while this one read it. It is
+recorded as an error and left out; the dataset step keeps each worker's files apart.
+
+**Amendment of the window rule, made after the result.** The registered reading ends the window at the
+last good drawn day before the first run of 5 consecutive bad drawn days. That run starts on 2021-11-24 for
+both markets, in the 12 missing days of late November 2021: applied as written, it would end the window on
+2021-11-23, four months in. The rule was meant to find where the archive stops being usable and mistook
+missing files, which later steps skip hour by hour, for that; counting only hours whose files exist, its
+first run still falls among BTC's lost updates of 2022-11. The archive stops being usable where the third
+kind of bad hour begins, so **the window ends on 2024-10-11**, the last of 11 days in October 2024 on which
+every drawn hour of both markets is good. No rule about features, targets or tests changes, and none has
+been computed.
+
+- **Both markets stay**: 86.7% and 86.2% of their drawn development hours are good, above the 80% of the
+  rule.
+- **Held-out test**: 2023-09-01 to 2024-10-11.
+- **Losses to expect**: about 13% of development hours and 1.5% of held-out hours, by the drawn sample.
+
 ## Later steps (outline; each registered on its own before it runs)
 
 - **Step 2, the dataset**: every good hour of the window, replayed and reduced to the book once a second
