@@ -118,23 +118,20 @@ def read_slices(path: Path) -> tuple[list[dict[str, Any]], int]:
     return out, bad
 
 
-def replay_with_slices(
-    book_path: Path, slices: list[dict[str, Any]]
-) -> tuple[L2Book, ReplayReport, dict[str, Any]]:
-    """Replay the hour and compare each slice with the book at its own update id: after every update up
-    to that id and before the next one, inside a 100 ms batch if need be."""
-    state: dict[str, Any] = {"i": 0, "before": 0, "compared": 0, "prices": 0, "best": 0, "exact": 0}
-    live: list[L2Book] = []
+class SliceCheck:
+    """Compares slices, sorted by update id, with a live book: `upto` checks every slice whose id is at
+    most `uid` against the book as it stands."""
 
-    def compare_upto(uid: int, snapshot_id: int) -> None:
-        if not live:
-            return
-        book, i = live[0], state["i"]
-        while i < len(slices) and slices[i]["id"] <= uid:
-            s = slices[i]
-            i += 1
+    def __init__(self, slices: list[dict[str, Any]]) -> None:
+        self.slices = slices
+        self.i = self.before = self.compared = self.prices = self.best = self.exact = 0
+
+    def upto(self, book: L2Book, uid: int, snapshot_id: int) -> None:
+        while self.i < len(self.slices) and self.slices[self.i]["id"] <= uid:
+            s = self.slices[self.i]
+            self.i += 1
             if s["id"] < snapshot_id:
-                state["before"] += 1
+                self.before += 1
                 continue
             ok_p = ok_b = ok_x = True
             for side in ("bid", "ask"):
@@ -143,12 +140,29 @@ def replay_with_slices(
                 ok_p &= [p for p, _ in got] == [p for p, _ in want]
                 ok_b &= bool(got) and bool(want) and got[0] == want[0]
                 ok_x &= got == want
-            state["compared"] += 1
-            state["prices"] += ok_p
-            state["best"] += ok_b
-            state["exact"] += ok_x
-        state["i"] = i
+            self.compared += 1
+            self.prices += ok_p
+            self.best += ok_b
+            self.exact += ok_x
 
+    def state(self) -> dict[str, Any]:
+        return {
+            "i": self.i,
+            "before": self.before,
+            "compared": self.compared,
+            "prices": self.prices,
+            "best": self.best,
+            "exact": self.exact,
+        }
+
+
+def replay_with_slices(
+    book_path: Path, slices: list[dict[str, Any]]
+) -> tuple[L2Book, ReplayReport, dict[str, Any]]:
+    """Replay the hour and compare each slice with the book at its own update id: after every update up
+    to that id and before the next one, inside a 100 ms batch if need be."""
+    check = SliceCheck(slices)
+    live: list[L2Book] = []
     snap: list[int] = []
 
     def events() -> Iterator[BookEvent]:
@@ -157,13 +171,13 @@ def replay_with_slices(
             if ev.action == "set":
                 if not snap:
                     snap.append(ev.update_id)
-            else:
-                compare_upto(ev.update_id - 1, snap[0] if snap else -1)
+            elif live:
+                check.upto(live[0], ev.update_id - 1, snap[0] if snap else -1)
             yield ev
 
     book, rep = replay(events(), on_snapshot=live.append)
-    compare_upto(rep.last_covered_id, rep.snapshot_id)
-    return book, rep, state
+    check.upto(book, rep.last_covered_id, rep.snapshot_id)
+    return book, rep, check.state()
 
 
 def _snapshot(path: Path) -> tuple[L2Book, ReplayReport]:

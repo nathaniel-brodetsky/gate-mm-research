@@ -205,3 +205,8 @@ contract's own falls, walk-forward 2021–2025 (docs/ceiling-plan.md).
 `gatebook/survey.csv` and `gatebook/survey.json` are `python -m mmlab.orderbook.gate_survey`: one drawn hour a day
 of the BTC_USDT and ETH_USDT perpetual books, 2021-08 to 2024-10, replayed and checked against the hour's
 slices; good, missing and chained hours by market, period and month (docs/gatebook-plan.md, step 1).
+
+`gatebook/dataset.json` and `gatebook/dataset_hours.csv` are `python -m mmlab.orderbook.gate_dataset`: six drawn
+hours a day of the development months, the checks of every hour, and the rows and label means of the
+dataset by market; the rows themselves stay in data/interim/gatebook/dev.parquet (docs/gatebook-plan.md,
+step 2).

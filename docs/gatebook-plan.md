@@ -117,13 +117,67 @@ been computed.
 - **Held-out test**: 2023-09-01 to 2024-10-11.
 - **Losses to expect**: about 13% of development hours and 1.5% of held-out hours, by the drawn sample.
 
-## Later steps (outline; each registered on its own before it runs)
+## Step 2: the development dataset (registered 2026-12-08)
 
-- **Step 2, the dataset**: every good hour of the window, replayed and reduced to the book once a second
-  (the levels within a fixed distance of the mid, in ticks) with the trades of that second; raw files
-  deleted as it goes.
-- **Step 3, the test**: a target that matters to a maker over seconds to a minute (the move of the mid,
-  the fill of a resting order at the best level), strong baselines of the book and the order flow
-  (spread, imbalance at the first levels, order-flow imbalance over several horizons, recent volatility),
-  and topology of the book's shape against them, walk-forward in development; the held-out test only for a
-  registered hypothesis.
+Targets and horizons were chosen on 2026-12-08: the move of the mid, the fill of a resting order at the
+best price and a jump in volatility or spread, at 10 s, 60 s, 5 min, 1 h, 4 h and 1 day; six drawn hours a
+day.
+
+Module `mmlab.orderbook.gate_dataset`, seed 20261226. It reads development months only, 2021-08-01 to
+2023-08-31: no book of the held-out months and no label whose horizon reaches 2023-09-01.
+
+- **Hours**: six distinct hours a UTC day for each day of development, the same for both markets; a day's
+  hours depend on the seed and the day alone. Each hour of each market is replayed once and checked against
+  its slices by the rule of step 1; only good hours give rows. Each hour's files sit in a folder of their
+  own and are deleted after it.
+- **Decisions**: every whole minute from hh:06 to hh:54 (49 an hour), so that 300 s of history and a 300 s
+  horizon lie inside the hour. The book of a decision is the book just before the first update at or after
+  its time.
+- **Baselines (21)**: the spread in bps of the mid; the imbalance (bid − ask)/(bid + ask) of the sizes at
+  the 1, 5 and 10 best levels; the log size within 20 bps of the mid on each side; the order-flow imbalance
+  at the best level (Cont, Kukanov and Stoikov) over 10, 60 and 300 s, over the mean best size of the
+  window; the log change of the mid over 10, 60 and 300 s; its realised volatility from 1-second changes
+  over 60 and 300 s; the hour of day as sine and cosine; and from Binance's 5-minute bars of the same coin
+  (`data/processed/B001_5m`), the log return over 1, 4 and 24 hours and the realised volatility over 1 and
+  24 hours.
+- **Topology (29)**: (i) the profile of each side, the share of its size within 20 bps of the mid in bins of
+  0.5 bps, read by the 0-dimensional persistence of its superlevel sets (walls) and sublevel sets (holes),
+  each as total, longest bar, bars over 0.02 and entropy (16); (ii) the cloud of levels within 20 bps, a
+  point per level (signed distance from the mid in bps, log10 size), both coordinates standardised: H0 and
+  H1 of its alpha complex as H0 total and longest and H1 total, longest, count and entropy (6); (iii) the
+  cloud of the top of the book over the last 300 s, a point a second (1-second change of the mid, spread,
+  imbalance at the best level), each coordinate standardised: H0 and H1 as in the order-book track (7).
+- **Labels (21)**, none where the horizon is not covered:
+  - `dir_H`: the mid at t + H against the mid at t, 0 lower, 1 equal, 2 higher; from the replayed book for
+    H = 10, 60, 300 s and from Binance's 5-minute closes for H = 1, 4, 24 h;
+  - `fill_bid_H`, `fill_ask_H`, H = 10, 60, 300 s: an order resting at the best price at t would have
+    filled, that is, the other side reached its price within H, which the book allows only once that level
+    is gone; at an hour or more nearly every such order fills, so these horizons are left out;
+  - `vol_H`: the range of the mid over (t, t + H] is more than twice its range over (t − H, t]; from the
+    book up to 300 s and from Binance's 5-minute highs and lows for 1, 4 and 24 h;
+  - `spread_H`, H = 10, 60, 300 s: the widest spread over (t, t + H] is more than twice the mean spread of
+    the 300 s before t.
+- **Outputs**: `data/interim/gatebook/dev.parquet` (rows, not committed), `results/gatebook/dataset.json`
+  (hours drawn, good, missing and failed, rows, and the rows and mean of each label by market) and
+  `results/gatebook/dataset_hours.csv` (the checks of every drawn hour).
+
+The long horizons rest on Binance's prices, not Gate's; at an hour or more the two venues move together far
+more closely than the moves being forecast. With one day ahead the development months hold about 760
+independent days a market, so those cells will have little power, and step 3 reports what each could
+detect.
+
+Unit tests check the parts on known cases: the walls and holes of a short profile, the profile's bins, the
+labels of a replayed synthetic hour against a plain replay, no rows from a bad hour, the long-horizon
+columns against a direct count with a missing bar and the held-out boundary, and a build end to end.
+
+    python -m mmlab.orderbook.gate_dataset --markets BTC_USDT,ETH_USDT --root data/raw/gate_dataset \
+        --binance data/processed/B001_5m --out data/interim/gatebook/dev.parquet \
+        --summary results/gatebook/dataset.json --quality results/gatebook/dataset_hours.csv --workers 16
+
+## Step 3, the test (outline; registered on its own before it runs)
+
+For each target and horizon, baselines against baselines plus topology, pooled over the two markets,
+walk-forward by quarter within development, ridge logistic regression with its penalty chosen on the last
+fifth of the training rows; gain in log loss with an interval from resampling whole days at
+1 − 0.05/(number of cells), and the smallest gain each cell could detect. The held-out months only for a
+registered hypothesis.
