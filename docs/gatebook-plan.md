@@ -65,6 +65,15 @@ many hours a later step should expect to lose.
     python -m mmlab.orderbook.gate_survey --markets BTC_USDT,ETH_USDT --root data/raw/gate \
         --out results/gatebook/survey.csv --summary results/gatebook/survey.json --workers 6
 
+**Amendment, 2026-12-08, before any result.** The trial run of the registered code (2 days, both markets)
+found two faults in the code, not in the data. It compared each slice after the whole 100 ms batch that
+holds its update id, so a slice taken inside a batch could not agree: all 4 trial hours chained to the next
+hour yet came out bad. And one slice file held a line that is not JSON, which stopped the full run. Now each
+slice is compared at its own update id, after every update up to it and before the next; lines that are not
+a slice are skipped and counted (`slice_bad_lines`); an hour that cannot be read is recorded with
+`status = error` and the reason, and the survey goes on. The rule, the window and the periods are unchanged;
+no survey result was kept.
+
 ## Later steps (outline; each registered on its own before it runs)
 
 - **Step 2, the dataset**: every good hour of the window, replayed and reduced to the book once a second

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from _gate_synth import SynthMarket, write_gz
-from mmlab.data_ingestion.gate_orderbook_file import iter_orderbook_file
+from mmlab.data_ingestion.gate_orderbook_file import iter_orderbook_file, parse_line
 from mmlab.orderbook import gate_survey as gs
 from mmlab.orderbook.gate_replay import ReplayReport, replay
 from mmlab.orderbook.l2 import L2Book
@@ -140,3 +140,65 @@ def test_summary_finds_the_break() -> None:
     assert s["first_bad_run_start"] == "2024-10-15T00"
     assert s["months"]["2024-09"]["good"] == 30
     assert s["good_by_period"]["holdout"][1] == 60
+
+
+def slices_at_every_update(rows: list[str], every: int = 5) -> list[str]:
+    """Slices of the true book after single updates, most of them inside a 100 ms batch."""
+    book = L2Book()
+    out: list[str] = []
+    for k, r in enumerate(rows):
+        ev = parse_line(r.split(","), "futures")
+        if ev.action == "set":
+            book.set_level(ev.side, ev.price, ev.qty)
+            continue
+        book.apply_delta(ev.side, ev.price, ev.qty if ev.action == "make" else -ev.qty)
+        if k % every == 0:
+            side = {x: [{"p": f"{p:f}", "s": str(q)} for p, q in book.levels(x, 10)] for x in ("ask", "bid")}
+            out.append(
+                json.dumps({"id": ev.update_id + ev.merged - 1, "asks": side["ask"], "bids": side["bid"]})
+            )
+    return out
+
+
+def test_slices_inside_a_batch_agree(tmp_path: Path) -> None:
+    m = SynthMarket("futures", seed=5)
+    t0 = int(H0.timestamp())
+    rows = m.hour(t0)
+    nxt = m.hour(t0 + 3600)
+    slices = slices_at_every_update(rows)
+    base = archive(tmp_path / "srv", "BTC_USDT", rows, nxt, slices, H0)
+    r = gs.survey_hour(("BTC_USDT", f"{H0:%Y-%m-%dT%H}", str(tmp_path / "cache"), base, False))
+    assert r["compared"] == len(slices)
+    assert r["levels_agree"] == 1.0
+    assert r["good"]
+
+
+def test_bad_slice_lines_are_skipped(tmp_path: Path) -> None:
+    m = SynthMarket("futures", seed=6)
+    t0 = int(H0.timestamp())
+    rows = m.hour(t0)
+    nxt = m.hour(t0 + 3600)
+    src = write_gz(tmp_path / "h.csv.gz", rows)
+    slices = slices_from(src)
+    slices[3:3] = ["", "not json", '{"no": "id"}', "null"]
+    base = archive(tmp_path / "srv", "BTC_USDT", rows, nxt, slices, H0)
+    r = gs.survey_hour(("BTC_USDT", f"{H0:%Y-%m-%dT%H}", str(tmp_path / "cache"), base, False))
+    assert r["slice_bad_lines"] == 3
+    assert r["good"]
+
+
+def test_an_unreadable_hour_is_recorded_not_raised(tmp_path: Path) -> None:
+    m = SynthMarket("futures", seed=7)
+    t0 = int(H0.timestamp())
+    rows = m.hour(t0)
+    nxt = m.hour(t0 + 3600)
+    src = write_gz(tmp_path / "h.csv.gz", rows)
+    slices = slices_from(src)
+    broken = [*rows[:100], "1646481700.1,make", *rows[100:]]
+    base = archive(tmp_path / "srv", "BTC_USDT", broken, nxt, slices, H0)
+    r = gs.survey_hour(("BTC_USDT", f"{H0:%Y-%m-%dT%H}", str(tmp_path / "cache"), base, False))
+    assert r["status"] == "error"
+    assert "ValueError" in r["error"]
+    assert not r["good"]
+    assert not list((tmp_path / "cache").rglob("*.gz"))
+    assert gs.summary([r])["markets"]["BTC_USDT"]["errors"] == 1

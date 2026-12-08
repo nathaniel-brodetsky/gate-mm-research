@@ -30,7 +30,7 @@ import json
 import multiprocessing
 import random
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, fields
 from datetime import UTC, datetime, timedelta
@@ -38,9 +38,9 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from mmlab.data_ingestion.gate_archive import BASE_URL, archive_ref
+from mmlab.data_ingestion.gate_archive import BASE_URL, ArchiveRef, archive_ref
 from mmlab.data_ingestion.gate_download import cache_path, fetch
-from mmlab.data_ingestion.gate_orderbook_file import iter_orderbook_file
+from mmlab.data_ingestion.gate_orderbook_file import BookEvent, iter_orderbook_file
 from mmlab.orderbook.gate_coverage import TRUNCATED_S
 from mmlab.orderbook.gate_replay import ReplayReport, check_chain, replay
 from mmlab.orderbook.l2 import L2Book
@@ -73,6 +73,8 @@ class HourQuality:
     best_size_agree: float = 0.0  # share whose best size agrees on both sides
     levels_agree: float = 0.0  # share whose 10 best prices and sizes all agree
     chain: str = "n/a"  # ok | broken | missing
+    slice_bad_lines: int = 0  # lines of the slice file that are not a slice, skipped
+    error: str = ""  # why the hour could not be read, if it could not
     good: bool = False
 
 
@@ -91,12 +93,17 @@ def sample_hours(start: datetime = START, end: datetime = END, seed: int = SEED)
     return out
 
 
-def read_slices(path: Path) -> list[dict[str, Any]]:
+def read_slices(path: Path) -> tuple[list[dict[str, Any]], int]:
+    """The hour's slices sorted by update id (ids are not monotonic in the files), and the number of lines
+    that are not a slice (not JSON, or without an id or levels), which are skipped."""
     out: list[dict[str, Any]] = []
-    with gzip.open(path, "rt") as fh:
+    bad = 0
+    with gzip.open(path, "rt", errors="replace") as fh:
         for line in fh:
             line = line.strip()
-            if line:
+            if not line:
+                continue
+            try:
                 s = json.loads(line)
                 out.append(
                     {
@@ -105,22 +112,28 @@ def read_slices(path: Path) -> list[dict[str, Any]]:
                         "bid": [(Decimal(x["p"]), abs(Decimal(str(x["s"])))) for x in s.get("bids", [])],
                     }
                 )
-    out.sort(key=lambda s: int(s["id"]))  # ids are not monotonic in the files
-    return out
+            except (ValueError, KeyError, TypeError, ArithmeticError):
+                bad += 1
+    out.sort(key=lambda s: int(s["id"]))
+    return out, bad
 
 
 def replay_with_slices(
     book_path: Path, slices: list[dict[str, Any]]
 ) -> tuple[L2Book, ReplayReport, dict[str, Any]]:
-    """Replay the hour; compare every slice once the batch covering its update id is applied."""
-    state = {"i": 0, "before": 0, "compared": 0, "prices": 0, "best": 0, "exact": 0}
+    """Replay the hour and compare each slice with the book at its own update id: after every update up
+    to that id and before the next one, inside a 100 ms batch if need be."""
+    state: dict[str, Any] = {"i": 0, "before": 0, "compared": 0, "prices": 0, "best": 0, "exact": 0}
+    live: list[L2Book] = []
 
-    def on_batch(ts: int, book: L2Book, rep: ReplayReport) -> None:
-        i = state["i"]
-        while i < len(slices) and slices[i]["id"] <= rep.last_covered_id:
+    def compare_upto(uid: int, snapshot_id: int) -> None:
+        if not live:
+            return
+        book, i = live[0], state["i"]
+        while i < len(slices) and slices[i]["id"] <= uid:
             s = slices[i]
             i += 1
-            if s["id"] < rep.snapshot_id:
+            if s["id"] < snapshot_id:
                 state["before"] += 1
                 continue
             ok_p = ok_b = ok_x = True
@@ -136,7 +149,20 @@ def replay_with_slices(
             state["exact"] += ok_x
         state["i"] = i
 
-    book, rep = replay(iter_orderbook_file(book_path, "futures"), on_batch=on_batch)
+    snap: list[int] = []
+
+    def events() -> Iterator[BookEvent]:
+        # replay applies each event before it asks for the next, so the live book is current here
+        for ev in iter_orderbook_file(book_path, "futures"):
+            if ev.action == "set":
+                if not snap:
+                    snap.append(ev.update_id)
+            else:
+                compare_upto(ev.update_id - 1, snap[0] if snap else -1)
+            yield ev
+
+    book, rep = replay(events(), on_snapshot=live.append)
+    compare_upto(rep.last_covered_id, rep.snapshot_id)
     return book, rep, state
 
 
@@ -168,37 +194,46 @@ def survey_hour(task: tuple[str, str, str, str, bool]) -> dict[str, Any]:
     }
     q = HourQuality(market, hour_s, period, "missing")
     try:
-        book_path = fetch(refs["book"], root)
-        slice_path = fetch(refs["slice"], root)
-        if book_path is None or slice_path is None:
-            return asdict(q)
-        slices = read_slices(slice_path)
-        book, rep, st = replay_with_slices(book_path, slices)
-        q.status = "clean" if rep.clean else "issues"
-        q.snapshot_levels, q.updates = rep.snapshot_rows, rep.updates
-        q.last_row_s = round((rep.last_ts_us - rep.snapshot_ts_us) / 1e6, 1)
-        q.id_breaks, q.crossed_batches, q.negative_levels = (
-            rep.id_breaks,
-            rep.crossed_batches,
-            rep.negative_levels,
-        )
-        q.slices, q.compared = len(slices), st["compared"]
-        if st["compared"]:
-            q.prices_agree = round(st["prices"] / st["compared"], 4)
-            q.best_size_agree = round(st["best"] / st["compared"], 4)
-            q.levels_agree = round(st["exact"] / st["compared"], 4)
-        next_path = fetch(refs["next"], root) if nxt < END else None
-        if next_path is None:
-            q.chain = "missing"
-        else:
-            snap, nrep = _snapshot(next_path)
-            q.chain = "ok" if check_chain(book, rep, snap, nrep).ok else "broken"
-        q.good = good(q)
+        return _survey_hour(q, refs, root)
+    except Exception as e:  # one unreadable hour must not stop the survey; it is recorded as an error
+        q.status, q.error, q.good = "error", f"{type(e).__name__}: {e}"[:300], False
         return asdict(q)
     finally:
         if not keep:
             for ref in refs.values():
                 cache_path(root, ref).unlink(missing_ok=True)
+
+
+def _survey_hour(q: HourQuality, refs: dict[str, ArchiveRef], root: Path) -> dict[str, Any]:
+    h = datetime.strptime(q.hour, "%Y-%m-%dT%H").replace(tzinfo=UTC)
+    nxt = h + timedelta(hours=1)
+    book_path = fetch(refs["book"], root)
+    slice_path = fetch(refs["slice"], root)
+    if book_path is None or slice_path is None:
+        return asdict(q)
+    slices, q.slice_bad_lines = read_slices(slice_path)
+    book, rep, st = replay_with_slices(book_path, slices)
+    q.status = "clean" if rep.clean else "issues"
+    q.snapshot_levels, q.updates = rep.snapshot_rows, rep.updates
+    q.last_row_s = round((rep.last_ts_us - rep.snapshot_ts_us) / 1e6, 1)
+    q.id_breaks, q.crossed_batches, q.negative_levels = (
+        rep.id_breaks,
+        rep.crossed_batches,
+        rep.negative_levels,
+    )
+    q.slices, q.compared = len(slices), st["compared"]
+    if st["compared"]:
+        q.prices_agree = round(st["prices"] / st["compared"], 4)
+        q.best_size_agree = round(st["best"] / st["compared"], 4)
+        q.levels_agree = round(st["exact"] / st["compared"], 4)
+    next_path = fetch(refs["next"], root) if nxt < END else None
+    if next_path is None:
+        q.chain = "missing"
+    else:
+        snap, nrep = _snapshot(next_path)
+        q.chain = "ok" if check_chain(book, rep, snap, nrep).ok else "broken"
+    q.good = good(q)
+    return asdict(q)
 
 
 def good(q: HourQuality) -> bool:
@@ -237,6 +272,7 @@ def summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         out["markets"][market] = {
             "hours": len(rs),
             "missing": sum(r["status"] == "missing" for r in rs),
+            "errors": sum(r["status"] == "error" for r in rs),
             "good": sum(bool(r["good"]) for r in rs),
             "chained": sum(r["chain"] == "ok" for r in rs),
             "good_by_period": {
@@ -308,7 +344,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     for m, v in res["markets"].items():
         dev, hold = v["good_by_period"]["development"], v["good_by_period"]["holdout"]
         print(
-            f"{m}: {v['good']}/{v['hours']} good, {v['missing']} missing, {v['chained']} chained; "
+            f"{m}: {v['good']}/{v['hours']} good, {v['missing']} missing, {v['errors']} errors,"
+            f" {v['chained']} chained; "
             f"development {dev[0]}/{dev[1]}, holdout {hold[0]}/{hold[1]}; "
             f"first run of {BAD_RUN} bad days starts {v['first_bad_run_start']}"
             f" (last good before it {v['last_good_before_first_bad_run']})"
