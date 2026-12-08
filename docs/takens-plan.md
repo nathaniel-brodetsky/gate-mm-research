@@ -126,3 +126,32 @@ and credited to that series, and none is found where none was planted.
     python -m mmlab.mftda.takens forecast data/processed/B001_1h \
         --embedding results/takens/embedding.json --out results/takens/forecast.json \
         --features data/interim/takens_B001.parquet --workers 24
+
+### Step 2 result (run 2026-12-08, 7237c8f)
+
+21,486 decisions, 2,125 to 2,170 per contract; none dropped for a feature that could not be computed. In the
+test years 2021–2025, 18,042 decisions carry a 1-day label and 17,934 a 7-day one.
+
+| Cell | Events | Gain, nats (interval at 1 − 0.05/3) | Detectable | Log loss: constant, baselines, both | AUC: baselines, both, Takens alone |
+|---|---|---|---|---|---|
+| 5% in 1 day | 2,661 (14.7%) | −0.0011 (−0.0027, +0.0003) | 0.0020 | 0.4247, 0.3835, 0.3846 | 0.710, 0.705, 0.538 |
+| 10% in 7 days | 4,771 (26.6%) | −0.0054 (−0.0119, +0.0012) | 0.0089 | 0.5904, 0.5528, 0.5582 | 0.643, 0.633, 0.509 |
+| 20% in 7 days | 1,297 (7.2%) | +0.0013 (−0.0046, +0.0058) | 0.0070 | 0.2656, 0.2500, 0.2487 | 0.644, 0.663, 0.456 |
+
+No candidate.
+
+- **The null is precise for 1-day falls.** The test could have found a gain of 0.0020 nats, under half the
+  bar, and the Takens features cost 0.0011. For 7-day falls it could have found only 0.007 to 0.009.
+- **Alone, the Takens features are close to a constant forecast**: AUC 0.46 to 0.54, a log loss of 0.4243
+  against 0.4247 for 1-day falls, and above the constant for 20% falls (0.2681 against 0.2656). The shape of
+  the standardised windows, with level and scale removed, holds next to nothing about a coming fall.
+- **No series stands out.** Each series' features added alone to the baselines change the log loss by
+  −0.0019 to +0.0026 nats in every cell (the largest, the taker-buy share for 20% falls, is reported only),
+  and the joint cloud by −0.0008 to −0.0002.
+- **The models work**: the baselines beat the constant forecast in every cell, so the null is not a failure
+  to fit.
+
+The track is closed. With inputs beyond returns and with delays and dimensions chosen from the data, a
+Takens embedding of the hourly series adds nothing measurable to plain statistics of the same series. With
+step 1, where no series showed a low dimension, this fits the earlier tracks: what an embedding of market
+series carries is their scale, and the baselines already hold it.

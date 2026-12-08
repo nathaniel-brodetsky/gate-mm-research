@@ -19,7 +19,7 @@ Stage reports (`stageN-*.md`) and technical decision records (`decisions/`).
 | [The framework on 5-minute bars: intraday falls](intraday-plan.md) | closed at step 2: the framework adds nothing to strong statistics on 5- and 10-minute windows (−0.046 and +0.0065 nats); smoothing filters draw structure of their own |
 | [Topology of the correlation network against market falls](network-plan.md) | closed: no candidate in 6 cells; topology alone near chance (AUC 0.47–0.53), worse than the baselines everywhere |
 | [Topology of the order book](orderbook-plan.md) | closed at step 4: no candidate in 6 cells; for a contract's 1-day falls topology adds at most 0.0025 nats; the October 2025 gap is in the archive itself |
-| [Takens embeddings of six hourly series](takens-plan.md) | open: step 1 recorded, no series has a low dimension (false neighbours never under 15%); step 2, the forecast test, registered |
+| [Takens embeddings of six hourly series](takens-plan.md) | closed: no series has a low dimension; no candidate (1-day falls −0.0011 nats, detectable 0.0020) |
 | [Stage 4 — USDT-M perpetuals (separate track)](stage4-plan.md) | concluded: passive market making not viable |
 | [Stage 4 — report: passive market making on illiquid Gate USDT perpetuals](stage4-report.md) | complete |
 | [H-001 / H-002 results, development period](results/h001-h002-development.md) | generated |
