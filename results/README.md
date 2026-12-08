@@ -197,3 +197,7 @@ embedding of six hourly series of B-001, chosen from the windows of 2020–2023 
 
 `takens/forecast.json` is `python -m mmlab.mftda.takens forecast`: 62 Takens features of six hourly series
 against 37 baselines for each contract's own falls, walk-forward 2021–2025 (docs/takens-plan.md, step 2).
+
+`ceiling/forecast.json` is `python -m mmlab.mftda.ceiling run`: ridge regression on ROCKET features and boosted
+trees on the raw 256-hour window of six hourly series against the same learners on plain statistics, for each
+contract's own falls, walk-forward 2021–2025 (docs/ceiling-plan.md).
