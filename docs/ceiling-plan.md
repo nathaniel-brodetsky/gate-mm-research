@@ -75,3 +75,31 @@ and an evaluation that finds a planted gain and none where none was planted.
 
     python -m mmlab.mftda.ceiling run data/processed/B001_1h --out results/ceiling/forecast.json \
         --work data/interim/ceiling --workers 24 --fit-workers 4
+
+## Result (run 2026-12-08, d3bb792)
+
+21,486 rows, the same as step 2 of the Takens track; none skipped. The ridge baseline reproduces that
+step's log losses exactly (0.3835, 0.5528, 0.2500).
+
+| Cell | Events | Ridge: baselines, with window | Gain, nats (interval at 1 − 0.05/6) | Detectable | Trees: baselines, with window | Gain, nats | Detectable |
+|---|---|---|---|---|---|---|---|
+| 5% in 1 day | 2,661 (14.7%) | 0.3835, 0.3964 | −0.0129 (−0.0222, −0.0062) | 0.0105 | 0.3792, 0.3869 | −0.0077 (−0.0137, −0.0023) | 0.0076 |
+| 10% in 7 days | 4,771 (26.6%) | 0.5528, 0.5727 | −0.0199 (−0.0331, −0.0080) | 0.0166 | 0.5584, 0.5598 | −0.0014 (−0.0066, +0.0038) | 0.0069 |
+| 20% in 7 days | 1,297 (7.2%) | 0.2500, 0.2663 | −0.0162 (−0.0329, −0.0039) | 0.0191 | 0.2517, 0.2624 | −0.0107 (−0.0316, +0.0044) | 0.0237 |
+
+Constant forecast: 0.4247, 0.5904 and 0.2656. No candidate.
+
+- **The window makes every forecast worse.** All six gains are negative, and four intervals lie wholly below
+  zero (ridge in every cell, trees for 1-day falls). AUC falls with the window in every cell, for example
+  from 0.710 to 0.667 (ridge) and from 0.720 to 0.705 (trees) for 1-day falls. With 20% falls the ridge
+  model with the window is worse than the constant (0.2663 against 0.2656).
+- **What the learners find in the window is fitted noise.** Neither 4,000 ROCKET features nor 1,536 raw
+  values carry anything about a coming fall that holds from one year to the next.
+- **The bound.** These tests could have found gains of 0.007 to 0.024 nats. A gain smaller than that is not
+  ruled out by this test; for topology on the same rows, step 2 of the Takens track ruled out 1-day gains
+  above 0.0020.
+- **Reported only:** boosted trees on the baselines alone are the best model for 1-day falls (0.3792 against
+  0.3835 for ridge).
+
+By the reading fixed before the run, geometric descriptions of the window (topology, fractal measures,
+embeddings, learned features of persistence diagrams) are not tested further on the hourly archive.
