@@ -201,3 +201,7 @@ against 37 baselines for each contract's own falls, walk-forward 2021–2025 (do
 `ceiling/forecast.json` is `python -m mmlab.mftda.ceiling run`: ridge regression on ROCKET features and boosted
 trees on the raw 256-hour window of six hourly series against the same learners on plain statistics, for each
 contract's own falls, walk-forward 2021–2025 (docs/ceiling-plan.md).
+
+`gatebook/survey.csv` and `gatebook/survey.json` are `python -m mmlab.orderbook.gate_survey`: one drawn hour a day
+of the BTC_USDT and ETH_USDT perpetual books, 2021-08 to 2024-10, replayed and checked against the hour's
+slices; good, missing and chained hours by market, period and month (docs/gatebook-plan.md, step 1).
