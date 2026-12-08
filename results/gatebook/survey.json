@@ -1,0 +1,519 @@
+{
+ "rule": {
+  "agree": 0.95,
+  "complete_s": 3000.0,
+  "bad_run": 5
+ },
+ "markets": {
+  "BTC_USDT": {
+   "hours": 1188,
+   "missing": 43,
+   "errors": 1,
+   "good": 1061,
+   "chained": 1075,
+   "good_by_period": {
+    "development": [
+     660,
+     761
+    ],
+    "holdout": [
+     401,
+     427
+    ]
+   },
+   "last_good_before_first_bad_run": "2021-11-23T01",
+   "first_bad_run_start": "2021-11-24T13",
+   "months": {
+    "2021-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2021-09": {
+     "hours": 30,
+     "missing": 2,
+     "good": 28,
+     "chained": 28
+    },
+    "2021-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2021-11": {
+     "hours": 30,
+     "missing": 12,
+     "good": 18,
+     "chained": 17
+    },
+    "2021-12": {
+     "hours": 31,
+     "missing": 1,
+     "good": 30,
+     "chained": 30
+    },
+    "2022-01": {
+     "hours": 31,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2022-02": {
+     "hours": 28,
+     "missing": 0,
+     "good": 28,
+     "chained": 28
+    },
+    "2022-03": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2022-04": {
+     "hours": 30,
+     "missing": 0,
+     "good": 29,
+     "chained": 29
+    },
+    "2022-05": {
+     "hours": 31,
+     "missing": 2,
+     "good": 27,
+     "chained": 28
+    },
+    "2022-06": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2022-07": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2022-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 24,
+     "chained": 25
+    },
+    "2022-09": {
+     "hours": 30,
+     "missing": 0,
+     "good": 27,
+     "chained": 27
+    },
+    "2022-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2022-11": {
+     "hours": 30,
+     "missing": 3,
+     "good": 20,
+     "chained": 22
+    },
+    "2022-12": {
+     "hours": 31,
+     "missing": 0,
+     "good": 22,
+     "chained": 23
+    },
+    "2023-01": {
+     "hours": 31,
+     "missing": 22,
+     "good": 6,
+     "chained": 7
+    },
+    "2023-02": {
+     "hours": 28,
+     "missing": 1,
+     "good": 25,
+     "chained": 26
+    },
+    "2023-03": {
+     "hours": 31,
+     "missing": 0,
+     "good": 24,
+     "chained": 26
+    },
+    "2023-04": {
+     "hours": 30,
+     "missing": 0,
+     "good": 21,
+     "chained": 21
+    },
+    "2023-05": {
+     "hours": 31,
+     "missing": 0,
+     "good": 24,
+     "chained": 25
+    },
+    "2023-06": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 28
+    },
+    "2023-07": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2023-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2023-09": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2023-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 29
+    },
+    "2023-11": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 29
+    },
+    "2023-12": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-01": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-02": {
+     "hours": 29,
+     "missing": 0,
+     "good": 29,
+     "chained": 29
+    },
+    "2024-03": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-04": {
+     "hours": 30,
+     "missing": 0,
+     "good": 28,
+     "chained": 27
+    },
+    "2024-05": {
+     "hours": 31,
+     "missing": 0,
+     "good": 27,
+     "chained": 26
+    },
+    "2024-06": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 29
+    },
+    "2024-07": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2024-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-09": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2024-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 11,
+     "chained": 30
+    }
+   }
+  },
+  "ETH_USDT": {
+   "hours": 1188,
+   "missing": 43,
+   "errors": 0,
+   "good": 1059,
+   "chained": 1083,
+   "good_by_period": {
+    "development": [
+     656,
+     761
+    ],
+    "holdout": [
+     403,
+     427
+    ]
+   },
+   "last_good_before_first_bad_run": "2021-11-23T01",
+   "first_bad_run_start": "2021-11-24T13",
+   "months": {
+    "2021-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 30,
+     "chained": 31
+    },
+    "2021-09": {
+     "hours": 30,
+     "missing": 2,
+     "good": 28,
+     "chained": 28
+    },
+    "2021-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2021-11": {
+     "hours": 30,
+     "missing": 12,
+     "good": 18,
+     "chained": 17
+    },
+    "2021-12": {
+     "hours": 31,
+     "missing": 1,
+     "good": 30,
+     "chained": 30
+    },
+    "2022-01": {
+     "hours": 31,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2022-02": {
+     "hours": 28,
+     "missing": 0,
+     "good": 28,
+     "chained": 28
+    },
+    "2022-03": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2022-04": {
+     "hours": 30,
+     "missing": 0,
+     "good": 29,
+     "chained": 29
+    },
+    "2022-05": {
+     "hours": 31,
+     "missing": 2,
+     "good": 22,
+     "chained": 26
+    },
+    "2022-06": {
+     "hours": 30,
+     "missing": 0,
+     "good": 26,
+     "chained": 28
+    },
+    "2022-07": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2022-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 23,
+     "chained": 24
+    },
+    "2022-09": {
+     "hours": 30,
+     "missing": 0,
+     "good": 26,
+     "chained": 27
+    },
+    "2022-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2022-11": {
+     "hours": 30,
+     "missing": 3,
+     "good": 21,
+     "chained": 23
+    },
+    "2022-12": {
+     "hours": 31,
+     "missing": 0,
+     "good": 21,
+     "chained": 24
+    },
+    "2023-01": {
+     "hours": 31,
+     "missing": 22,
+     "good": 9,
+     "chained": 9
+    },
+    "2023-02": {
+     "hours": 28,
+     "missing": 1,
+     "good": 24,
+     "chained": 25
+    },
+    "2023-03": {
+     "hours": 31,
+     "missing": 0,
+     "good": 21,
+     "chained": 27
+    },
+    "2023-04": {
+     "hours": 30,
+     "missing": 0,
+     "good": 27,
+     "chained": 26
+    },
+    "2023-05": {
+     "hours": 31,
+     "missing": 0,
+     "good": 27,
+     "chained": 27
+    },
+    "2023-06": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 28
+    },
+    "2023-07": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2023-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2023-09": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2023-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 29
+    },
+    "2023-11": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 29
+    },
+    "2023-12": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-01": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-02": {
+     "hours": 29,
+     "missing": 0,
+     "good": 29,
+     "chained": 29
+    },
+    "2024-03": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-04": {
+     "hours": 30,
+     "missing": 0,
+     "good": 28,
+     "chained": 27
+    },
+    "2024-05": {
+     "hours": 31,
+     "missing": 0,
+     "good": 27,
+     "chained": 26
+    },
+    "2024-06": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2024-07": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 31
+    },
+    "2024-08": {
+     "hours": 31,
+     "missing": 0,
+     "good": 31,
+     "chained": 30
+    },
+    "2024-09": {
+     "hours": 30,
+     "missing": 0,
+     "good": 30,
+     "chained": 30
+    },
+    "2024-10": {
+     "hours": 31,
+     "missing": 0,
+     "good": 13,
+     "chained": 30
+    }
+   }
+  }
+ }
+}
