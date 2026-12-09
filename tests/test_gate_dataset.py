@@ -197,3 +197,57 @@ def test_build_end_to_end(tmp_path: Path) -> None:
     res = gd.summary(df, quality)
     assert res["markets"]["BTC_USDT"]["good"] == 1
     json.dumps(res)
+
+
+def test_twin_features() -> None:
+    tr = gd.Tracker(0)
+    tr.bid[:] = 100.0
+    tr.ask[:] = 100.1
+    tr.bsz[:] = 3.0
+    tr.asz[:] = 1.0
+    tr.bid[400::50] = 100.05  # the mid moves up and back every 50 seconds
+    tr.ask[400::50] = 100.15
+    s = 700
+    f = gd.twin_features(tr, s)
+    assert set(f) == set(gd.TWIN)
+    moves = np.count_nonzero(np.diff(np.log((tr.bid + tr.ask)[s - 300 : s] / 2)))
+    assert f["tw_moves"] == pytest.approx(moves / 299)
+    assert f["tw_quotes"] == pytest.approx(moves / 299)
+    assert f["tw_im_mean"] == pytest.approx(0.5)
+    assert f["tw_im_std"] == pytest.approx(0.0)
+    assert f["tw_sp_mean"] == pytest.approx(0.1 / 100.075 * 1e4, rel=1e-3)
+    assert f["tw_ofi_abs"] == 0.0
+
+
+def test_twin_rows_keep_the_step_two_columns(tmp_path: Path) -> None:
+    rows = synth_hour(11)
+    base = lay_out(tmp_path / "srv", "BTC_USDT", rows, slices_at_every_update(rows), H0)
+    _, plain = gd._hour(("BTC_USDT", f"{H0:%Y-%m-%dT%H}", str(tmp_path / "a"), base, False))
+    _, twin = gd._hour(("BTC_USDT", f"{H0:%Y-%m-%dT%H}", str(tmp_path / "b"), base, True))
+    assert len(plain) == len(twin) > 0
+    for p, t in zip(plain, twin, strict=True):
+        assert set(t) == set(p) | set(gd.TWIN)
+        for k, v in p.items():
+            assert t[k] == v or (isinstance(v, float) and math.isnan(v) and math.isnan(t[k])), k
+        assert all(math.isfinite(t[c]) for c in gd.TWIN)
+
+
+def test_compare_finds_a_changed_column() -> None:
+    df = pl.DataFrame(
+        {
+            "market": ["BTC_USDT", "ETH_USDT"],
+            "t_ms": [1, 1],
+            "x": [1.0, 2.0],
+            "y": [math.nan, 3.0],
+            "hour": [0, 0],
+        }
+    )
+    same = gd.compare(df, df.with_columns(pl.lit(0.5).alias("tw_moves")))
+    assert same["rows_joined"] == 2
+    assert same["columns"] == 3  # x, y and hour; the new column is not shared
+    assert same["max_abs_diff"] == 0.0
+    assert same["finite_mismatch"] == 0
+    moved = gd.compare(df, df.with_columns(pl.Series("x", [1.0, 2.5]), pl.Series("y", [1.0, 3.0])))
+    assert moved["max_abs_diff"] == 0.5
+    assert moved["worst_column"] == "x"
+    assert moved["finite_mismatch"] == 1

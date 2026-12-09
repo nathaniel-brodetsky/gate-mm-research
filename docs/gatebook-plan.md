@@ -270,3 +270,60 @@ topology turned out to stand for such a statistic. The held-out months can be re
 step 4 tests the 13 candidates against baselines that include those statistics, on development rows only.
 
 The test took 2 h 41 min with six workers on a machine with 15 GB of memory; step 4 uses three.
+
+## Step 4: the twin check (registered 2026-12-09)
+
+The top-of-book cloud of step 2 is the last 300 seconds of three series: the one-second change of the log
+mid, the spread in basis points of the mid and the imbalance at the best level. Its seven features are
+persistence summaries of that cloud. Step 4 asks whether they add anything once the baselines also hold
+plain statistics of the same three series over the same 300 seconds. It reads no held-out month.
+
+**Data.** The drawn hours of step 2 are built again with 14 more columns (`--twin`), into
+data/interim/gatebook/dev_twin.parquet. Over the seconds s − 300 to s − 1 before the decision second s:
+
+- `tw_moves`: the share of one-second steps in which the mid changed; `tw_r_absmax`: the largest absolute
+  one-second change of the log mid, in basis points; `tw_r_ac1`: the lag-1 autocorrelation of those
+  changes (0 when they are all equal).
+- `tw_sp_mean`, `tw_sp_std`, `tw_sp_max`: the mean, standard deviation and maximum of the spread;
+  `tw_sp_wide`: the share of seconds with the spread above its minimum over the window; `tw_sp_last`: the
+  last second's spread minus the mean.
+- `tw_im_mean`, `tw_im_std`, `tw_im_ac1`: the mean, standard deviation and lag-1 autocorrelation of the
+  imbalance; `tw_im_flips`: the share of steps in which its sign changes.
+- `tw_quotes`: the share of steps in which the best bid, the best ask or a size at either changed;
+  `tw_ofi_abs`: the mean absolute order-flow imbalance a second at the best level over the mean size at
+  the best level.
+
+The other columns must come out as in step 2 (`--same-as data/interim/gatebook/dev.parquet`): on every row
+both builds hold, no value may differ by more than 1e-9 and no value may be finite in one and missing in
+the other, and at most 1% of either build's rows may be missing from the other (an hour lost to the
+network). If the rebuild fails this, the test is not run and the difference is recorded first.
+
+**Test.** `python -m mmlab.orderbook.gate_test --twin`, seed 20261228, otherwise as in step 3:
+
+- **Cells**: the 13 candidates of step 3 only: dir_10, fill_bid_10, fill_ask_10, vol_10, spread_10,
+  dir_60, fill_bid_60, fill_ask_60, spread_60, fill_bid_300, fill_ask_300, vol_300, spread_300.
+- **Columns**: 36 baselines (the 22 of step 3 and the 14 statistics) and the same 29 topological features.
+- **Gain**: mean log-loss gain of baselines plus topology over the 36 baselines; interval from 2,000
+  resamples of whole UTC days at 1 − 0.05/13.
+- **Candidate**: as in step 3, a gain of at least 0.005 nats with the interval above zero, and a log loss
+  below the constant forecast.
+- **Reported, not deciding**: what the 14 statistics add to the 22 baselines of step 3; topology alone; the
+  gain of each group added alone; the gain by quarter and by market; the AUC of the binary cells; the
+  smallest detectable gain.
+- **Reading, fixed now**: a cell that is still a candidate becomes a hypothesis with its model fixed (36
+  baselines plus topology), tested once on the held-out months (2023-09-01 to 2024-10-11) after their
+  dataset is registered and built. With no candidate left, the gain of step 3 came from plain statistics
+  of the top of the book that topology stood for: the topology of the book adds nothing for these targets
+  on development rows, and the track closes with the held-out months unread. What the 14 statistics add on
+  their own is reported but tests nothing: it was not registered before step 3 was seen.
+
+Unit tests check the statistics on a hand-made window, that a rebuild with them keeps every other column of
+the row, that the comparison of two builds finds a changed value, and that a topological column that only
+repeats a plain statistic looks useful against the step-3 baselines and adds nothing against the new ones.
+
+    python -m mmlab.orderbook.gate_dataset --markets BTC_USDT,ETH_USDT --root data/raw/gate_dataset \
+        --binance data/processed/B001_5m --out data/interim/gatebook/dev_twin.parquet \
+        --summary results/gatebook/dataset_twin.json --quality results/gatebook/dataset_twin_hours.csv \
+        --workers 16 --twin --same-as data/interim/gatebook/dev.parquet
+    python -m mmlab.orderbook.gate_test --twin --data data/interim/gatebook/dev_twin.parquet \
+        --out results/gatebook/test_twin.json --workers 3

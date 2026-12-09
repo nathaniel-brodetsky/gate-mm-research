@@ -214,3 +214,9 @@ step 2).
 `gatebook/test.json` is `python -m mmlab.orderbook.gate_test`: for each of 21 labels, 22 baselines against the
 baselines plus 29 topological features of the book, walk-forward by quarter in the development months
 (docs/gatebook-plan.md, step 3).
+
+`gatebook/dataset_twin.json` and `gatebook/dataset_twin_hours.csv` are `python -m mmlab.orderbook.gate_dataset
+--twin --same-as data/interim/gatebook/dev.parquet`: the hours of step 2 built again with 14 plain statistics
+of the top-of-book cloud, and the row-by-row comparison of the other columns with step 2; `gatebook/test_twin.json`
+is `python -m mmlab.orderbook.gate_test --twin`: the 13 candidates of step 3 against 36 baselines that include
+those statistics (docs/gatebook-plan.md, step 4).

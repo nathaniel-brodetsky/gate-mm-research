@@ -71,3 +71,28 @@ def test_purge_keeps_long_labels_out_of_training() -> None:
     c = gt.cell(df, "dir_86400", 100, 1)
     assert c["rows"] > 0
     assert c["dropped"] == 0
+
+
+def test_twin_absorbs_a_topology_that_only_repeats_a_plain_statistic(tmp_path: Path) -> None:
+    rng = np.random.default_rng(
+        40
+    )  # not the frame's own seed, or the planted columns repeat its base columns
+    df = frame(None, 4)
+    n = df.height
+    tw = {c: rng.standard_normal(n) for c in gd.TWIN}
+    df = df.with_columns([pl.Series(c, v) for c, v in tw.items()])
+    p = 1 / (1 + np.exp(-2.0 * tw["tw_moves"]))
+    df = df.with_columns(
+        pl.Series("fill_bid_60", (rng.uniform(size=n) < p).astype(np.float64)),
+        pl.Series("top_h0_total", tw["tw_moves"] + 0.3 * rng.standard_normal(n)),
+    )
+    df.write_parquet(tmp_path / "dev.parquet")
+    plain = gt.run(tmp_path / "dev.parquet", workers=1, boots=200, labels=("fill_bid_60",))
+    twin = gt.run(tmp_path / "dev.parquet", workers=1, boots=200, labels=("fill_bid_60",), twin=True)
+    assert plain["cells"]["fill_bid_60"]["candidate"]  # without the plain statistic, topology seems to help
+    c = twin["cells"]["fill_bid_60"]
+    assert not c["candidate"]  # with it, the gain is gone
+    assert abs(c["gain"]["gain"]) < 0.005
+    assert c["twin_vs_base0"]["gain"] > 0.05
+    assert twin["config"]["twin"]
+    assert "plain statistics" in gt.compact(twin)

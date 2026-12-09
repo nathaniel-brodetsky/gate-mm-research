@@ -53,6 +53,26 @@ TOPO = gd.TOPO
 GROUPS = {"profile": TOPO[:16], "alpha": TOPO[16:22], "top": TOPO[22:]}
 LABELS = (*gd.LABELS_SHORT, *gd.LABELS_LONG)
 LEVEL = 1.0 - 0.05 / len(LABELS)
+# step 4: the candidates of step 3 against baselines that include the plain statistics of the top-of-book
+# cloud's own series
+TWIN = gd.TWIN
+CANDIDATES = (
+    "dir_10",
+    "fill_bid_10",
+    "fill_ask_10",
+    "vol_10",
+    "spread_10",
+    "dir_60",
+    "fill_bid_60",
+    "fill_ask_60",
+    "spread_60",
+    "fill_bid_300",
+    "fill_ask_300",
+    "vol_300",
+    "spread_300",
+)
+LEVEL_TWIN = 1.0 - 0.05 / len(CANDIDATES)
+SEED_TWIN = 20261228
 MIN_GAIN = 0.005
 BOOTS = 2000
 SEED = 20261227
@@ -75,9 +95,12 @@ def classes(label: str) -> int:
     return 3 if label.startswith("dir_") else 2
 
 
-def model_columns() -> dict[str, tuple[str, ...]]:
-    cols: dict[str, tuple[str, ...]] = {"base": BASELINES, "both": (*BASELINES, *TOPO), "topo": TOPO}
-    cols |= {f"base+{g}": (*BASELINES, *c) for g, c in GROUPS.items()}
+def model_columns(twin: bool = False) -> dict[str, tuple[str, ...]]:
+    base = (*BASELINES, *TWIN) if twin else BASELINES
+    cols: dict[str, tuple[str, ...]] = {"base": base, "both": (*base, *TOPO), "topo": TOPO}
+    cols |= {f"base+{g}": (*base, *c) for g, c in GROUPS.items()}
+    if twin:
+        cols["base0"] = BASELINES  # the baselines of step 3, to show what the plain statistics add
     return cols
 
 
@@ -96,9 +119,11 @@ def fit_predict(xtr: F, ytr: Ints, ttr: Ints, xte: F, k: int, h_ms: int) -> F:
     return lab.predict(lab.fit_softmax(xtr, ytr, k, best), xte)
 
 
-def cell(df: pl.DataFrame, label: str, boots: int, seed: int) -> dict[str, Any]:
+def cell(
+    df: pl.DataFrame, label: str, boots: int, seed: int, twin: bool = False, level: float = LEVEL
+) -> dict[str, Any]:
     k, h_ms = classes(label), horizon_ms(label)
-    cols = model_columns()
+    cols = model_columns(twin)
     every = sorted({c for cs in cols.values() for c in cs})
     sub = df.select("t_ms", "market", *every, label).drop_nulls().drop_nans().sort("t_ms")
     dropped = df.height - sub.height
@@ -122,7 +147,7 @@ def cell(df: pl.DataFrame, label: str, boots: int, seed: int) -> dict[str, Any]:
     loss = {m: lab.log_losses(p[keep], yk) for m, p in probs.items()}
     days = tk // DAY_MS
     d = loss["base"] - loss["both"]
-    gain = be.month_bootstrap(d, days, boots, seed, LEVEL)
+    gain = be.month_bootstrap(d, days, boots, seed, level)
     beats = bool(loss["both"].mean() < loss["constant"].mean())
     quarters = np.full(len(tk), "", dtype=object)
     for name, lo_dt, hi_dt in QUARTERS:
@@ -137,9 +162,9 @@ def cell(df: pl.DataFrame, label: str, boots: int, seed: int) -> dict[str, Any]:
         "class_shares": [float(np.mean(yk == c)) for c in range(k)],
         "models": {m: {"log_loss": float(loss[m].mean())} for m in loss},
         "gain": gain,
-        "detectable_gain": ob.detectable(gain, LEVEL),
+        "detectable_gain": ob.detectable(gain, level),
         "beats_constant": beats,
-        "topo_vs_base": be.month_bootstrap(loss["base"] - loss["topo"], days, boots, seed + 1, LEVEL),
+        "topo_vs_base": be.month_bootstrap(loss["base"] - loss["topo"], days, boots, seed + 1, level),
         "gain_by_group": {g: float((loss["base"] - loss[f"base+{g}"]).mean()) for g in GROUPS},
         "gain_by_quarter": {
             q: float(d[quarters == q].mean()) for q, _, _ in QUARTERS if (quarters == q).any()
@@ -147,21 +172,32 @@ def cell(df: pl.DataFrame, label: str, boots: int, seed: int) -> dict[str, Any]:
         "gain_by_market": {m: float(d[markets == m].mean()) for m in sorted(set(markets))},
         "candidate": bool(gain["gain"] >= MIN_GAIN and gain["lo"] > 0 and beats),
     }
+    if twin:
+        out["twin_vs_base0"] = be.month_bootstrap(loss["base0"] - loss["base"], days, boots, seed + 2, level)
     if k == 2:
         for m in ("base", "both", "topo"):
             out["models"][m]["auc"] = auc(probs[m][keep][:, 1], yk)
     return out
 
 
-def _cell(task: tuple[str, str, int, int]) -> dict[str, Any]:
-    path, label, boots, seed = task
+def _cell(task: tuple[Any, ...]) -> dict[str, Any]:
+    path, label, boots, seed = task[:4]
+    twin = bool(task[4]) if len(task) > 4 else False
     df = pl.read_parquet(path).with_columns((pl.col("market") == "ETH_USDT").cast(pl.Float64).alias("eth"))
     df = df.filter(pl.col("t_ms") < int(gd.DEV_END.timestamp() * 1000))
-    return cell(df, label, boots, seed)
+    return cell(df, label, boots, seed, twin, LEVEL_TWIN if twin else LEVEL)
 
 
-def run(path: Path, workers: int = 1, boots: int = BOOTS, labels: Sequence[str] = LABELS) -> dict[str, Any]:
-    tasks = [(str(path), lab_, boots, SEED + 10 * i) for i, lab_ in enumerate(labels)]
+def run(
+    path: Path,
+    workers: int = 1,
+    boots: int = BOOTS,
+    labels: Sequence[str] | None = None,
+    twin: bool = False,
+) -> dict[str, Any]:
+    labels = labels if labels is not None else (CANDIDATES if twin else LABELS)
+    seed0 = SEED_TWIN if twin else SEED
+    tasks = [(str(path), lab_, boots, seed0 + 10 * i, twin) for i, lab_ in enumerate(labels)]
     if workers <= 1:
         cells = [_cell(t) for t in tasks]
     else:
@@ -169,13 +205,15 @@ def run(path: Path, workers: int = 1, boots: int = BOOTS, labels: Sequence[str] 
             cells = list(ex.map(_cell, tasks, chunksize=1))
     return {
         "config": {
+            "twin": twin,
+            "twin_columns": list(TWIN) if twin else [],
             "baselines": list(BASELINES),
             "topology": list(TOPO),
             "groups": {g: list(c) for g, c in GROUPS.items()},
             "quarters": [q for q, _, _ in QUARTERS],
-            "level": LEVEL,
+            "level": LEVEL_TWIN if twin else LEVEL,
             "min_gain": MIN_GAIN,
-            "seed": SEED,
+            "seed": seed0,
         },
         "cells": {c["label"]: c for c in cells},
         "candidates": [c["label"] for c in cells if c["candidate"]],
@@ -199,6 +237,8 @@ def compact(res: dict[str, Any]) -> str:
             f"  det {c['detectable_gain']:.5f}  topo-base {c['topo_vs_base']['gain']:+.4f}"
             f"  const {m['constant']['log_loss']:.4f} base {m['base']['log_loss']:.4f}{a}"
         )
+        if "twin_vs_base0" in c:
+            lines.append(f"     plain statistics over step 3's baselines {c['twin_vs_base0']['gain']:+.5f}")
         lines.append(
             "     groups "
             + ", ".join(f"{k} {v:+.5f}" for k, v in c["gain_by_group"].items())
@@ -215,8 +255,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--boots", type=int, default=BOOTS)
+    p.add_argument(
+        "--twin", action="store_true", help="step 4: the candidates against baselines with plain statistics"
+    )
     a = p.parse_args(argv)
-    res = run(Path(a.data), a.workers, a.boots)
+    res = run(Path(a.data), a.workers, a.boots, twin=a.twin)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
     print(compact(res))

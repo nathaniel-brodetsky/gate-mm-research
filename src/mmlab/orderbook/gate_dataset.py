@@ -124,6 +124,22 @@ TOPO = (
     "top_h1_count",
     "top_h1_entropy",
 )
+TWIN = (
+    "tw_moves",
+    "tw_r_absmax",
+    "tw_r_ac1",
+    "tw_sp_mean",
+    "tw_sp_std",
+    "tw_sp_max",
+    "tw_sp_wide",
+    "tw_sp_last",
+    "tw_im_mean",
+    "tw_im_std",
+    "tw_im_ac1",
+    "tw_im_flips",
+    "tw_quotes",
+    "tw_ofi_abs",
+)
 LABELS_SHORT = tuple(f"{k}_{h}" for h in SHORT for k in ("dir", "fill_bid", "fill_ask", "vol", "spread"))
 LABELS_LONG = tuple(f"{k}_{h}" for h in LONG for k in ("dir", "vol"))
 
@@ -338,6 +354,43 @@ def row_features(snap: dict[str, Any], tr: Tracker, s: int, hour_utc: int) -> di
     return out
 
 
+def _ac1(v: F) -> float:
+    a = v - v.mean()
+    den = float(np.sum(a * a))
+    return float(np.sum(a[:-1] * a[1:]) / den) if den > 0 else 0.0
+
+
+def twin_features(tr: Tracker, s: int) -> dict[str, float]:
+    """Plain statistics of the three series of the top-of-book cloud over the CLOUD_S seconds before s
+    (step 4): how often and how far the mid moved, how the spread and the imbalance at the best level
+    varied, how often the top of the book changed and how large the flow at it was."""
+    lo = s - CLOUD_S
+    mids = (tr.bid + tr.ask) / 2
+    m = mids[lo:s]
+    r = np.diff(np.log(m)) * 1e4
+    sp = (tr.ask - tr.bid)[lo:s] / m * 1e4
+    tot = tr.bsz[lo:s] + tr.asz[lo:s]
+    im = np.where(tot > 0, (tr.bsz[lo:s] - tr.asz[lo:s]) / np.where(tot > 0, tot, 1.0), 0.0)
+    top = np.column_stack([tr.bid[lo:s], tr.ask[lo:s], tr.bsz[lo:s], tr.asz[lo:s]])
+    depth = float(np.mean(tot / 2))
+    return {
+        "tw_moves": float(np.mean(r != 0)),
+        "tw_r_absmax": float(np.max(np.abs(r))),
+        "tw_r_ac1": _ac1(r),
+        "tw_sp_mean": float(sp.mean()),
+        "tw_sp_std": float(sp.std()),
+        "tw_sp_max": float(sp.max()),
+        "tw_sp_wide": float(np.mean(sp > sp.min() + 1e-12)),
+        "tw_sp_last": float(sp[-1] - sp.mean()),
+        "tw_im_mean": float(im.mean()),
+        "tw_im_std": float(im.std()),
+        "tw_im_ac1": _ac1(im),
+        "tw_im_flips": float(np.mean(np.sign(im[1:]) != np.sign(im[:-1]))),
+        "tw_quotes": float(np.mean(np.any(top[1:] != top[:-1], axis=1))),
+        "tw_ofi_abs": float(np.mean(np.abs(tr.ofi[lo:s])) / depth) if depth > 0 else 0.0,
+    }
+
+
 def row_labels(snap: dict[str, Any], tr: Tracker, s: int) -> dict[str, float]:
     """Short-horizon labels for a decision at second s (the book at s, the seconds from s on)."""
     out: dict[str, float] = {}
@@ -359,8 +412,9 @@ def row_labels(snap: dict[str, Any], tr: Tracker, s: int) -> dict[str, float]:
     return out
 
 
-def _hour(task: tuple[str, str, str, str]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    market, hour_s, root_s, base = task
+def _hour(task: tuple[Any, ...]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    market, hour_s, root_s, base = task[:4]
+    twin = bool(task[4]) if len(task) > 4 else False
     h = datetime.strptime(hour_s, "%Y-%m-%dT%H").replace(tzinfo=UTC)
     if h < START or h + timedelta(hours=1) > DEV_END:
         raise ValueError(f"hour outside the development months: {hour_s}")
@@ -424,6 +478,8 @@ def _hour(task: tuple[str, str, str, str]) -> tuple[dict[str, Any], list[dict[st
             s = (t_us - hour_us) // 1_000_000
             row: dict[str, Any] = {"market": market, "hour": hour_s, "t_ms": t_us // 1000}
             row.update(row_features(snap, tr, s, h.hour))
+            if twin:
+                row.update(twin_features(tr, s))
             row.update(row_labels(snap, tr, s))
             rows.append(row)
         return asdict(q), rows
@@ -502,14 +558,17 @@ def build(
     hours: Sequence[datetime] | None = None,
     base: str = BASE_URL,
     workers: int = 1,
+    twin: bool = False,
 ) -> tuple[pl.DataFrame, list[dict[str, Any]]]:
     hs = list(hours) if hours is not None else draw_hours()
-    tasks = [(m, h.strftime("%Y-%m-%dT%H"), str(root), base) for h in hs for m in markets]
+    tasks = [(m, h.strftime("%Y-%m-%dT%H"), str(root), base, twin) for h in hs for m in markets]
     results = _map(_hour, tasks, workers)
     quality = [q for q, _ in results]
     rows = [r for _, rs in results for r in rs]
     schema: dict[str, Any] = {"market": pl.Utf8, "hour": pl.Utf8, "t_ms": pl.Int64}
-    schema |= {c: pl.Float64 for c in (*BASE, *TOPO, *LABELS_SHORT) if c not in BASE_LONG}
+    schema |= {
+        c: pl.Float64 for c in (*BASE, *TOPO, *(TWIN if twin else ()), *LABELS_SHORT) if c not in BASE_LONG
+    }
     df = pl.DataFrame(rows, schema=schema, orient="row") if rows else pl.DataFrame(schema=schema)
     parts = []
     for m in markets:
@@ -542,7 +601,38 @@ def summary(df: pl.DataFrame, quality: Sequence[dict[str, Any]]) -> dict[str, An
                 if c in sub.columns
             },
         }
+        if TWIN[0] in sub.columns:
+            out["markets"][m]["twin"] = {
+                c: {"finite": int(sub[c].is_finite().sum()), "mean": float(np.nanmean(sub[c].to_numpy()))}
+                for c in TWIN
+            }
     return out
+
+
+def compare(old: pl.DataFrame, new: pl.DataFrame) -> dict[str, Any]:
+    """Row by row, the columns two builds share (step 4 checks that the step-2 columns come out the same)."""
+    keys = ["market", "t_ms"]
+    shared = [c for c in old.columns if c in new.columns and c not in keys and old[c].dtype.is_numeric()]
+    j = old.select(*keys, *shared).join(new.select(*keys, *shared), on=keys, how="inner", suffix="__new")
+    worst, worst_col, nan_mismatch = 0.0, "", 0
+    for c in shared:
+        a = j[c].cast(pl.Float64).to_numpy()
+        b = j[f"{c}__new"].cast(pl.Float64).to_numpy()
+        fa, fb = np.isfinite(a), np.isfinite(b)
+        nan_mismatch += int(np.sum(fa != fb))
+        both = fa & fb
+        d = float(np.max(np.abs(a[both] - b[both]))) if both.any() else 0.0
+        if d > worst:
+            worst, worst_col = d, c
+    return {
+        "rows_old": old.height,
+        "rows_new": new.height,
+        "rows_joined": j.height,
+        "columns": len(shared),
+        "max_abs_diff": worst,
+        "worst_column": worst_col,
+        "finite_mismatch": nan_mismatch,
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -557,17 +647,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--base", default=BASE_URL)
     p.add_argument("--start", default=f"{START:%Y-%m-%d}", help="first day, for a short trial run")
     p.add_argument("--end", default=f"{DEV_END:%Y-%m-%d}", help="day after the last")
+    p.add_argument(
+        "--twin", action="store_true", help="add the plain statistics of the top-of-book cloud (step 4)"
+    )
+    p.add_argument("--same-as", help="an earlier build whose shared columns must come out the same")
     a = p.parse_args(argv)
     start = datetime.strptime(a.start, "%Y-%m-%d").replace(tzinfo=UTC)
     end = datetime.strptime(a.end, "%Y-%m-%d").replace(tzinfo=UTC)
     df, quality = build(
-        a.markets.split(","), Path(a.root), Path(a.binance), draw_hours(start, end), a.base, a.workers
+        a.markets.split(","), Path(a.root), Path(a.binance), draw_hours(start, end), a.base, a.workers, a.twin
     )
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     df.write_parquet(a.out)
     if a.quality:
         pl.DataFrame(quality).sort("market", "hour").write_csv(a.quality)
     res = summary(df, quality)
+    if a.same_as:
+        res["same_as"] = {"path": a.same_as, **compare(pl.read_parquet(a.same_as), df)}
+        s = res["same_as"]
+        print(
+            f"against {a.same_as}: rows {s['rows_old']} -> {s['rows_new']}, joined {s['rows_joined']},"
+            f" {s['columns']} columns, max abs diff {s['max_abs_diff']:.3g} ({s['worst_column'] or '-'}),"
+            f" finite mismatch {s['finite_mismatch']}"
+        )
     Path(a.summary).parent.mkdir(parents=True, exist_ok=True)
     Path(a.summary).write_text(json.dumps(res, indent=1) + "\n")
     for m, v in res["markets"].items():
