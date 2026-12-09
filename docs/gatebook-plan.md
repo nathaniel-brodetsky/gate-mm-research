@@ -224,3 +224,49 @@ and that labels a day long are kept out of training until they end.
 
     python -m mmlab.orderbook.gate_test --data data/interim/gatebook/dev.parquet \
         --out results/gatebook/test.json --workers 6
+
+### Step 3 result (run 2026-12-09, 70fbe62)
+
+The test quarters hold 304,976 rows at the short horizons and 304,388 to 304,878 at an hour or more. For the
+1-day move only quarters whose training rows hold all three classes are forecast, as a close equal to the
+close a day earlier is rare: 156,947 rows.
+
+| Cell | Gain, nats (interval at 1 − 0.05/21) | Detectable | Top of the book alone | Profile alone | Alpha alone |
+|---|---|---|---|---|---|
+| dir_10 | +0.0094 (+0.0080, +0.0111) | 0.0020 | +0.0082 | +0.0024 | −0.0013 |
+| fill_bid_10 | +0.0085 (+0.0070, +0.0101) | 0.0020 | +0.0092 | −0.0000 | −0.0006 |
+| fill_ask_10 | +0.0081 (+0.0064, +0.0100) | 0.0023 | +0.0090 | −0.0002 | −0.0008 |
+| vol_10 | +0.0063 (+0.0045, +0.0084) | 0.0025 | +0.0079 | −0.0015 | −0.0001 |
+| spread_10 | +0.0072 (+0.0046, +0.0097) | 0.0033 | +0.0075 | −0.0009 | −0.0037 |
+| dir_60 | +0.0077 (+0.0060, +0.0098) | 0.0025 | +0.0074 | +0.0007 | −0.0004 |
+| fill_bid_60 | +0.0100 (+0.0080, +0.0122) | 0.0027 | +0.0098 | +0.0002 | −0.0007 |
+| fill_ask_60 | +0.0098 (+0.0079, +0.0120) | 0.0027 | +0.0100 | −0.0002 | −0.0010 |
+| vol_60 | +0.0005 (−0.0003, +0.0013) | 0.0010 | +0.0005 | +0.0000 | −0.0004 |
+| spread_60 | +0.0053 (+0.0011, +0.0094) | 0.0052 | +0.0087 | −0.0092 | −0.0036 |
+| dir_300 | +0.0018 (−0.0001, +0.0043) | 0.0028 | +0.0066 | +0.0001 | −0.0038 |
+| fill_bid_300 | +0.0051 (+0.0033, +0.0072) | 0.0025 | +0.0056 | +0.0002 | −0.0007 |
+| fill_ask_300 | +0.0057 (+0.0035, +0.0084) | 0.0031 | +0.0064 | −0.0003 | −0.0006 |
+| vol_300 | +0.0086 (+0.0069, +0.0109) | 0.0026 | +0.0083 | +0.0002 | −0.0004 |
+| spread_300 | +0.0066 (+0.0024, +0.0111) | 0.0056 | +0.0152 | −0.0004 | +0.0042 |
+| dir_3600 | −0.0011 (−0.0025, +0.0003) | 0.0018 | −0.0000 | −0.0006 | −0.0006 |
+| vol_3600 | −0.0009 (−0.0022, +0.0005) | 0.0018 | −0.0005 | −0.0002 | −0.0003 |
+| dir_14400 | −0.0002 (−0.0010, +0.0005) | 0.0010 | −0.0001 | +0.0001 | −0.0002 |
+| vol_14400 | −0.0013 (−0.0043, +0.0012) | 0.0035 | −0.0007 | +0.0009 | −0.0005 |
+| dir_86400 | −0.0016 (−0.0039, +0.0007) | 0.0029 | −0.0004 | −0.0001 | −0.0007 |
+| vol_86400 | −0.0090 (−0.0153, −0.0023) | 0.0083 | −0.0004 | −0.0066 | −0.0047 |
+
+- **13 candidates**, all at 5 minutes or less: the move of the mid at 10 and 60 s, the fill at both sides at
+  10 s, 60 s and 5 min, the jump in volatility at 10 s and 5 min and the jump in the spread at all three.
+  Each gains in both markets.
+- **Nothing at an hour or more**, and the 1-day jump in volatility is forecast worse (interval below zero).
+- **Where the gain is**: almost all of it comes from the cloud of the last five minutes of the top of the
+  book. The shape of the book itself, its profile's walls and holes and the alpha complex of its levels,
+  adds nothing. Topology alone is worse than the baselines in every candidate cell but `vol_10`.
+
+**Amendment before the held-out test.** The registered reading sends a candidate to the held-out months.
+But the baselines hold no plain statistic of the three series the top-of-book cloud is made of (how often
+the mid moved, how the spread and the imbalance varied over the five minutes), and in every earlier track
+topology turned out to stand for such a statistic. The held-out months can be read once. Before they are,
+step 4 tests the 13 candidates against baselines that include those statistics, on development rows only.
+
+The test took 2 h 41 min with six workers on a machine with 15 GB of memory; step 4 uses three.
