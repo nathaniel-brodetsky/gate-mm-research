@@ -174,6 +174,24 @@ columns against a direct count with a missing bar and the held-out boundary, and
         --binance data/processed/B001_5m --out data/interim/gatebook/dev.parquet \
         --summary results/gatebook/dataset.json --quality results/gatebook/dataset_hours.csv --workers 16
 
+### Step 2 result (run 2026-12-08, 56070d7)
+
+| | BTC_USDT | ETH_USDT |
+|---|---|---|
+| Drawn hours | 4,566 | 4,566 |
+| Good | 3,883 (85.0%) | 3,981 (87.2%) |
+| Files missing | 248 | 248 |
+| Failed to read | 0 | 0 |
+| Rows | 190,267 | 195,069 |
+
+The labels at 1 hour, 4 hours and 1 day lose 49 to 294 rows a market, where a 5-minute bar is missing or
+the horizon reaches 2023-09-01. Means of the labels over both markets: an order at the best price fills
+within 10 s in 32–40% of rows, within 60 s in 60–67% and within 5 minutes in 81–85%; a jump in volatility
+comes in 12–33% of rows; a jump in the spread in 20–25% within 10 s, 49–60% within 60 s and 81–89% within
+5 minutes. At 5 minutes the spread nearly always doubles at some moment, so that cell carries little
+information; it stays as defined. The move of the mid is balanced: the mean class is close to 1 at every
+horizon.
+
 ## Step 3, the test (outline; registered on its own before it runs)
 
 For each target and horizon, baselines against baselines plus topology, pooled over the two markets,
