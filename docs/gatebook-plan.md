@@ -327,3 +327,41 @@ repeats a plain statistic looks useful against the step-3 baselines and adds not
         --workers 16 --twin --same-as data/interim/gatebook/dev.parquet
     python -m mmlab.orderbook.gate_test --twin --data data/interim/gatebook/dev_twin.parquet \
         --out results/gatebook/test_twin.json --workers 3
+
+### Step 4 result (run 2026-12-09, 5c5e138)
+
+**The rebuild is the same.** On all 385,336 rows, the 71 columns of step 2 come out with no difference
+and no missing value moved (`results/gatebook/dataset_twin.json`). The rebuild took 5 h 02 min with 16
+workers, the test 3 h 08 min with three.
+
+Gain of the 29 topological features over the 36 baselines, with the interval at 1 − 0.05/13. The fourth
+column is what the 14 plain statistics add to the 22 baselines of step 3 (reported, tests nothing); the
+last three are each group of topological features added alone to the 36 baselines.
+
+| Cell | Gain, nats (interval) | Detectable | Statistics over step 3's baselines | Top of the book alone | Profile alone | Alpha alone |
+|---|---|---|---|---|---|---|
+| dir_10 | +0.0022 (+0.0015, +0.0030) | 0.0010 | +0.0218 | +0.0015 | +0.0015 | −0.0009 |
+| fill_bid_10 | +0.0019 (+0.0011, +0.0027) | 0.0010 | +0.0198 | +0.0022 | +0.0001 | −0.0008 |
+| fill_ask_10 | +0.0017 (+0.0011, +0.0023) | 0.0008 | +0.0225 | +0.0018 | +0.0006 | −0.0009 |
+| vol_10 | −0.0001 (−0.0010, +0.0009) | 0.0013 | +0.0098 | +0.0022 | −0.0014 | −0.0002 |
+| spread_10 | +0.0037 (+0.0020, +0.0055) | 0.0023 | +0.0136 | +0.0031 | +0.0014 | +0.0003 |
+| dir_60 | +0.0013 (+0.0006, +0.0019) | 0.0009 | +0.0102 | +0.0021 | +0.0004 | −0.0015 |
+| fill_bid_60 | +0.0017 (+0.0009, +0.0024) | 0.0010 | +0.0155 | +0.0024 | +0.0003 | −0.0015 |
+| fill_ask_60 | +0.0015 (+0.0009, +0.0022) | 0.0008 | +0.0179 | +0.0023 | +0.0002 | −0.0015 |
+| **spread_60** | **+0.0054 (+0.0023, +0.0086)** | 0.0040 | +0.0141 | +0.0043 | +0.0029 | +0.0007 |
+| fill_bid_300 | +0.0011 (+0.0006, +0.0016) | 0.0007 | +0.0077 | +0.0013 | +0.0001 | −0.0015 |
+| fill_ask_300 | +0.0007 (+0.0003, +0.0012) | 0.0006 | +0.0092 | +0.0014 | −0.0003 | −0.0010 |
+| vol_300 | +0.0034 (+0.0023, +0.0046) | 0.0015 | +0.0140 | +0.0023 | +0.0007 | +0.0006 |
+| spread_300 | −0.0074 (−0.0115, −0.0028) | 0.0057 | +0.0169 | +0.0028 | −0.0003 | −0.0148 |
+
+- **Most of step 3's gain was plain statistics.** The 14 statistics alone add 0.008 to 0.022 nats to the
+  baselines of step 3, two to three times what topology added there. Against baselines that hold them,
+  topology still lowers the loss with the interval above zero in 10 cells besides `spread_60`, but by
+  0.0007 to 0.0037 nats, under the registered 0.005. In `vol_10` it adds nothing; in `spread_300` it makes the forecast worse,
+  mostly through the alpha complex.
+- **One candidate: `spread_60`**, the jump in the spread within 60 seconds, at +0.0054 against a bar of
+  0.005. Known before the held-out test and recorded here: all of it comes from ETH_USDT (+0.0107; BTC_USDT
+  −0.0001); the AUC does not rise (0.8126 without topology, 0.8122 with it), so the gain is in calibration,
+  not ranking; by quarter it runs from +0.031 (2022-Q1) to −0.027 (2023-Q1).
+- **Reading**, as registered: `spread_60` goes to the held-out months as a hypothesis with its model fixed.
+  The owner allowed reading those months for this one test on 2026-12-10.
