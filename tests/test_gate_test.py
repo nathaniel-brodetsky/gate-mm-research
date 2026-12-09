@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+from mmlab.orderbook import gate_dataset as gd
+from mmlab.orderbook import gate_test as gt
+
+
+def frame(signal: str | None, seed: int, per_day: int = 40) -> pl.DataFrame:
+    """Rows from 2021-08 to 2023-08 for two markets; labels depend on one column when asked."""
+    rng = np.random.default_rng(seed)
+    start = int(datetime(2021, 8, 1, tzinfo=UTC).timestamp() * 1000)
+    end = int(gd.DEV_END.timestamp() * 1000)
+    t = np.arange(start, end, gt.DAY_MS // per_day, dtype=np.int64)
+    n = len(t)
+    cols = {c: rng.standard_normal(n) for c in (*gd.BASE, *gd.BASE_LONG, *gd.TOPO)}
+    z = 2.0 * cols[signal] if signal else np.zeros(n)
+    p = 1 / (1 + np.exp(-z))
+    out = pl.DataFrame({"t_ms": t, "market": np.where(np.arange(n) % 2, "ETH_USDT", "BTC_USDT"), **cols})
+    labels = {}
+    for lab_ in gt.LABELS:
+        u = rng.uniform(size=n)
+        if lab_.startswith("dir_"):
+            labels[lab_] = np.where(u < p * 0.9, 2.0, np.where(u < 0.9, 0.0, 1.0))
+        else:
+            labels[lab_] = (u < p).astype(np.float64)
+    return out.with_columns([pl.Series(k, v) for k, v in labels.items()])
+
+
+def test_quarters() -> None:
+    assert gt.QUARTERS[0][1] == datetime(2022, 1, 1, tzinfo=UTC)
+    assert gt.QUARTERS[3][2] == datetime(2023, 1, 1, tzinfo=UTC)
+    assert gt.QUARTERS[-1][0] == "2023-Q3"
+    assert gt.horizon_ms("fill_bid_60") == 60_000
+    assert gt.classes("dir_86400") == 3
+
+
+def test_planted_topology_is_found(tmp_path: Path) -> None:
+    df = frame("alpha_h1_total", 1)
+    df.write_parquet(tmp_path / "dev.parquet")
+    res = gt.run(tmp_path / "dev.parquet", workers=1, boots=200, labels=("vol_60", "dir_300"))
+    v = res["cells"]["vol_60"]
+    assert v["candidate"]
+    assert v["gain_by_group"]["alpha"] > 0.05
+    assert abs(v["gain_by_group"]["profile"]) < 0.01
+    assert set(v["gain_by_quarter"]) == {q for q, _, _ in gt.QUARTERS}
+    assert set(v["gain_by_market"]) == {"BTC_USDT", "ETH_USDT"}
+    assert v["models"]["both"]["auc"] > v["models"]["base"]["auc"]
+    assert res["cells"]["dir_300"]["candidate"]
+    assert res["cells"]["dir_300"]["classes"] == 3
+    assert "vol_60" in gt.compact(res)
+
+
+def test_nothing_planted_nothing_found(tmp_path: Path) -> None:
+    df = frame(None, 2)
+    df.write_parquet(tmp_path / "dev.parquet")
+    res = gt.run(tmp_path / "dev.parquet", workers=1, boots=200, labels=("fill_bid_10", "vol_86400"))
+    assert res["candidates"] == []
+    for c in res["cells"].values():
+        assert c["detectable_gain"] > 0
+
+
+def test_purge_keeps_long_labels_out_of_training() -> None:
+    df = frame(None, 3, per_day=4).with_columns(
+        (pl.col("market") == "ETH_USDT").cast(pl.Float64).alias("eth")
+    )
+    c = gt.cell(df, "dir_86400", 100, 1)
+    assert c["rows"] > 0
+    assert c["dropped"] == 0

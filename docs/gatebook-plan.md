@@ -192,10 +192,35 @@ comes in 12–33% of rows; a jump in the spread in 20–25% within 10 s, 49–60
 information; it stays as defined. The move of the mid is balanced: the mean class is close to 1 at every
 horizon.
 
-## Step 3, the test (outline; registered on its own before it runs)
+## Step 3: the development test (registered 2026-12-09)
 
-For each target and horizon, baselines against baselines plus topology, pooled over the two markets,
-walk-forward by quarter within development, ridge logistic regression with its penalty chosen on the last
-fifth of the training rows; gain in log loss with an interval from resampling whole days at
-1 − 0.05/(number of cells), and the smallest gain each cell could detect. The held-out months only for a
-registered hypothesis.
+Module `mmlab.orderbook.gate_test`, seed 20261227, on the rows of step 2 (both markets pooled, with a column
+for the market). It reads no held-out month.
+
+- **Cells**: the 21 labels of step 2: the move of the mid at 10 s, 60 s, 5 min, 1 h, 4 h and 1 day; the
+  fill at the best bid and at the best ask at 10 s, 60 s and 5 min; the jump in volatility at the six
+  horizons; the jump in the spread at 10 s, 60 s and 5 min.
+- **Columns**: 22 baselines (the 21 of step 2 and the market) and the 29 topological features. A row that
+  lacks any of them, or the cell's label, is left out of the cell.
+- **Walk-forward** by calendar quarter, 2022-Q1 to 2023-Q3 (ending 2023-08-31). Each quarter is forecast by
+  a model fitted on the rows whose label horizon ends before the quarter starts: multinomial ridge logistic
+  regression on standardised columns (3 classes for the move of the mid, 2 otherwise), its penalty (0.001
+  to 10) chosen on the last fifth of the training rows, fitted on the rows whose labels end before them.
+- **Gain**: mean log-loss gain of baselines plus topology over baselines; interval from 2,000 resamples of
+  whole UTC days at 1 − 0.05/21.
+- **Candidate**: a gain of at least 0.005 nats with the interval above zero, and a model with topology
+  whose log loss is below a constant forecast of the training class shares.
+- **Reported, not deciding**: topology alone against the baselines; the gain of each group added alone to
+  the baselines (profile 16, alpha 6, top of the book 7); the gain by quarter and by market; the AUC of the
+  binary cells; the smallest gain each cell could detect with 80% power.
+- **Reading, fixed now**: with no candidate, the topology of the book's shape adds nothing to plain
+  statistics of the book, the flow and the price for any of these targets, and the track closes with the
+  held-out months unread. A candidate becomes a hypothesis with its model fixed, tested once on the
+  held-out months (2023-09-01 to 2024-10-11) after their dataset is registered and built.
+
+Unit tests check the quarters and horizons, that a signal planted in one group of topological features is
+found and credited to it for a binary and a three-class label, that none is found where none was planted,
+and that labels a day long are kept out of training until they end.
+
+    python -m mmlab.orderbook.gate_test --data data/interim/gatebook/dev.parquet \
+        --out results/gatebook/test.json --workers 6

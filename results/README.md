@@ -210,3 +210,7 @@ slices; good, missing and chained hours by market, period and month (docs/gatebo
 hours a day of the development months, the checks of every hour, and the rows and label means of the
 dataset by market; the rows themselves stay in data/interim/gatebook/dev.parquet (docs/gatebook-plan.md,
 step 2).
+
+`gatebook/test.json` is `python -m mmlab.orderbook.gate_test`: for each of 21 labels, 22 baselines against the
+baselines plus 29 topological features of the book, walk-forward by quarter in the development months
+(docs/gatebook-plan.md, step 3).
