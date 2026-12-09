@@ -17,9 +17,15 @@ development rows of `gate_dataset` (BTC_USDT and ETH_USDT pooled, with a column 
   features added alone (profile 16, alpha 6, top of the book 7); the gain by quarter and by market; the AUC
   of the binary cells; the smallest gain each cell could detect with 80% power.
 
+Step 4 (`--twin`) tests the 13 candidates of step 3 against 36 baselines that also hold 14 plain
+statistics of the top-of-book cloud. Step 5 (`--held-out`, H-007) tests the one candidate left,
+`spread_60`, once on the held-out months, walk-forward from the development rows.
+
 Usage:
     python -m mmlab.orderbook.gate_test --data data/interim/gatebook/dev.parquet \\
         --out results/gatebook/test.json --workers 8
+    python -m mmlab.orderbook.gate_test --held-out --data data/interim/gatebook/dev_twin.parquet \\
+        --hold data/interim/gatebook/hold_twin.parquet --out results/gatebook/heldout.json
 """
 
 from __future__ import annotations
@@ -73,6 +79,19 @@ CANDIDATES = (
 )
 LEVEL_TWIN = 1.0 - 0.05 / len(CANDIDATES)
 SEED_TWIN = 20261228
+# step 5: one hypothesis, one test on the held-out months
+HYPOTHESIS = "H-007"
+HELD_OUT_LABEL = "spread_60"
+LEVEL_HOLD = 0.95
+SEED_HOLD = 20261229
+HELD_OUT = (
+    ("2023-09", gd.DEV_END, datetime(2023, 10, 1, tzinfo=UTC)),
+    ("2023-Q4", datetime(2023, 10, 1, tzinfo=UTC), datetime(2024, 1, 1, tzinfo=UTC)),
+    ("2024-Q1", datetime(2024, 1, 1, tzinfo=UTC), datetime(2024, 4, 1, tzinfo=UTC)),
+    ("2024-Q2", datetime(2024, 4, 1, tzinfo=UTC), datetime(2024, 7, 1, tzinfo=UTC)),
+    ("2024-Q3", datetime(2024, 7, 1, tzinfo=UTC), datetime(2024, 10, 1, tzinfo=UTC)),
+    ("2024-10", datetime(2024, 10, 1, tzinfo=UTC), gd.HOLD_END),
+)
 MIN_GAIN = 0.005
 BOOTS = 2000
 SEED = 20261227
@@ -119,8 +138,17 @@ def fit_predict(xtr: F, ytr: Ints, ttr: Ints, xte: F, k: int, h_ms: int) -> F:
     return lab.predict(lab.fit_softmax(xtr, ytr, k, best), xte)
 
 
+Periods = Sequence[tuple[str, datetime, datetime]]
+
+
 def cell(
-    df: pl.DataFrame, label: str, boots: int, seed: int, twin: bool = False, level: float = LEVEL
+    df: pl.DataFrame,
+    label: str,
+    boots: int,
+    seed: int,
+    twin: bool = False,
+    level: float = LEVEL,
+    periods: Periods = QUARTERS,
 ) -> dict[str, Any]:
     k, h_ms = classes(label), horizon_ms(label)
     cols = model_columns(twin)
@@ -130,7 +158,7 @@ def cell(
     t = sub["t_ms"].to_numpy().astype(np.int64)
     y = sub[label].to_numpy().astype(np.int64)
     probs = {m: np.full((len(t), k), np.nan) for m in (*cols, "constant")}
-    for _, lo_dt, hi_dt in QUARTERS:
+    for _, lo_dt, hi_dt in periods:
         lo, hi = int(lo_dt.timestamp() * 1000), int(hi_dt.timestamp() * 1000)
         test, train = (t >= lo) & (t < hi), t + h_ms <= lo
         if not test.any() or len(np.unique(y[train])) < k:
@@ -150,7 +178,7 @@ def cell(
     gain = be.month_bootstrap(d, days, boots, seed, level)
     beats = bool(loss["both"].mean() < loss["constant"].mean())
     quarters = np.full(len(tk), "", dtype=object)
-    for name, lo_dt, hi_dt in QUARTERS:
+    for name, lo_dt, hi_dt in periods:
         lo, hi = int(lo_dt.timestamp() * 1000), int(hi_dt.timestamp() * 1000)
         quarters[(tk >= lo) & (tk < hi)] = name
     markets = sub["market"].to_numpy()[keep]
@@ -167,7 +195,7 @@ def cell(
         "topo_vs_base": be.month_bootstrap(loss["base"] - loss["topo"], days, boots, seed + 1, level),
         "gain_by_group": {g: float((loss["base"] - loss[f"base+{g}"]).mean()) for g in GROUPS},
         "gain_by_quarter": {
-            q: float(d[quarters == q].mean()) for q, _, _ in QUARTERS if (quarters == q).any()
+            q: float(d[quarters == q].mean()) for q, _, _ in periods if (quarters == q).any()
         },
         "gain_by_market": {m: float(d[markets == m].mean()) for m in sorted(set(markets))},
         "candidate": bool(gain["gain"] >= MIN_GAIN and gain["lo"] > 0 and beats),
@@ -220,6 +248,73 @@ def run(
     }
 
 
+def _ms(dt: datetime) -> int:
+    return int(dt.timestamp() * 1000)
+
+
+def held_out(dev: Path, hold: Path, boots: int = BOOTS) -> dict[str, Any]:
+    """Step 5 (H-007): `spread_60` with the model of step 4, walk-forward over the held-out months. Each
+    period is forecast by a model fitted on every earlier row (development and earlier held-out) whose
+    label ends before the period starts. Confirmed: a mean gain over the held-out rows of at least
+    MIN_GAIN with the interval at LEVEL_HOLD above zero."""
+    label = HELD_OUT_LABEL
+    need = [
+        "t_ms",
+        "market",
+        label,
+        *sorted({c for cs in model_columns(True).values() for c in cs} - {"eth"}),
+    ]
+    a = pl.read_parquet(dev, columns=need).filter(pl.col("t_ms") < _ms(gd.DEV_END))
+    b = pl.read_parquet(hold, columns=need)
+    b = b.filter((pl.col("t_ms") >= _ms(gd.DEV_END)) & (pl.col("t_ms") < _ms(gd.HOLD_END)))
+    df = pl.concat([a, b], how="vertical").with_columns(
+        (pl.col("market") == "ETH_USDT").cast(pl.Float64).alias("eth")
+    )
+    c = cell(df, label, boots, SEED_HOLD, twin=True, level=LEVEL_HOLD, periods=HELD_OUT)
+    c.pop("candidate", None)
+    g = c.get("gain")
+    c["confirmed"] = bool(g is not None and g["gain"] >= MIN_GAIN and g["lo"] > 0)
+    return {
+        "config": {
+            "hypothesis": HYPOTHESIS,
+            "label": label,
+            "baselines": [*BASELINES, *TWIN],
+            "topology": list(TOPO),
+            "periods": [[n, lo.isoformat(), hi.isoformat()] for n, lo, hi in HELD_OUT],
+            "level": LEVEL_HOLD,
+            "min_gain": MIN_GAIN,
+            "boots": boots,
+            "seed": SEED_HOLD,
+        },
+        "rows_read": {"development": a.height, "held_out": b.height},
+        "cell": c,
+    }
+
+
+def compact_held_out(res: dict[str, Any]) -> str:
+    c = res["cell"]
+    if not c.get("rows"):
+        return f"{res['config']['hypothesis']} {res['config']['label']}: no held-out rows, not confirmed"
+    g, m = c["gain"], c["models"]
+    lines = [
+        f"{res['config']['hypothesis']} {res['config']['label']}: held-out rows {c['rows']}"
+        f" (read: development {res['rows_read']['development']}, held-out {res['rows_read']['held_out']})",
+        f"  gain {g['gain']:+.5f} [{g['lo']:+.5f}, {g['hi']:+.5f}] at {res['config']['level']:.2f}"
+        f"  det {c['detectable_gain']:.5f}",
+        f"  log loss: constant {m['constant']['log_loss']:.4f} base {m['base']['log_loss']:.4f}"
+        f" both {m['both']['log_loss']:.4f}  auc {m['base']['auc']:.3f}/{m['both']['auc']:.3f}"
+        f"/{m['topo']['auc']:.3f}",
+        f"  plain statistics over step 3's baselines {c['twin_vs_base0']['gain']:+.5f}",
+        "  periods " + ", ".join(f"{k} {v:+.5f}" for k, v in c["gain_by_quarter"].items()),
+        "  groups "
+        + ", ".join(f"{k} {v:+.5f}" for k, v in c["gain_by_group"].items())
+        + " | markets "
+        + ", ".join(f"{k[:3]} {v:+.5f}" for k, v in c["gain_by_market"].items()),
+        f"{res['config']['hypothesis']}: {'CONFIRMED' if c['confirmed'] else 'not confirmed'}",
+    ]
+    return "\n".join(lines)
+
+
 def compact(res: dict[str, Any]) -> str:
     lines = []
     for name, c in res["cells"].items():
@@ -258,11 +353,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument(
         "--twin", action="store_true", help="step 4: the candidates against baselines with plain statistics"
     )
+    p.add_argument("--held-out", action="store_true", help="step 5: H-007 on the held-out months, once")
+    p.add_argument("--hold", help="data/interim/gatebook/hold_twin.parquet (with --held-out)")
     a = p.parse_args(argv)
-    res = run(Path(a.data), a.workers, a.boots, twin=a.twin)
+    if a.held_out:
+        if not a.hold:
+            p.error("--held-out needs --hold")
+        res = held_out(Path(a.data), Path(a.hold), a.boots)
+        text = compact_held_out(res)
+    else:
+        res = run(Path(a.data), a.workers, a.boots, twin=a.twin)
+        text = compact(res)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
-    print(compact(res))
+    print(text)
     return 0
 
 

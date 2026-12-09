@@ -365,3 +365,52 @@ last three are each group of topological features added alone to the 36 baseline
   not ranking; by quarter it runs from +0.031 (2022-Q1) to −0.027 (2023-Q1).
 - **Reading**, as registered: `spread_60` goes to the held-out months as a hypothesis with its model fixed.
   The owner allowed reading those months for this one test on 2026-12-10.
+
+## Step 5: the held-out test, H-007 (registered 2026-12-10)
+
+The owner allowed reading the held-out months for this one test on 2026-12-10. Until now their Gate books
+were read only by the survey of step 1 (one drawn hour a day, checked against the slices; no feature or
+label). Binance prices of these months were used by earlier tracks (the MF-TDA development years
+2021–2025), never with these features or labels.
+
+**Data.** The held-out months, 2023-09-01 to 2024-10-11, built as in steps 2 and 4: six hours a UTC day
+drawn with the same seed, both markets, the same checks of every hour, the 14 plain statistics
+(`--twin --held-out`), into data/interim/gatebook/hold_twin.parquet. The long-horizon columns use the
+Binance bars up to 2024-10-12 instead of 2023-09-01. The development build of step 4 is not changed.
+
+**H-007.** On the held-out months, adding the 29 topological features to the 36 baselines of step 4 lowers
+the log loss of the forecast of `spread_60`, the jump in the spread within 60 seconds (the largest spread
+in the next minute more than twice the mean spread of the last five).
+
+- **Model**, fixed by step 4: multinomial ridge logistic regression on standardised columns, its penalty
+  (0.001 to 10) chosen on the last fifth of the training rows, both markets pooled with a column for the
+  market.
+- **Walk-forward** over six periods: 2023-09, 2023-Q4, 2024-Q1, 2024-Q2, 2024-Q3 and 2024-10-01 to
+  2024-10-11. Each period is forecast by a model fitted on every earlier row, development and held-out,
+  whose label ends before the period starts.
+- **Decision**: H-007 is confirmed if the mean gain over the held-out rows is at least 0.005 nats and the
+  95% interval from 2,000 resamples of whole UTC days (seed 20261229) is above zero. One test, no
+  correction.
+- **Reported, not deciding**: the gain by period and by market; the AUC; topology alone; each group of
+  topological features added alone; what the 14 statistics add to the baselines of step 3; the constant
+  forecast; the smallest gain the test could detect.
+- **Known before the test** (step 4): the development gain came from ETH_USDT alone, did not raise the AUC
+  and changed sign between quarters.
+- **Reading, fixed now.** Confirmed: the topology of the top of the book carries a little information about
+  the next minute's spread beyond plain statistics of the same series, about half a hundredth of a nat.
+  That is a forecasting result, not a trading rule; any use of it would be a new stage with its own
+  registration and permission, on paper only. Not confirmed: on Gate's full books, the topology of the
+  book adds nothing to plain statistics for these targets, and the track closes. Either way the held-out
+  months are spent for this track.
+
+Unit tests check that the held-out hours are drawn only from their months and only with the flag, that the
+long columns reach the new end without changing the development rows, that the held-out test reads and
+forecasts only held-out rows, finds a signal planted in a topological feature and confirms nothing where
+none was planted.
+
+    python -m mmlab.orderbook.gate_dataset --markets BTC_USDT,ETH_USDT --root data/raw/gate_dataset \
+        --binance data/processed/B001_5m --out data/interim/gatebook/hold_twin.parquet \
+        --summary results/gatebook/dataset_hold.json --quality results/gatebook/dataset_hold_hours.csv \
+        --workers 16 --twin --held-out
+    python -m mmlab.orderbook.gate_test --held-out --data data/interim/gatebook/dev_twin.parquet \
+        --hold data/interim/gatebook/hold_twin.parquet --out results/gatebook/heldout.json

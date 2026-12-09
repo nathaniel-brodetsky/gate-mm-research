@@ -220,3 +220,8 @@ baselines plus 29 topological features of the book, walk-forward by quarter in t
 of the top-of-book cloud, and the row-by-row comparison of the other columns with step 2; `gatebook/test_twin.json`
 is `python -m mmlab.orderbook.gate_test --twin`: the 13 candidates of step 3 against 36 baselines that include
 those statistics (docs/gatebook-plan.md, step 4).
+
+`gatebook/dataset_hold.json` and `gatebook/dataset_hold_hours.csv` are `python -m mmlab.orderbook.gate_dataset
+--twin --held-out`: six drawn hours a day of the held-out months, 2023-09-01 to 2024-10-11, with the checks of
+every hour; `gatebook/heldout.json` is `python -m mmlab.orderbook.gate_test --held-out`: H-007, the one test of
+`spread_60` on those months (docs/gatebook-plan.md, step 5).

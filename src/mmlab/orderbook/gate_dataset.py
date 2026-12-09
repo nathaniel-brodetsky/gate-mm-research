@@ -76,7 +76,8 @@ SIDE_ASK: Literal["ask"] = "ask"
 F = NDArray[np.float64]
 
 START = gs.START
-DEV_END = gs.DEV_END  # first held-out instant: nothing at or after it is read
+DEV_END = gs.DEV_END  # first held-out instant: nothing at or after it is read without --held-out
+HOLD_END = datetime(2024, 10, 12, tzinfo=UTC)  # day after the last held-out day (step 1, window amendment)
 HOURS_PER_DAY = 6
 SEED = 20261226
 FIRST_MINUTE, LAST_MINUTE = 6, 54  # 300 s of history and a 300 s horizon inside the hour
@@ -147,10 +148,16 @@ LABELS_LONG = tuple(f"{k}_{h}" for h in LONG for k in ("dir", "vol"))
 # ---------------------------------------------------------------- hours
 
 
-def draw_hours(start: datetime = START, end: datetime = DEV_END, seed: int = SEED) -> list[datetime]:
-    """HOURS_PER_DAY distinct hours a UTC day from start to end (end excluded)."""
-    if start < START or end > DEV_END or start >= end:
-        raise ValueError(f"the dataset reads only [{START:%Y-%m-%d}, {DEV_END:%Y-%m-%d})")
+def draw_hours(
+    start: datetime | None = None, end: datetime | None = None, seed: int = SEED, held_out: bool = False
+) -> list[datetime]:
+    """HOURS_PER_DAY distinct hours a UTC day from start to end (end excluded), within the development
+    months, or within the held-out months when held_out (step 5); by default all of them."""
+    lo, hi = (DEV_END, HOLD_END) if held_out else (START, DEV_END)
+    start = lo if start is None else start
+    end = hi if end is None else end
+    if start < lo or end > hi or start >= end:
+        raise ValueError(f"the dataset reads only [{lo:%Y-%m-%d}, {hi:%Y-%m-%d})")
     out = []
     day = start.replace(hour=0, minute=0, second=0, microsecond=0)
     while day < end:
@@ -415,11 +422,13 @@ def row_labels(snap: dict[str, Any], tr: Tracker, s: int) -> dict[str, float]:
 def _hour(task: tuple[Any, ...]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     market, hour_s, root_s, base = task[:4]
     twin = bool(task[4]) if len(task) > 4 else False
+    held_out = bool(task[5]) if len(task) > 5 else False
     h = datetime.strptime(hour_s, "%Y-%m-%dT%H").replace(tzinfo=UTC)
-    if h < START or h + timedelta(hours=1) > DEV_END:
-        raise ValueError(f"hour outside the development months: {hour_s}")
+    lo, hi = (DEV_END, HOLD_END) if held_out else (START, DEV_END)
+    if h < lo or h + timedelta(hours=1) > hi:
+        raise ValueError(f"hour outside the {'held-out' if held_out else 'development'} months: {hour_s}")
     root = Path(root_s) / f"{market}-{hour_s}"  # each task has its own files
-    q = gs.HourQuality(market, hour_s, "development", "missing")
+    q = gs.HourQuality(market, hour_s, "holdout" if held_out else "development", "missing")
     try:
         refs = {
             "book": archive_ref(gs.BIZ, "orderbooks", market, h.strftime("%Y%m"), h.day, h.hour, base),
@@ -493,11 +502,11 @@ def _hour(task: tuple[Any, ...]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
 # ---------------------------------------------------------------- long horizons
 
 
-def long_columns(t_ms: NDArray[np.int64], bars: pl.DataFrame) -> dict[str, F]:
+def long_columns(t_ms: NDArray[np.int64], bars: pl.DataFrame, upto: datetime = DEV_END) -> dict[str, F]:
     """Long-horizon baselines and labels from 5-minute bars (open_time, high, low, close) of one coin: the
-    bar that closes at or before t stands for t. A window with a missing bar, or a horizon reaching
-    DEV_END, gives NaN."""
-    b = bars.filter(pl.col("open_time") + FIVE_MS <= int(DEV_END.timestamp() * 1000)).sort("open_time")
+    bar that closes at or before t stands for t. A window with a missing bar, or a horizon reaching upto
+    (DEV_END, or HOLD_END for the held-out months), gives NaN."""
+    b = bars.filter(pl.col("open_time") + FIVE_MS <= int(upto.timestamp() * 1000)).sort("open_time")
     ot = b["open_time"].to_numpy().astype(np.int64)
     c = np.log(b["close"].to_numpy().astype(np.float64))
     hi = b["high"].to_numpy().astype(np.float64)
@@ -559,9 +568,10 @@ def build(
     base: str = BASE_URL,
     workers: int = 1,
     twin: bool = False,
+    held_out: bool = False,
 ) -> tuple[pl.DataFrame, list[dict[str, Any]]]:
-    hs = list(hours) if hours is not None else draw_hours()
-    tasks = [(m, h.strftime("%Y-%m-%dT%H"), str(root), base, twin) for h in hs for m in markets]
+    hs = list(hours) if hours is not None else draw_hours(held_out=held_out)
+    tasks = [(m, h.strftime("%Y-%m-%dT%H"), str(root), base, twin, held_out) for h in hs for m in markets]
     results = _map(_hour, tasks, workers)
     quality = [q for q, _ in results]
     rows = [r for _, rs in results for r in rs]
@@ -576,7 +586,7 @@ def build(
         bars = pl.read_parquet(
             binance / f"{BINANCE[m]}.parquet", columns=["open_time", "high", "low", "close"]
         )
-        extra = long_columns(sub["t_ms"].to_numpy().astype(np.int64), bars)
+        extra = long_columns(sub["t_ms"].to_numpy().astype(np.int64), bars, HOLD_END if held_out else DEV_END)
         parts.append(sub.with_columns([pl.Series(k, v, dtype=pl.Float64) for k, v in extra.items()]))
     return pl.concat(parts, how="vertical") if parts else df, quality
 
@@ -645,17 +655,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--quality", help="csv of every drawn hour's checks")
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--base", default=BASE_URL)
-    p.add_argument("--start", default=f"{START:%Y-%m-%d}", help="first day, for a short trial run")
-    p.add_argument("--end", default=f"{DEV_END:%Y-%m-%d}", help="day after the last")
+    p.add_argument("--start", help="first day, for a short trial run (default: the first of the months read)")
+    p.add_argument("--end", help="day after the last (default: the end of the months read)")
+    p.add_argument(
+        "--held-out", action="store_true", help="read the held-out months instead (step 5, H-007; read once)"
+    )
     p.add_argument(
         "--twin", action="store_true", help="add the plain statistics of the top-of-book cloud (step 4)"
     )
     p.add_argument("--same-as", help="an earlier build whose shared columns must come out the same")
     a = p.parse_args(argv)
-    start = datetime.strptime(a.start, "%Y-%m-%d").replace(tzinfo=UTC)
-    end = datetime.strptime(a.end, "%Y-%m-%d").replace(tzinfo=UTC)
+    lo, hi = (DEV_END, HOLD_END) if a.held_out else (START, DEV_END)
+    start = datetime.strptime(a.start, "%Y-%m-%d").replace(tzinfo=UTC) if a.start else lo
+    end = datetime.strptime(a.end, "%Y-%m-%d").replace(tzinfo=UTC) if a.end else hi
     df, quality = build(
-        a.markets.split(","), Path(a.root), Path(a.binance), draw_hours(start, end), a.base, a.workers, a.twin
+        a.markets.split(","),
+        Path(a.root),
+        Path(a.binance),
+        draw_hours(start, end, held_out=a.held_out),
+        a.base,
+        a.workers,
+        a.twin,
+        a.held_out,
     )
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     df.write_parquet(a.out)

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -10,11 +12,18 @@ from mmlab.orderbook import gate_dataset as gd
 from mmlab.orderbook import gate_test as gt
 
 
-def frame(signal: str | None, seed: int, per_day: int = 40) -> pl.DataFrame:
-    """Rows from 2021-08 to 2023-08 for two markets; labels depend on one column when asked."""
+def frame(
+    signal: str | None,
+    seed: int,
+    per_day: int = 40,
+    first: datetime = datetime(2021, 8, 1, tzinfo=UTC),
+    last: datetime = gd.DEV_END,
+) -> pl.DataFrame:
+    """Rows from 2021-08 to 2023-08 (or from first to last) for two markets; labels depend on one column
+    when asked."""
     rng = np.random.default_rng(seed)
-    start = int(datetime(2021, 8, 1, tzinfo=UTC).timestamp() * 1000)
-    end = int(gd.DEV_END.timestamp() * 1000)
+    start = int(first.timestamp() * 1000)
+    end = int(last.timestamp() * 1000)
     t = np.arange(start, end, gt.DAY_MS // per_day, dtype=np.int64)
     n = len(t)
     cols = {c: rng.standard_normal(n) for c in (*gd.BASE, *gd.BASE_LONG, *gd.TOPO)}
@@ -96,3 +105,50 @@ def test_twin_absorbs_a_topology_that_only_repeats_a_plain_statistic(tmp_path: P
     assert c["twin_vs_base0"]["gain"] > 0.05
     assert twin["config"]["twin"]
     assert "plain statistics" in gt.compact(twin)
+
+
+def test_held_out_periods() -> None:
+    p = gt.HELD_OUT
+    assert p[0][1] == gd.DEV_END
+    assert p[-1][2] == gd.HOLD_END
+    assert all(a[2] == b[1] for a, b in pairwise(p))
+
+
+def held_out_files(tmp_path: Path, signal: str | None) -> tuple[Path, Path, int]:
+    rng = np.random.default_rng(50)
+    dev = frame(signal, 6, per_day=30)
+    hold = frame(signal, 7, per_day=30, first=gd.DEV_END, last=gd.HOLD_END)
+    inside = hold.height
+    stray = frame(signal, 8, per_day=2, first=datetime(2023, 8, 20, tzinfo=UTC))  # development time
+    late = frame(signal, 9, per_day=2, first=gd.HOLD_END, last=datetime(2024, 10, 20, tzinfo=UTC))
+    parts = []
+    for f in (dev, pl.concat([hold, stray, late])):
+        parts.append(f.with_columns([pl.Series(c, rng.standard_normal(f.height)) for c in gd.TWIN]))
+    parts[0].write_parquet(tmp_path / "dev.parquet")
+    parts[1].write_parquet(tmp_path / "hold.parquet")
+    return tmp_path / "dev.parquet", tmp_path / "hold.parquet", inside
+
+
+def test_held_out_finds_a_planted_signal_in_its_months_only(tmp_path: Path) -> None:
+    dev, hold, inside = held_out_files(tmp_path, "top_h0_total")
+    res = gt.held_out(dev, hold, boots=200)
+    c = res["cell"]
+    assert res["config"]["hypothesis"] == "H-007"
+    assert res["rows_read"]["held_out"] == inside  # the stray and late rows are not read
+    assert c["rows"] == inside  # every held-out row is forecast, and nothing else
+    assert set(c["gain_by_quarter"]) == {n for n, _, _ in gt.HELD_OUT}
+    assert c["confirmed"]
+    assert "candidate" not in c
+    assert "CONFIRMED" in gt.compact_held_out(res)
+
+
+def test_held_out_rejects_where_nothing_was_planted(tmp_path: Path) -> None:
+    dev, hold, _ = held_out_files(tmp_path, None)
+    out = tmp_path / "heldout.json"
+    assert (
+        gt.main(["--held-out", "--data", str(dev), "--hold", str(hold), "--out", str(out), "--boots", "200"])
+        == 0
+    )
+    res = json.loads(out.read_text())
+    assert not res["cell"]["confirmed"]
+    assert abs(res["cell"]["gain"]["gain"]) < 0.005

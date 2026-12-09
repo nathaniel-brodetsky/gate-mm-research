@@ -5,6 +5,7 @@ import json
 import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -251,3 +252,65 @@ def test_compare_finds_a_changed_column() -> None:
     assert moved["max_abs_diff"] == 0.5
     assert moved["worst_column"] == "x"
     assert moved["finite_mismatch"] == 1
+
+
+def test_draw_hours_held_out() -> None:
+    hs = gd.draw_hours(gd.DEV_END, gd.HOLD_END, held_out=True)
+    assert hs[0] >= gd.DEV_END
+    assert hs[-1] < gd.HOLD_END
+    assert len({h.date() for h in hs}) == (gd.HOLD_END - gd.DEV_END).days == 407
+    assert gd.draw_hours(held_out=True)[:3] == hs[:3]
+    with pytest.raises(ValueError, match="reads only"):
+        gd.draw_hours(gd.START, gd.DEV_END, held_out=True)
+    with pytest.raises(ValueError, match="reads only"):
+        gd.draw_hours(gd.DEV_END, gd.HOLD_END + timedelta(days=1), held_out=True)
+
+
+def test_held_out_hours_need_the_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(gd, "fetch", lambda ref, root: None)  # every file missing, nothing downloaded
+    with pytest.raises(ValueError, match="outside the held-out"):
+        gd._hour(("BTC_USDT", "2023-08-31T23", str(tmp_path), "file:///none", True, True))
+    with pytest.raises(ValueError, match="outside the held-out"):
+        gd._hour(("BTC_USDT", "2024-10-12T00", str(tmp_path), "file:///none", True, True))
+    q, rows = gd._hour(("BTC_USDT", "2024-10-11T23", str(tmp_path), "file:///none", True, True))
+    assert q["period"] == "holdout"
+    assert q["status"] == "missing"
+    assert rows == []
+
+
+def test_long_columns_up_to_the_held_out_end() -> None:
+    start = int(datetime(2023, 8, 1, tzinfo=UTC).timestamp() * 1000)
+    bars = bars_frame(start, 62 * 288)
+    t = np.array(
+        [
+            start + 30 * 86_400_000 + 3_600_000,  # 2023-08-31 01:00: a day ahead crosses into September
+            start + 40 * 86_400_000 + 3_600_000,  # 2023-09-10 01:00: inside the held-out months
+        ]
+    )
+    dev = gd.long_columns(t, bars)
+    hold = gd.long_columns(t, bars, gd.HOLD_END)
+    assert math.isnan(dev["dir_86400"][0])
+    assert math.isfinite(hold["dir_86400"][0])
+    assert math.isnan(dev["ret_1h"][1])  # the development build reads no bar after 2023-09-01
+    assert math.isfinite(hold["ret_1h"][1])
+    assert math.isfinite(hold["rv_24h"][1])
+    assert hold["ret_1h"][0] == dev["ret_1h"][0]
+
+
+def test_cli_held_out_defaults(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, Any] = {}
+
+    def fake_build(*args: Any) -> tuple[pl.DataFrame, list[dict[str, Any]]]:
+        seen["hours"], seen["held_out"] = args[3], args[7]
+        return pl.DataFrame({"market": [], "t_ms": []}), []
+
+    monkeypatch.setattr(gd, "build", fake_build)
+    common = ["--markets", "BTC_USDT", "--root", str(tmp_path / "r"), "--binance", str(tmp_path / "b")]
+    common += ["--out", str(tmp_path / "o.parquet"), "--summary", str(tmp_path / "s.json")]
+    assert gd.main([*common, "--held-out"]) == 0
+    assert seen["held_out"] is True
+    assert seen["hours"][0] >= gd.DEV_END
+    assert seen["hours"][-1] < gd.HOLD_END
+    gd.main(common)
+    assert seen["held_out"] is False
+    assert seen["hours"][-1] < gd.DEV_END
