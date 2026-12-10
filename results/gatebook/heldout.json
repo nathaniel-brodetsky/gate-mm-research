@@ -1,0 +1,192 @@
+{
+ "config": {
+  "hypothesis": "H-007",
+  "label": "spread_60",
+  "baselines": [
+   "spread_bps",
+   "imb1",
+   "imb5",
+   "imb10",
+   "depth_bid",
+   "depth_ask",
+   "ofi10",
+   "ofi60",
+   "ofi300",
+   "ret10",
+   "ret60",
+   "ret300",
+   "rv60",
+   "rv300",
+   "hour_sin",
+   "hour_cos",
+   "ret_1h",
+   "ret_4h",
+   "ret_24h",
+   "rv_1h",
+   "rv_24h",
+   "eth",
+   "tw_moves",
+   "tw_r_absmax",
+   "tw_r_ac1",
+   "tw_sp_mean",
+   "tw_sp_std",
+   "tw_sp_max",
+   "tw_sp_wide",
+   "tw_sp_last",
+   "tw_im_mean",
+   "tw_im_std",
+   "tw_im_ac1",
+   "tw_im_flips",
+   "tw_quotes",
+   "tw_ofi_abs"
+  ],
+  "topology": [
+   "bid_walls_total",
+   "bid_walls_longest",
+   "bid_walls_count",
+   "bid_walls_entropy",
+   "bid_holes_total",
+   "bid_holes_longest",
+   "bid_holes_count",
+   "bid_holes_entropy",
+   "ask_walls_total",
+   "ask_walls_longest",
+   "ask_walls_count",
+   "ask_walls_entropy",
+   "ask_holes_total",
+   "ask_holes_longest",
+   "ask_holes_count",
+   "ask_holes_entropy",
+   "alpha_h0_total",
+   "alpha_h0_longest",
+   "alpha_h1_total",
+   "alpha_h1_longest",
+   "alpha_h1_count",
+   "alpha_h1_entropy",
+   "top_h0_total",
+   "top_h0_longest",
+   "top_h0_entropy",
+   "top_h1_total",
+   "top_h1_longest",
+   "top_h1_count",
+   "top_h1_entropy"
+  ],
+  "periods": [
+   [
+    "2023-09",
+    "2023-09-01T00:00:00+00:00",
+    "2023-10-01T00:00:00+00:00"
+   ],
+   [
+    "2023-Q4",
+    "2023-10-01T00:00:00+00:00",
+    "2024-01-01T00:00:00+00:00"
+   ],
+   [
+    "2024-Q1",
+    "2024-01-01T00:00:00+00:00",
+    "2024-04-01T00:00:00+00:00"
+   ],
+   [
+    "2024-Q2",
+    "2024-04-01T00:00:00+00:00",
+    "2024-07-01T00:00:00+00:00"
+   ],
+   [
+    "2024-Q3",
+    "2024-07-01T00:00:00+00:00",
+    "2024-10-01T00:00:00+00:00"
+   ],
+   [
+    "2024-10",
+    "2024-10-01T00:00:00+00:00",
+    "2024-10-12T00:00:00+00:00"
+   ]
+  ],
+  "level": 0.95,
+  "min_gain": 0.005,
+  "boots": 2000,
+  "seed": 20261229
+ },
+ "rows_read": {
+  "development": 385336,
+  "held_out": 235739
+ },
+ "cell": {
+  "label": "spread_60",
+  "classes": 2,
+  "rows": 235739,
+  "dropped": 0,
+  "class_shares": [
+   0.40518963769253286,
+   0.5948103623074672
+  ],
+  "models": {
+   "base": {
+    "log_loss": 0.467451796436749,
+    "auc": 0.8515754740421795
+   },
+   "both": {
+    "log_loss": 0.47148703695793015,
+    "auc": 0.8485694513139187
+   },
+   "topo": {
+    "log_loss": 0.5932153020939207,
+    "auc": 0.7185295598253831
+   },
+   "base+profile": {
+    "log_loss": 0.4685990240577466
+   },
+   "base+alpha": {
+    "log_loss": 0.4673882359155735
+   },
+   "base+top": {
+    "log_loss": 0.4693881114065938
+   },
+   "base0": {
+    "log_loss": 0.5122788393842823
+   },
+   "constant": {
+    "log_loss": 0.6868654583604656
+   }
+  },
+  "gain": {
+   "gain": -0.004035240521181092,
+   "lo": -0.004888996162236143,
+   "hi": -0.0032776194692601037,
+   "p_not_positive": 1.0
+  },
+  "detectable_gain": 0.001151647413977436,
+  "beats_constant": true,
+  "topo_vs_base": {
+   "gain": -0.1257635056571716,
+   "lo": -0.1344665911390745,
+   "hi": -0.11698663490882609,
+   "p_not_positive": 1.0
+  },
+  "gain_by_group": {
+   "profile": -0.0011472276209975893,
+   "alpha": 6.356052117547683e-05,
+   "top": -0.0019363149698448517
+  },
+  "gain_by_quarter": {
+   "2023-09": -0.0022027407168199336,
+   "2023-Q4": -0.006514499974253436,
+   "2024-Q1": -0.001291764876600621,
+   "2024-Q2": -0.005914766790840679,
+   "2024-Q3": -0.0036109996308540163,
+   "2024-10": 0.00024363136456514976
+  },
+  "gain_by_market": {
+   "BTC_USDT": -0.0031254841451492524,
+   "ETH_USDT": -0.004943107868192932
+  },
+  "twin_vs_base0": {
+   "gain": 0.04482704294753328,
+   "lo": 0.03901542416420062,
+   "hi": 0.05085471802011659,
+   "p_not_positive": 0.0
+  },
+  "confirmed": false
+ }
+}
