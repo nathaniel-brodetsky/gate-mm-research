@@ -414,3 +414,45 @@ none was planted.
         --workers 16 --twin --held-out
     python -m mmlab.orderbook.gate_test --held-out --data data/interim/gatebook/dev_twin.parquet \
         --hold data/interim/gatebook/hold_twin.parquet --out results/gatebook/heldout.json
+
+### Step 5 result (run 2026-12-10, f96c976)
+
+**Data.** The held-out build has 2,403 of 2,442 drawn hours good for BTC_USDT and 2,408 for ETH_USDT, none
+missing and no error: 235,739 rows, all of them forecast. The test took 36 minutes.
+
+**H-007 is not confirmed.** Adding the topological features makes the forecast of `spread_60` worse:
+
+| | Held-out months |
+|---|---|
+| Gain, nats (95% interval) | −0.0040 (−0.0049, −0.0033) |
+| Smallest detectable gain | 0.0012 |
+| Log loss: constant, 36 baselines, with topology | 0.6869, 0.4675, 0.4715 |
+| AUC: 36 baselines, with topology, topology alone | 0.852, 0.849, 0.719 |
+| Gain by period | 2023-09 −0.0022, 2023-Q4 −0.0065, 2024-Q1 −0.0013, 2024-Q2 −0.0059, 2024-Q3 −0.0036, 2024-10 +0.0002 |
+| Gain by market | BTC_USDT −0.0031, ETH_USDT −0.0049 |
+| Each group added alone | profile −0.0012, alpha +0.0001, top of the book −0.0019 |
+
+- The whole interval lies below zero, in five of the six periods (the sixth is eleven days) and in both
+  markets, including ETH_USDT, where the development gain came from. The test could have detected a gain
+  of 0.0012 nats, a quarter of the registered 0.005.
+- Reported, not a test: the 14 plain statistics add +0.045 (+0.039, +0.051) nats to the baselines of step
+  3 on these months. This was not registered and says nothing about topology.
+- **Reading**, as registered: on Gate's full books, the topology of the book adds nothing to plain
+  statistics for these targets. The track closes; the held-out months are spent for it.
+
+## What the track found
+
+1. **The archive.** Gate's full books of BTC_USDT and ETH_USDT reconcile with its own top-10 slices from
+   2021-08 to 2024-10-11: 86% of drawn hours good in the development months, 98.5% in the held-out ones
+   (step 1). After 2024-10-11 the files still chain but no longer agree with the slices.
+2. **Development.** Twenty-nine topological features of the book (walls and holes of the depth profile,
+   the alpha complex of the levels, persistence of the five-minute top-of-book cloud) lowered the log loss
+   of 13 of 21 targets, all at five minutes or less, by 0.005 to 0.010 nats; none at an hour or more
+   (step 3).
+3. **The twin check.** Nearly all of that gain belonged to plain statistics of the same top-of-book series:
+   how often the mid moved, how the spread and the imbalance varied, how often the quotes changed. Against
+   baselines holding them, one weak candidate was left (step 4).
+4. **Held out.** That candidate lost on new months (step 5).
+
+Topology of the book, here, measured activity that plain statistics measure as well or better. It matches
+the earlier tracks on price series and on Binance's depth bands, where topology added nothing usable either.
