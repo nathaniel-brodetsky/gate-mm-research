@@ -511,3 +511,50 @@ are left out and that no row at or after the first held-out instant is read.
 
     python -m mmlab.orderbook.gate_redundancy --data data/interim/gatebook/dev_twin.parquet \
         --out results/gatebook/redundancy.json
+
+### Step 6 result (run 2026-12-11, 9dc23fe)
+
+**Data.** All 385,336 development rows have every column (BTC_USDT 190,267, ETH_USDT 195,069); 192,521 of
+them fall on odd UTC days.
+
+**The registered measure failed.** The quadratic designs scored worse out of sample than the linear ones for
+23 of the 29 features, and far below zero for the top-of-book cloud: `all2` from −53.5 to −16.9, `twin2` from
+−48.6 to −14.4. A share below zero means the fitted map predicts the scoring half worse than that half's own
+mean: on some of its rows the squares and products of the statistics reach values the fitting half did not
+hold, and the fit extrapolates. Which rows and columns cause it is not established. The reading registered
+on `all2` is given below as written, but where a feature's quadratic share is below its linear one it
+measures the failure of the design, not the feature.
+
+**As registered** (`all2`): no feature is activity; 4 are mostly activity (`alpha_h0_total`,
+`alpha_h1_total`, `alpha_h1_count`, `alpha_h1_entropy`); 25 are not activity.
+
+**Shares by family** (median of each; `results/gatebook/redundancy.json` gives every feature). The linear
+designs did not fail:
+
+| Family | `twin` | `all` | `twin2` | `all2` |
+|---|---|---|---|---|
+| Profile totals (4) | 0.082 | 0.216 | 0.074 | 0.212 |
+| Other profile features (12) | 0.094 | 0.150 | −0.446 | 0.040 |
+| Alpha H0 (2) | 0.496 | 0.625 | −0.703 | 0.470 |
+| Alpha H1 (4) | 0.518 | 0.754 | −1.305 | 0.724 |
+| Top-of-book H0 (3) | 0.125 | 0.122 | −44.775 | −50.355 |
+| Top-of-book H1 (4) | 0.260 | 0.264 | −37.311 | −38.287 |
+
+- The cloud of levels is mostly the baselines and the activity of the top of the book: 0.75 to 0.79 of the
+  variance of its H0 total and of its H1 total, count and entropy, linearly. Its longest bars are not
+  (H0 0.47, H1 0.04).
+- The walls totals share 0.13 of their variance with these columns and the holes totals 0.30; the other
+  profile features 0.07 to 0.19. Their own twin, the total variation and range of the profile, is not among them.
+- The top-of-book features share 0.12 to 0.42 of their variance with their own 14 statistics and the
+  baselines (`top_h0_total` 0.42, `top_h0_entropy` 0.12, the H1 features 0.10 to 0.30); `top_h0_longest` none
+  (−0.02).
+
+**Reading.** The expectation written before the run, the top-of-book H0 features at 0.9 or more, is not borne
+out by the linear shares, and the split between H0 and H1 seen in spin models does not appear: the H0 and H1
+features of the top-of-book cloud share alike little of their variance with plain statistics. Yet in step 4
+those statistics took nearly all of the forecasting gain of the same features. Most of the variance of the
+top-of-book features is therefore not a linear function of plain statistics, and that part carried no
+forecasting value here; variance explained and forecasting value are different measures, and this step
+measured the first. Nothing was tested, and steps 3 to 5 stand. Settling the quadratic failure (the rows
+and columns that cause it, then rank-normalised columns and a model that does not extrapolate) would be a
+new step, registered after this result.

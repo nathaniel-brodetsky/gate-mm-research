@@ -225,3 +225,8 @@ those statistics (docs/gatebook-plan.md, step 4).
 --twin --held-out`: six drawn hours a day of the held-out months, 2023-09-01 to 2024-10-11, with the checks of
 every hour; `gatebook/heldout.json` is `python -m mmlab.orderbook.gate_test --held-out`: H-007, the one test of
 `spread_60` on those months (docs/gatebook-plan.md, step 5).
+
+`gatebook/redundancy.json` is `python -m mmlab.orderbook.gate_redundancy`: for each of the 29 topological
+features of the development rows, the out-of-sample share of its variance that the 14 plain statistics and the
+22 baselines explain, linearly and with squares and products, by feature and by family (docs/gatebook-plan.md,
+step 6; the quadratic shares failed).
