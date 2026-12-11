@@ -233,3 +233,6 @@ step 6; the quadratic shares failed).
 `gatebook/redundancy7.json` is `python -m mmlab.orderbook.gate_redundancy --step7`: the diagnosis of the
 failure of step 6 and the shares measured again with gradient-boosted trees and on normal scores
 (docs/gatebook-plan.md, step 7).
+`gatebook/probe8.csv` and `gatebook/probe8.json` are `python -m mmlab.orderbook.gate_survey --probe`: the
+first hour of every month from 2021-08 to 2024-10 of the nine contracts of step 8, checked as in step 1, and which
+contracts enter; all 351 hours are missing and none enters (docs/gatebook-plan.md, step 8).

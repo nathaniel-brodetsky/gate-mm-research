@@ -719,3 +719,16 @@ and runs from the command line.
 
     python -m mmlab.orderbook.gate_survey --probe --root data/raw/gate --out results/gatebook/probe8.csv \
         --summary results/gatebook/probe8.json --workers 6
+
+**Outcome (recorded 2026-12-11): stopped at the probe; H-008 not tested.** The probe ran on 2026-12-11
+(`results/gatebook/probe8.csv`, `results/gatebook/probe8.json`). All 351 probe hours of the nine contracts
+are missing: for each, the archive answered 404 for the hour's book file or for its slices file, and the
+probe does not record which. There were no network errors. By the rule above no contract enters, so 8b and
+8c are not run.
+
+The likely cause was known before the step was registered and was not checked: the stage 1 audit found slices
+for BTC_USDT and none for the illiquid pairs it probed, and step 1 found them for ETH_USDT. The check of step 1
+needs slices. A check without them (replay integrity, chaining, trades against the book, or another source of
+books) would be a new rule chosen after this result; it is not made here, and step 8 is closed. No book of
+the nine contracts was replayed, and no trade, label or feature of them was read, so they remain unread for
+a later test. The longest H1 bars of step 7 stay untested as forecasters.
