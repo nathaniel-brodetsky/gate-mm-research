@@ -558,3 +558,51 @@ forecasting value here; variance explained and forecasting value are different m
 measured the first. Nothing was tested, and steps 3 to 5 stand. Settling the quadratic failure (the rows
 and columns that cause it, then rank-normalised columns and a model that does not extrapolate) would be a
 new step, registered after this result.
+
+## Step 7: why step 6 failed, and a measure that cannot extrapolate (registered 2026-12-11, after the result of step 6)
+
+Registered after the result of step 6, at the owner's request. Like step 6 it is descriptive: no forecast, no
+test, no held-out row, the same development rows.
+
+**Diagnosis.** For each direction of the split of step 6 (fitted on odd days and scored on even ones, and the
+reverse), with the standardisation of step 6:
+
+- the largest absolute standardised value of each of the 14 plain statistics on the scoring half, its day,
+  and the largest on the fitting half;
+- the base-10 logarithm of the condition number of the Gram matrix of `all2`;
+- for each topological feature, its `all2` share in that direction, the part of its squared error that falls
+  on the worst 0.1% of the scoring rows, the plain statistic most often the most extreme in those rows, and
+  how often.
+
+**Measures that cannot extrapolate.**
+
+- `gb_twin`, `gb_all`: gradient-boosted regression trees (XGBoost, squared error, 300 rounds, learning rate
+  0.1, depth 6, at least 20 rows a leaf, L2 penalty 1, seeds 20261230 and 20261231 for the two directions) on
+  the raw plain statistics, or on them and the baselines, with the raw feature as target. A tree predicts
+  within the range of the targets it was fitted on, whatever its inputs.
+- `gb_all_ns`: the same as `gb_all` with the normal scores of the feature as target, so that a few extreme
+  values of a feature do not decide its share.
+- `ns_twin`, `ns_twin2`, `ns_all`, `ns_all2`: the four designs of step 6 on the normal scores of every column
+  (the normal quantile of each value's mid-rank over all development rows), whose squares are bounded.
+
+The split and the share are those of step 6. Its code was reorganised to share the least-squares fit with
+step 7; on the test data it gives the same numbers to the last digit.
+
+**Reading, fixed now**, on `gb_all`, with the thresholds of step 6: a share of 0.9 or more, activity; below
+0.5, not activity; between, mostly activity. The diagnosis reads: where `all2` failed in a direction, if most
+of the error falls on the worst 0.1% of the scoring rows and those rows are extreme in one plain statistic,
+step 6 failed by extrapolating on it.
+
+**Known before the run.** Step 6 gave linear shares of 0.12 to 0.42 for the top-of-book features and 0.75 to
+0.79 for the totals, counts and entropies of the alpha complex. If the trees give about the same, most of the
+variance of the top-of-book features is not a function of plain statistics at all; if they reach 0.9, it is
+activity, though not linear. On normal scores a feature that is a step function of a statistic plus a little
+noise shows a share well below one, because ranks spread the noise within each step; `gb_all_ns` and `ns_*`
+are read with that in mind, and the reading is on the raw features.
+
+Unit tests check that the diagnosis finds a planted extreme value and the statistic that carries it, that
+trees and normal scores recover a feature the quadratic fit loses to it, and that trees find a step
+function whole.
+
+    python -m mmlab.orderbook.gate_redundancy --step7 --data data/interim/gatebook/dev_twin.parquet \
+        --out results/gatebook/redundancy7.json

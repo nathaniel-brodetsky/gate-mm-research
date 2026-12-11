@@ -78,3 +78,62 @@ def test_cli(tmp_path: Path) -> None:
     res = json.loads(out.read_text())
     assert set(res["families"]) == set(gr.FAMILIES)
     assert res["features"]["bid_walls_total"]["reading"] == "activity"
+
+
+# ---------------------------------------------------------------- step 7
+
+
+def test_normal_scores() -> None:
+    x = np.array([[3.0, 1.0], [1.0, 1.0], [2.0, 5.0], [100.0, 1.0]])
+    z = gr.normal_scores(x)
+    assert list(np.argsort(z[:, 0])) == list(np.argsort(x[:, 0]))
+    assert z[0, 1] == z[1, 1] == z[3, 1]  # ties share their rank
+    assert abs(float(z[:, 0].mean())) < 1e-12
+    assert float(np.abs(z).max()) < 2.0
+
+
+def outlier_frame() -> pl.DataFrame:
+    """A feature bounded in a square of tw_sp_max, and one enormous tw_sp_max on an even day."""
+    df = frame(4000, 7)
+    x = df["tw_sp_max"].to_numpy().copy()
+    t = df["t_ms"].to_numpy()
+    k = int(np.flatnonzero((t // DAY) % 2 == 0)[10])
+    x[k] = 1000.0
+    rng = np.random.default_rng(8)
+    y = np.clip(x**2, 0.0, 9.0) + 0.1 * rng.standard_normal(len(x))
+    return df.with_columns(pl.Series("tw_sp_max", x), pl.Series("top_h1_total", y))
+
+
+def test_diagnosis_finds_the_extrapolating_statistic() -> None:
+    res = gr.measure7(outlier_frame(), rounds=20)
+    d = res["diagnosis"]["fit_odd_score_even"]
+    f = d["features"]["top_h1_total"]
+    assert f["all2"] < -10
+    assert f["worst_error_share"] > 0.99
+    assert f["worst_extreme_statistic"] == "tw_sp_max"
+    assert d["extremes"]["tw_sp_max"]["max_abs_z_scoring"] > 100
+    # on normal scores and with trees the same feature is found, not lost
+    assert res["features"]["top_h1_total"]["ns_twin2"] > 0.5
+    assert res["features"]["top_h1_total"]["gb_twin"] > 0.9
+
+
+def test_trees_find_a_step() -> None:
+    df = frame(4000, 9)
+    rng = np.random.default_rng(10)
+    step = np.sign(df["tw_moves"].to_numpy()) + 0.05 * rng.standard_normal(4000)
+    res = gr.measure7(df.with_columns(pl.Series("top_h0_total", step)), rounds=40)
+    f = res["features"]["top_h0_total"]
+    assert f["gb_twin"] > 0.9
+    assert f["reading"] == "activity"
+    assert res["features"]["top_h1_longest"]["reading"] == "not activity"
+
+
+def test_cli_step7(tmp_path: Path) -> None:
+    data = tmp_path / "dev_twin.parquet"
+    frame(3000, 12).write_parquet(data)
+    out = tmp_path / "redundancy7.json"
+    assert gr.main(["--step7", "--rounds", "10", "--data", str(data), "--out", str(out)]) == 0
+    res = json.loads(out.read_text())
+    assert set(res["diagnosis"]) == {"fit_odd_score_even", "fit_even_score_odd"}
+    assert set(res["families"]) == set(gr.FAMILIES)
+    assert {"ns_all2", "gb_twin", "gb_all", "gb_all_ns"} <= set(res["features"]["bid_walls_total"])
