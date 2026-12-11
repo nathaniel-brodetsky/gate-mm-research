@@ -230,3 +230,6 @@ every hour; `gatebook/heldout.json` is `python -m mmlab.orderbook.gate_test --he
 features of the development rows, the out-of-sample share of its variance that the 14 plain statistics and the
 22 baselines explain, linearly and with squares and products, by feature and by family (docs/gatebook-plan.md,
 step 6; the quadratic shares failed).
+`gatebook/redundancy7.json` is `python -m mmlab.orderbook.gate_redundancy --step7`: the diagnosis of the
+failure of step 6 and the shares measured again with gradient-boosted trees and on normal scores
+(docs/gatebook-plan.md, step 7).

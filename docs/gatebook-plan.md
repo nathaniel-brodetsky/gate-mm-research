@@ -606,3 +606,49 @@ function whole.
 
     python -m mmlab.orderbook.gate_redundancy --step7 --data data/interim/gatebook/dev_twin.parquet \
         --out results/gatebook/redundancy7.json
+
+### Step 7 result (run 2026-12-11, 12acf64)
+
+**Why step 6 failed.** The quadratic design was numerically near singular (base-10 logarithm of the condition
+number of its Gram matrix 17.2 and 16.9 in the two directions), and the scoring half held values of the
+spread statistics far beyond the fitting half: in the direction fitted on even days, the largest spread of a
+window (`tw_sp_max`) reached 216.6 standard deviations on 2021-11-04 against 65.2 at most on the fitting days,
+and `tw_sp_std` 134.7 on the same day. In that direction the `all2` shares of the top-of-book features were
+−107.2 to −33.9, with 97.8% to 99.5% of their squared error in the worst 0.1% of the scoring rows; in the
+other direction they were −0.08 to 0.45, with 10% to 53% of the error in those rows. The statistic most often
+extreme in the worst rows was a spread statistic, above all `tw_sp_max` (25% to 82% of those rows for six of
+the seven top-of-book features). Read as registered: step 6 failed by extrapolating, on a few rows with
+extreme spreads, through a near-singular design; one statistic dominates but does not act alone.
+
+**Trees** (`results/gatebook/redundancy7.json` gives every feature and design). Median of each family:
+
+| Family | `gb_twin` | `gb_all` | `gb_all_ns` | `ns_all2` |
+|---|---|---|---|---|
+| Profile totals (4) | 0.178 | 0.407 | 0.405 | 0.251 |
+| Other profile features (12) | 0.227 | 0.347 | 0.341 | 0.170 |
+| Alpha H0 (2) | 0.708 | 0.733 | 0.752 | 0.670 |
+| Alpha H1 (4) | 0.864 | 0.898 | 0.849 | 0.781 |
+| Top-of-book H0 (3) | 0.931 | 0.945 | 0.907 | 0.795 |
+| Top-of-book H1 (4) | 0.871 | 0.872 | 0.877 | 0.800 |
+
+**As registered** (`gb_all`): 6 features are activity (`top_h0_total` 0.912, `top_h0_longest` 0.945,
+`top_h0_entropy` 0.972, `alpha_h0_total` 0.934, `alpha_h1_total` 0.916, `alpha_h1_count` 0.932); 5 are mostly
+activity (`top_h1_total` 0.886, `top_h1_count` 0.889, `top_h1_entropy` 0.858, `alpha_h1_entropy` 0.879,
+`alpha_h0_longest` 0.531); 18 are not activity: the 16 profile features (0.21 to 0.49) and the two longest
+H1 bars, `top_h1_longest` 0.423 and `alpha_h1_longest` 0.067.
+
+**Reading.**
+
+- Once the measure cannot extrapolate, the expectation written before step 6 holds: the H0 features of the
+  top-of-book cloud are activity (0.91 to 0.97). Their linear shares in step 6 (0.12 to 0.42) understated a
+  dependence that is not linear. The reading recorded with step 6, that most of the variance of these
+  features is not a function of plain statistics, is withdrawn.
+- The totals, counts and entropies of H1 are mostly activity too (0.86 to 0.93), in both clouds.
+- The longest H1 bar is the exception in both clouds: 0.42 for the top-of-book cloud and 0.07 for the cloud
+  of levels. This is the split reported for spin models, where H0 statistics are driven by density and the
+  longest H1 bar is not (Loftus 2026, arXiv:2603.29072).
+- The profile features share 0.21 to 0.49 of their variance with these columns. Their own twin, the total
+  variation and range of the profile, is not among them, so this is not evidence of shape.
+- What this does not show: that the part of the longest H1 bars that is not activity carries information
+  about the future. In step 3 they entered only within their groups. Testing them alone would be a new
+  registered step on data not yet read. Nothing was tested here, and steps 3 to 5 stand.
