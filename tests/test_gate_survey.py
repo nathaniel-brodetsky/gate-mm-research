@@ -202,3 +202,55 @@ def test_an_unreadable_hour_is_recorded_not_raised(tmp_path: Path) -> None:
     assert not r["good"]
     assert not list((tmp_path / "cache").rglob("*.gz"))
     assert gs.summary([r])["markets"]["BTC_USDT"]["errors"] == 1
+
+
+def test_probe_hours() -> None:
+    hs = gs.probe_hours()
+    assert len(hs) == 39
+    assert hs[0] == datetime(2021, 8, 1, tzinfo=UTC)
+    assert hs[-1] == datetime(2024, 10, 1, tzinfo=UTC)
+    assert all(h.day == 1 and h.hour == 0 for h in hs)
+    assert gs.probe_hours(datetime(2022, 3, 2, tzinfo=UTC), datetime(2022, 6, 1, tzinfo=UTC)) == [
+        datetime(2022, 4, 1, tzinfo=UTC),
+        datetime(2022, 5, 1, tzinfo=UTC),
+    ]
+    with pytest.raises(ValueError, match="reads only"):
+        gs.probe_hours(gs.START, gs.END + timedelta(days=1))
+
+
+def test_probe_summary_applies_the_entry_rule() -> None:
+    def row(market: str, month: str, good: bool, status: str = "clean") -> dict[str, object]:
+        return {"market": market, "hour": f"{month}-01T00", "good": good, "status": status, "chain": "ok"}
+
+    months = [f"2022-{m:02d}" for m in range(1, 11)]
+    rows = [row("ADA_USDT", m, m not in ("2022-01", "2022-05")) for m in months]  # 8 of 10 good
+    rows += [row("EOS_USDT", m, m >= "2022-04", "clean" if m >= "2022-04" else "missing") for m in months]
+    res = gs.probe_summary(rows)
+    ada, eos = res["markets"]["ADA_USDT"], res["markets"]["EOS_USDT"]
+    assert ada["share_good"] == 0.8
+    assert ada["enters"]
+    assert ada["first_good_month"] == "2022-02"
+    assert ada["bad_months"] == ["2022-01", "2022-05"]
+    assert eos["missing"] == 3
+    assert not eos["enters"]
+    assert res["enter"] == ["ADA_USDT"]
+    assert set(gs.STEP8).isdisjoint({"BTC_USDT", "ETH_USDT"})
+    assert len(gs.STEP8) == 9
+
+
+def test_probe_command_line(tmp_path: Path) -> None:
+    h = datetime(2022, 3, 1, 0, tzinfo=UTC)
+    m = SynthMarket("futures", seed=8)
+    t0 = int(h.timestamp())
+    rows = m.hour(t0)
+    nxt = m.hour(t0 + 3600)
+    src = write_gz(tmp_path / "h.csv.gz", rows)
+    base = archive(tmp_path / "srv", "ADA_USDT", rows, nxt, slices_from(src), h)
+    out, summ = tmp_path / "probe.csv", tmp_path / "probe.json"
+    argv = ["--probe", "--markets", "ADA_USDT", "--root", str(tmp_path / "cache"), "--out", str(out)]
+    argv += ["--summary", str(summ), "--base", base, "--start", "2022-03-01", "--end", "2022-04-01"]
+    assert gs.main(argv) == 0
+    res = json.loads(summ.read_text())
+    assert res["markets"]["ADA_USDT"]["hours"] == 1
+    assert res["enter"] == ["ADA_USDT"]
+    assert out.read_text().count("\n") == 2  # header and one hour

@@ -652,3 +652,70 @@ H1 bars, `top_h1_longest` 0.423 and `alpha_h1_longest` 0.067.
 - What this does not show: that the part of the longest H1 bars that is not activity carries information
   about the future. In step 3 they entered only within their groups. Testing them alone would be a new
   registered step on data not yet read. Nothing was tested here, and steps 3 to 5 stand.
+
+## Step 8: the longest loop on nine contracts not read before (registered 2026-12-11)
+
+Step 7 found one kind of topological feature that plain columns do not explain: the longest H1 bar, 0.42 of
+it explained in the top-of-book cloud and 0.07 in the cloud of levels. Whether the rest forecasts anything
+can be asked only of data not yet read, and the held-out months of BTC_USDT and ETH_USDT are spent. Step 8
+asks it of other contracts of the same archive and window. It has three parts, each registered here and run
+and recorded in commits of its own: a probe of the archive (8a), a dataset (8b) and one test, H-008 (8c).
+All their rules are fixed now, before any book of these contracts is read; only the windows depend on the
+probe, by the rule below.
+
+**Contracts.** The B-001 contracts other than BTCUSDT and ETHUSDT, as Gate USDT perpetuals: ADA_USDT,
+BCH_USDT, EOS_USDT, ETC_USDT, LINK_USDT, LTC_USDT, TRX_USDT, XLM_USDT and XRP_USDT. They are the contracts
+for which the 5-minute Binance bars that the baselines and the labels need are already built
+(`data/processed/B001_5m`, 2020-01 to 2025-12). None is in U-001 or U-002. No Gate order book of any of them
+has been read in this repository; their Gate trades of June 2025 were counted for the activity table of
+D-003, and their Binance bars and bookDepth bands were read by earlier tracks.
+
+**8a, the probe.** The first hour (00:00 UTC) of every month from 2021-08 to 2024-10, 39 a contract and
+351 in all, is replayed and checked against its slices as in step 1 (`gate_survey --probe`). A contract
+enters if at least 80% of its probe hours are good. Its window starts on the first day of its first good
+probe month and ends on 2024-10-11, where step 1 found the archive to break; nothing after that day is
+read. The probe reads no trade, label or feature.
+
+**8b, the dataset.** For each contract that enters, one hour a UTC day is drawn within its window (seed
+20261232; a day's hour depends on the seed and the day alone, so it is the same for every contract) and
+built as in steps 2 and 4 (`gate_dataset --twin`), with the contract's Binance bars. Each drawn hour is
+checked as in step 2 and gives rows only if it is good. The market column `eth` becomes one indicator per
+contract, all but the first in alphabetical order.
+
+**8c, H-008.** The longest H1 bars of the top-of-book cloud and of the cloud of levels add to plain
+statistics in forecasting the short-horizon targets of these contracts.
+
+- Cells: the 13 candidates of step 3 (`dir_10`, `fill_bid_10`, `fill_ask_10`, `vol_10`, `spread_10`,
+  `dir_60`, `fill_bid_60`, `fill_ask_60`, `spread_60`, `fill_bid_300`, `fill_ask_300`, `vol_300`,
+  `spread_300`).
+- Models: the baselines are the 36 columns of step 4 with the contract indicators in place of `eth`; the
+  topology model adds `top_h1_longest` and `alpha_h1_longest`. A row lacking any column of the larger model,
+  or its label, is left out of the cell for both. The model and the choice of its penalty are those of
+  step 3.
+- Walk-forward by calendar quarter from 2022-Q3 to 2024-Q4 (which ends on 2024-10-11), contracts pooled:
+  each quarter is forecast by models fitted on every earlier row whose label horizon ends before the quarter
+  starts.
+- Gain: the mean log-loss gain of the topology model over the baselines, with an interval from 2,000
+  resamples of whole UTC days (seed 20261233) at 1 − 0.05/13.
+- **Decision.** H-008 is confirmed in a cell if its gain is at least 0.005 nats and its interval lies above
+  zero, and confirmed if it is confirmed in at least one cell.
+- Reported, not deciding: each of the two features added alone; the gain by contract and by quarter; the
+  gain in thirds of the contracts ranked by their median relative spread (`spread_bps`) over the drawn hours
+  of the first month of their window, the widest third standing for the thinnest books (sizes are in
+  contracts, whose value differs between contracts, so depth is not compared); the gain on stress days and on
+  the others, a stress day being one of the 10% of UTC days from 2022-07-01 to 2024-10-11 with the largest
+  realised variance of BTCUSDT (the sum of squared 5-minute log returns of its Binance bars); the AUC of the
+  binary cells; the smallest gain each cell could detect with 80% power.
+
+**Reading, fixed now.** Confirmed: in these books the longest loop carries information about the next
+seconds to minutes beyond plain statistics of the same series, in the cells confirmed, and it is reported as
+the first evidence here of a shape beyond activity. Not confirmed: the longest loop is not activity (step 7)
+but does not forecast these targets either, and the map of steps 6 and 7 stands for this archive. A gain in
+one third or on stress days that the pooled test does not confirm is a direction for later work, not a
+result. Steps 1 to 7 do not change.
+
+Unit tests check that the probe takes the first hour of every month of the window, applies the entry rule
+and runs from the command line.
+
+    python -m mmlab.orderbook.gate_survey --probe --root data/raw/gate --out results/gatebook/probe8.csv \
+        --summary results/gatebook/probe8.json --workers 6

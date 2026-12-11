@@ -16,9 +16,15 @@ An hour is good if it is clean and complete and, in at least 95% of its slices, 
 side agree and the best size of each side agrees. Files are deleted after use unless --keep is given. The
 survey reads no hour before 2021-08-01 or from 2024-11-01 on, and no trade, label or feature.
 
+Step 8 (`--probe`) checks, the same way, the first hour (00:00 UTC) of every month instead of a drawn hour
+a day, for the nine contracts of step 8 (`STEP8`). A contract enters step 8 if at least 80% of its probe
+hours are good (`PROBE_GOOD`).
+
 Usage:
     python -m mmlab.orderbook.gate_survey --markets BTC_USDT,ETH_USDT --root data/raw/gate \\
         --out results/gatebook/survey.csv --summary results/gatebook/survey.json --workers 6
+    python -m mmlab.orderbook.gate_survey --probe --root data/raw/gate --out results/gatebook/probe8.csv \\
+        --summary results/gatebook/probe8.json --workers 6
 """
 
 from __future__ import annotations
@@ -53,6 +59,19 @@ SEED = 20261225
 LEVELS = 10
 AGREE = 0.95
 BAD_RUN = 5  # consecutive bad drawn days that mark a break
+# step 8: the B-001 contracts other than BTC and ETH, none of whose Gate books had been read
+STEP8 = (
+    "ADA_USDT",
+    "BCH_USDT",
+    "EOS_USDT",
+    "ETC_USDT",
+    "LINK_USDT",
+    "LTC_USDT",
+    "TRX_USDT",
+    "XLM_USDT",
+    "XRP_USDT",
+)
+PROBE_GOOD = 0.8  # share of good probe hours a contract needs to enter step 8
 
 
 @dataclass(slots=True)
@@ -90,6 +109,45 @@ def sample_hours(start: datetime = START, end: datetime = END, seed: int = SEED)
         if start <= h and h + timedelta(hours=1) <= end:
             out.append(h)
         day += timedelta(days=1)
+    return out
+
+
+def probe_hours(start: datetime = START, end: datetime = END) -> list[datetime]:
+    """The first hour (00:00 UTC) of every month that begins in [start, end)."""
+    if start < START or end > END or start >= end:
+        raise ValueError(f"the survey reads only [{START:%Y-%m-%d}, {END:%Y-%m-%d})")
+    out = []
+    m = start.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    while m < end:
+        if m >= start:
+            out.append(m)
+        m = (m + timedelta(days=32)).replace(day=1)
+    return out
+
+
+def probe_summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Per contract: probe hours, good, missing and error hours, the share good, the first good month and
+    whether the contract enters step 8 (a share of at least PROBE_GOOD)."""
+    out: dict[str, Any] = {
+        "rule": {"agree": AGREE, "complete_s": TRUNCATED_S, "enter": PROBE_GOOD},
+        "markets": {},
+    }
+    for market in sorted({r["market"] for r in rows}):
+        rs = sorted((r for r in rows if r["market"] == market), key=lambda r: r["hour"])
+        n_good = sum(bool(r["good"]) for r in rs)
+        share = n_good / len(rs)
+        out["markets"][market] = {
+            "hours": len(rs),
+            "good": n_good,
+            "missing": sum(r["status"] == "missing" for r in rs),
+            "errors": sum(r["status"] == "error" for r in rs),
+            "chained": sum(r["chain"] == "ok" for r in rs),
+            "share_good": round(share, 4),
+            "first_good_month": next((r["hour"][:7] for r in rs if r["good"]), None),
+            "enters": share >= PROBE_GOOD,
+            "bad_months": [r["hour"][:7] for r in rs if not r["good"]],
+        }
+    out["enter"] = [m for m, v in out["markets"].items() if v["enters"]]
     return out
 
 
@@ -326,7 +384,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         description="Quality survey of Gate USDT-perpetual order books, 2021-08 to 2024-10."
     )
-    p.add_argument("--markets", required=True)
+    p.add_argument("--markets", help="comma-separated (default: STEP8 with --probe)")
     p.add_argument("--root", required=True, help="cache folder for the hourly files, emptied as it goes")
     p.add_argument("--out", required=True)
     p.add_argument("--summary", required=True)
@@ -335,13 +393,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--keep", action="store_true")
     p.add_argument("--start", default=f"{START:%Y-%m-%d}", help="first day, for a short trial run")
     p.add_argument("--end", default=f"{END:%Y-%m-%d}", help="day after the last")
+    p.add_argument("--probe", action="store_true", help="step 8: the first hour of every month")
     a = p.parse_args(argv)
     start = datetime.strptime(a.start, "%Y-%m-%d").replace(tzinfo=UTC)
     end = datetime.strptime(a.end, "%Y-%m-%d").replace(tzinfo=UTC)
+    if a.markets:
+        markets = a.markets.split(",")
+    elif a.probe:
+        markets = list(STEP8)
+    else:
+        p.error("--markets is required without --probe")
     rows = survey(
-        a.markets.split(","),
+        markets,
         Path(a.root),
-        sample_hours(start, end),
+        probe_hours(start, end) if a.probe else sample_hours(start, end),
         base=a.base,
         workers=a.workers,
         keep=a.keep,
@@ -353,6 +418,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         w = csv.DictWriter(fh, fieldnames=[f.name for f in fields(HourQuality)])
         w.writeheader()
         w.writerows(rows)
+    if a.probe:
+        pres = probe_summary(rows)
+        Path(a.summary).write_text(json.dumps(pres, indent=1) + "\n")
+        for m, v in pres["markets"].items():
+            print(
+                f"{m}: {v['good']}/{v['hours']} good ({v['share_good']:.0%}), {v['missing']} missing,"
+                f" {v['errors']} errors, {v['chained']} chained; first good {v['first_good_month']};"
+                f" {'enters' if v['enters'] else 'does not enter'}; bad: {' '.join(v['bad_months']) or '-'}"
+            )
+        print(f"enter step 8: {', '.join(pres['enter']) or 'none'}")
+        return 0
     res = summary(rows)
     Path(a.summary).write_text(json.dumps(res, indent=1) + "\n")
     for m, v in res["markets"].items():
