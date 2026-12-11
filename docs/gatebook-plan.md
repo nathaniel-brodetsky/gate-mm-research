@@ -456,3 +456,58 @@ missing and no error: 235,739 rows, all of them forecast. The test took 36 minut
 
 Topology of the book, here, measured activity that plain statistics measure as well or better. It matches
 the earlier tracks on price series and on Binance's depth bands, where topology added nothing usable either.
+
+## Step 6: what the topology measured (registered 2026-12-11, after the track closed)
+
+Added at the owner's request after the track closed, to measure rather than infer the reading of step 4
+that the topology of the book measured activity. It is descriptive: it fits no forecast, tests no hypothesis
+and reads no held-out row. It uses the development rows of step 4 as built
+(data/interim/gatebook/dev_twin.parquet) and nothing at or after 2023-09-01.
+
+**What is measured.** For each of the 29 topological features, the share of its variance that plain columns
+explain out of sample (R^2):
+
+- `twin`: the 14 plain statistics of the top-of-book cloud (step 4), linear;
+- `twin2`: the same with their squares and pairwise products, 119 terms;
+- `all`: the 22 baselines and the 14 statistics, linear;
+- `all2`: the 22 baselines, linear, and the 14 statistics with their squares and products, 141 terms.
+
+Each is an ordinary least-squares fit with an intercept on columns standardised on the fitting rows, fitted
+on the rows of odd UTC days and scored on the rows of even ones, and the reverse; the share is the mean of
+the two. A row lacking any of these columns is left out. The features are grouped into six families, each
+summarised by its median: profile totals (walls and holes totals, 4), the other profile features (12), alpha
+H0 (2), alpha H1 (4), top-of-book H0 (3) and top-of-book H1 (4).
+
+**Known before the run.**
+
+- By a known identity for functions on an interval (Biswas et al. 2023, doi:10.1007/s41468-023-00126-9),
+  the walls total plus the holes total of a profile equals its total variation less its range: a plain
+  statistic of the profile that is not among these columns. A low share for a profile feature therefore does
+  not mean shape; its own twin is missing here.
+- The H0 bars of the top-of-book cloud are the edge lengths of a minimum spanning tree. They were computed
+  with SciPy's `minimum_spanning_tree` on the dense distance matrix, which reads a zero distance as no edge:
+  a repeated state is joined to a nearest different state, not at zero. `top_h0_total` and
+  `top_h0_entropy` are measured as computed; the longest edge is the same either way.
+- The 14 statistics describe the top-of-book series only. For the profile and the alpha complex the shares
+  measure what those features share with the activity of the top of the book and with the baselines, not a
+  twin of their own.
+
+**Reading, fixed now**, on `all2`:
+
+- a share of at least 0.9: the feature is activity in these data; plain columns carry it almost whole;
+- a share below 0.5: at least half of its variance is not activity as these columns describe it, and a
+  quadratic map of them does not recover it. If such a feature is an H1 feature of the top-of-book cloud or
+  of the levels, it is a candidate for a new registered forecasting test on data not yet read; these rows
+  can suggest it, not confirm it;
+- between the two: mostly activity.
+
+Expected, written before the run: the top-of-book H0 features at 0.9 or more, the H1 features lower. A study
+of spin models found the same split between density and topology (Loftus 2026, arXiv:2603.29072). Whatever
+comes out, nothing is tested and nothing in steps 3 to 5 changes.
+
+Unit tests check that a feature built linearly from the statistics is found whole, that a quadratic one is
+found only with the squares and products, that noise is found at about zero, that rows with a missing column
+are left out and that no row at or after the first held-out instant is read.
+
+    python -m mmlab.orderbook.gate_redundancy --data data/interim/gatebook/dev_twin.parquet \
+        --out results/gatebook/redundancy.json
