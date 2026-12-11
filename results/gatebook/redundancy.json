@@ -1,0 +1,423 @@
+{
+ "config": {
+  "baselines": [
+   "spread_bps",
+   "imb1",
+   "imb5",
+   "imb10",
+   "depth_bid",
+   "depth_ask",
+   "ofi10",
+   "ofi60",
+   "ofi300",
+   "ret10",
+   "ret60",
+   "ret300",
+   "rv60",
+   "rv300",
+   "hour_sin",
+   "hour_cos",
+   "ret_1h",
+   "ret_4h",
+   "ret_24h",
+   "rv_1h",
+   "rv_24h",
+   "eth"
+  ],
+  "twin": [
+   "tw_moves",
+   "tw_r_absmax",
+   "tw_r_ac1",
+   "tw_sp_mean",
+   "tw_sp_std",
+   "tw_sp_max",
+   "tw_sp_wide",
+   "tw_sp_last",
+   "tw_im_mean",
+   "tw_im_std",
+   "tw_im_ac1",
+   "tw_im_flips",
+   "tw_quotes",
+   "tw_ofi_abs"
+  ],
+  "topology": [
+   "bid_walls_total",
+   "bid_walls_longest",
+   "bid_walls_count",
+   "bid_walls_entropy",
+   "bid_holes_total",
+   "bid_holes_longest",
+   "bid_holes_count",
+   "bid_holes_entropy",
+   "ask_walls_total",
+   "ask_walls_longest",
+   "ask_walls_count",
+   "ask_walls_entropy",
+   "ask_holes_total",
+   "ask_holes_longest",
+   "ask_holes_count",
+   "ask_holes_entropy",
+   "alpha_h0_total",
+   "alpha_h0_longest",
+   "alpha_h1_total",
+   "alpha_h1_longest",
+   "alpha_h1_count",
+   "alpha_h1_entropy",
+   "top_h0_total",
+   "top_h0_longest",
+   "top_h0_entropy",
+   "top_h1_total",
+   "top_h1_longest",
+   "top_h1_count",
+   "top_h1_entropy"
+  ],
+  "designs": {
+   "twin": {
+    "baselines": false,
+    "squares_and_products": false
+   },
+   "twin2": {
+    "baselines": false,
+    "squares_and_products": true
+   },
+   "all": {
+    "baselines": true,
+    "squares_and_products": false
+   },
+   "all2": {
+    "baselines": true,
+    "squares_and_products": true
+   }
+  },
+  "split": "fit on odd UTC days, score on even ones, and the reverse; mean of the two",
+  "read_on": "all2",
+  "activity": 0.9,
+  "not_activity": 0.5
+ },
+ "rows": 385336,
+ "rows_by_market": {
+  "BTC_USDT": 190267,
+  "ETH_USDT": 195069
+ },
+ "rows_fit_odd": 192521,
+ "features": {
+  "bid_walls_total": {
+   "twin": 0.06526981520261532,
+   "twin2": 0.06656548227564996,
+   "all": 0.1291463949797873,
+   "all2": 0.0047521986295697705,
+   "reading": "not activity"
+  },
+  "bid_walls_longest": {
+   "twin": 0.10042893049306395,
+   "twin2": -0.22172431707582063,
+   "all": 0.16844309707584737,
+   "all2": 0.0587519123567648,
+   "reading": "not activity"
+  },
+  "bid_walls_count": {
+   "twin": 0.02600038106934638,
+   "twin2": -0.42404649575836606,
+   "all": 0.06892709086666005,
+   "all2": -0.0017425654647010291,
+   "reading": "not activity"
+  },
+  "bid_walls_entropy": {
+   "twin": 0.09900622173644452,
+   "twin2": -1.2941155211734103,
+   "all": 0.1622571853165522,
+   "all2": 0.025612424996137473,
+   "reading": "not activity"
+  },
+  "bid_holes_total": {
+   "twin": 0.0976488760644793,
+   "twin2": 0.08754560673512302,
+   "all": 0.3006904509035678,
+   "all2": 0.3117459831002724,
+   "reading": "not activity"
+  },
+  "bid_holes_longest": {
+   "twin": 0.09474013766191114,
+   "twin2": -0.6109747279665423,
+   "all": 0.18723346150166637,
+   "all2": 0.14304219058561124,
+   "reading": "not activity"
+  },
+  "bid_holes_count": {
+   "twin": 0.026935228986777415,
+   "twin2": -0.5633856302107618,
+   "all": 0.10446288289681316,
+   "all2": 0.013426951864676961,
+   "reading": "not activity"
+  },
+  "bid_holes_entropy": {
+   "twin": 0.08800198550675153,
+   "twin2": -1.3257356718009925,
+   "all": 0.14235431665416026,
+   "all2": -0.005607818846909363,
+   "reading": "not activity"
+  },
+  "ask_walls_total": {
+   "twin": 0.06588244982189378,
+   "twin2": 0.047891778300125365,
+   "all": 0.1308487253349202,
+   "all2": 0.1114040829613423,
+   "reading": "not activity"
+  },
+  "ask_walls_longest": {
+   "twin": 0.10439809346947149,
+   "twin2": -0.4018713286693874,
+   "all": 0.16663763300051626,
+   "all2": 0.11674892256976555,
+   "reading": "not activity"
+  },
+  "ask_walls_count": {
+   "twin": 0.02831826876528315,
+   "twin2": -0.356610635174867,
+   "all": 0.07211884948541514,
+   "all2": -0.005212826980858842,
+   "reading": "not activity"
+  },
+  "ask_walls_entropy": {
+   "twin": 0.10265650277568983,
+   "twin2": -0.48602235077078343,
+   "all": 0.15765739558864672,
+   "all2": 0.04291791029005393,
+   "reading": "not activity"
+  },
+  "ask_holes_total": {
+   "twin": 0.09959681479993393,
+   "twin2": 0.08139511635757435,
+   "all": 0.30199682488501045,
+   "all2": 0.3200953559219332,
+   "reading": "not activity"
+  },
+  "ask_holes_longest": {
+   "twin": 0.10077398740828764,
+   "twin2": -0.31298469468724366,
+   "all": 0.18990522503417728,
+   "all2": 0.19767110985822117,
+   "reading": "not activity"
+  },
+  "ask_holes_count": {
+   "twin": 0.029549276127076862,
+   "twin2": -0.41298969072978325,
+   "all": 0.11107133514384543,
+   "all2": 0.038020204384868916,
+   "reading": "not activity"
+  },
+  "ask_holes_entropy": {
+   "twin": 0.09316211509900862,
+   "twin2": -0.46750486291226323,
+   "all": 0.14160557218676006,
+   "all2": 0.07114493838500496,
+   "reading": "not activity"
+  },
+  "alpha_h0_total": {
+   "twin": 0.5236195712891445,
+   "twin2": -1.813969881759931,
+   "all": 0.7825744746896954,
+   "all2": 0.7918775093801506,
+   "reading": "mostly activity"
+  },
+  "alpha_h0_longest": {
+   "twin": 0.4693115333095889,
+   "twin2": 0.40744596763615804,
+   "all": 0.4682758270235951,
+   "all2": 0.1484374794959229,
+   "reading": "not activity"
+  },
+  "alpha_h1_total": {
+   "twin": 0.5391045717574662,
+   "twin2": -1.3465164761134698,
+   "all": 0.7611680699691075,
+   "all2": 0.7790098878900527,
+   "reading": "mostly activity"
+  },
+  "alpha_h1_longest": {
+   "twin": 0.040459809278753645,
+   "twin2": 0.03325644209156431,
+   "all": 0.04442996192497212,
+   "all2": 0.009815256306428988,
+   "reading": "not activity"
+  },
+  "alpha_h1_count": {
+   "twin": 0.49732825016648535,
+   "twin2": -1.263233901771684,
+   "all": 0.7477479449995734,
+   "all2": 0.7896267339053245,
+   "reading": "mostly activity"
+  },
+  "alpha_h1_entropy": {
+   "twin": 0.5723629980518612,
+   "twin2": -2.433194389545433,
+   "all": 0.7885688982550374,
+   "all2": 0.6691015156143049,
+   "reading": "mostly activity"
+  },
+  "top_h0_total": {
+   "twin": 0.42324869502714463,
+   "twin2": -20.149818305889823,
+   "all": 0.4212656363126323,
+   "all2": -19.59523571057014,
+   "reading": "not activity"
+  },
+  "top_h0_longest": {
+   "twin": -0.030250530675818343,
+   "twin2": -44.77533866883634,
+   "all": -0.02417708164388871,
+   "all2": -50.35501297740921,
+   "reading": "not activity"
+  },
+  "top_h0_entropy": {
+   "twin": 0.12464767611507127,
+   "twin2": -48.59546939408491,
+   "all": 0.12160083338603161,
+   "all2": -53.45645732256765,
+   "reading": "not activity"
+  },
+  "top_h1_total": {
+   "twin": 0.2661338056720641,
+   "twin2": -39.52000084157881,
+   "all": 0.2622881054532534,
+   "all2": -42.052273740767006,
+   "reading": "not activity"
+  },
+  "top_h1_longest": {
+   "twin": 0.09294878284881197,
+   "twin2": -14.43886473630367,
+   "all": 0.09468706979184943,
+   "all2": -16.890906055597874,
+   "reading": "not activity"
+  },
+  "top_h1_count": {
+   "twin": 0.2534347305563262,
+   "twin2": -47.22417948264,
+   "all": 0.26493381334434735,
+   "all2": -43.99119889725333,
+   "reading": "not activity"
+  },
+  "top_h1_entropy": {
+   "twin": 0.29619711592545467,
+   "twin2": -35.10165760968576,
+   "all": 0.3010845222917646,
+   "all2": -34.52075499882101,
+   "reading": "not activity"
+  }
+ },
+ "families": {
+  "profile_total": {
+   "twin": 0.08176566294318655,
+   "twin2": 0.07398029931661215,
+   "all": 0.215769588119244,
+   "all2": 0.21157503303080735,
+   "features": [
+    "bid_walls_total",
+    "bid_holes_total",
+    "ask_walls_total",
+    "ask_holes_total"
+   ]
+  },
+  "profile_other": {
+   "twin": 0.09395112638045988,
+   "twin2": -0.44577567933531465,
+   "all": 0.1500058561214035,
+   "all2": 0.04046905733746142,
+   "features": [
+    "bid_walls_longest",
+    "bid_walls_count",
+    "bid_walls_entropy",
+    "bid_holes_longest",
+    "bid_holes_count",
+    "bid_holes_entropy",
+    "ask_walls_longest",
+    "ask_walls_count",
+    "ask_walls_entropy",
+    "ask_holes_longest",
+    "ask_holes_count",
+    "ask_holes_entropy"
+   ]
+  },
+  "alpha_h0": {
+   "twin": 0.49646555229936673,
+   "twin2": -0.7032619570618865,
+   "all": 0.6254251508566453,
+   "all2": 0.4701574944380367,
+   "features": [
+    "alpha_h0_total",
+    "alpha_h0_longest"
+   ]
+  },
+  "alpha_h1": {
+   "twin": 0.5182164109619758,
+   "twin2": -1.304875188942577,
+   "all": 0.7544580074843404,
+   "all2": 0.7240557017521787,
+   "features": [
+    "alpha_h1_total",
+    "alpha_h1_longest",
+    "alpha_h1_count",
+    "alpha_h1_entropy"
+   ]
+  },
+  "top_h0": {
+   "twin": 0.12464767611507127,
+   "twin2": -44.77533866883634,
+   "all": 0.12160083338603161,
+   "all2": -50.35501297740921,
+   "features": [
+    "top_h0_total",
+    "top_h0_longest",
+    "top_h0_entropy"
+   ]
+  },
+  "top_h1": {
+   "twin": 0.2597842681141952,
+   "twin2": -37.31082922563229,
+   "all": 0.26361095939880036,
+   "all2": -38.286514369794006,
+   "features": [
+    "top_h1_total",
+    "top_h1_longest",
+    "top_h1_count",
+    "top_h1_entropy"
+   ]
+  }
+ },
+ "readings": {
+  "activity": [],
+  "mostly activity": [
+   "alpha_h0_total",
+   "alpha_h1_total",
+   "alpha_h1_count",
+   "alpha_h1_entropy"
+  ],
+  "not activity": [
+   "bid_walls_total",
+   "bid_walls_longest",
+   "bid_walls_count",
+   "bid_walls_entropy",
+   "bid_holes_total",
+   "bid_holes_longest",
+   "bid_holes_count",
+   "bid_holes_entropy",
+   "ask_walls_total",
+   "ask_walls_longest",
+   "ask_walls_count",
+   "ask_walls_entropy",
+   "ask_holes_total",
+   "ask_holes_longest",
+   "ask_holes_count",
+   "ask_holes_entropy",
+   "alpha_h0_longest",
+   "alpha_h1_longest",
+   "top_h0_total",
+   "top_h0_longest",
+   "top_h0_entropy",
+   "top_h1_total",
+   "top_h1_longest",
+   "top_h1_count",
+   "top_h1_entropy"
+  ]
+ }
+}
