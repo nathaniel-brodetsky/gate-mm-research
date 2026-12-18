@@ -1,6 +1,9 @@
 # Where the width of the spectrum comes from, and the golden cascade, on 5-minute bars (pre-registration)
 
-Status: registered 2026-12-18, before any statistic of this step was computed on a price.
+Status: registered 2026-12-18 (49b7ea3), before any statistic of this step was computed on a price; run
+2026-12-19 (106912c). Order in time, nonlinear structure and heavy tails each widen the spectrum in both
+periods; the distribution is the main source; the golden cascade is rejected by the rule, on the spread of
+the windows and not on their centre.
 
 ## Question
 
@@ -97,6 +100,64 @@ distinguishable.
 
     python -m mmlab.mftda.sources data/processed/B001_5m --out results/mftda/sources.json
 
-## Result
+## Result (run 2026-12-19, 106912c)
 
-Not run yet.
+`results/mftda/sources.json`. Exploration: 234 windows on 25 calendar windows, 11 contracts. Confirmation:
+120 windows on 12 calendar windows, 10 contracts (EOSUSDT has no whole window after 2023) [бэктест].
+
+| | Exploration 2020 to 2023 | Confirmation 2024 to 2025 |
+|---|---|---|
+| Median width: real | 0.473 | 0.490 |
+| shuffle | 0.368 | 0.391 |
+| iaaft | 0.364 | 0.406 |
+| gauss | 0.191 | 0.207 |
+| T: real - shuffle | +0.101 (+0.083 to +0.126) | +0.081 (+0.058 to +0.146) |
+| N: real - iaaft | +0.118 (+0.094 to +0.136) | +0.080 (+0.045 to +0.136) |
+| H: real - gauss | +0.267 (+0.238 to +0.321) | +0.273 (+0.221 to +0.380) |
+| Distribution part: median(shuffle) - mean(noise) | +0.277 | +0.299 |
+| Order part minus distribution part | -0.160 (-0.213 to -0.122) | -0.198 (-0.329 to -0.095) |
+| Shuffled windows above the noise's 97.5% | 0.987 | 1.000 |
+| `gauss` inside the band of p = 0.5 / 0.55 / golden / 0.70 | 0.256 / 0.397 / 0.795 / 0.526 | 0.183 / 0.258 / 0.725 / 0.592 |
+| `real` inside the bands as drawn (reported) | 0.000 / 0.000 / 0.261 / 0.628 | 0.000 / 0.000 / 0.275 / 0.492 |
+
+Synthetic references under the Gaussian map, mean and 2.5% to 97.5% band, 200 windows each [синтетика]:
+noise 0.092 (0.027 to 0.154), p = 0.55 0.117 (0.048 to 0.176), golden 0.201 (0.121 to 0.268), p = 0.70
+0.311 (0.186 to 0.404).
+
+**Sources.**
+
+- **T, N and H stand**: each interval is above 0 in both periods.
+- **The distribution is the main source**, against the expectation written above. A shuffled window,
+  which keeps nothing but the values, already has a width of 0.37 to 0.39 where noise of the same length
+  has 0.09, and 99% to 100% of the shuffled windows lie above the noise. Order in time adds 0.08 to 0.10 on
+  top. The interval of the difference of the two parts is below 0 in both periods.
+- The surrogate that keeps the linear correlations is no wider than the shuffle (0.364 against 0.368,
+  0.406 against 0.391): what order adds is nonlinear, the organisation of volatility, not autocorrelation
+  of returns.
+- With the tails removed and the order kept (`gauss`) the width is 0.19 to 0.21, about twice the noise.
+  This is the part that does not depend on the distribution of values.
+
+Read with the literature: on these bars, at this length, both schools describe a part of the picture. Most
+of the measured width is produced by the heavy tails of a finite window, as the shuffling tests say; the
+part that survives the removal of the tails is real, is due to order in time, and is smaller.
+
+**The golden cascade: rejected by the rule.** G1 fails in both periods: 79.5% and 72.5% of the Gaussianised
+windows lie inside the golden band, where the rule asks for 80%. G2 fails as well (52.6% and 59.2% inside
+the band of p = 0.70). The exploration share misses the bar by two windows in 234 (186 inside, 188 needed); the confirmation share
+misses it clearly.
+
+**An observation, not registered, and not a result.** The rejection comes from the spread of the windows,
+not from where they sit. The median Gaussianised width is 0.191 and 0.207; the golden cascade's mean is
+0.201. The median of every contract lies inside the golden band in both periods (0.164 to 0.222 in the
+exploration years, 0.176 to 0.234 in the confirmation years). But single windows scatter more than
+windows of one fixed cascade do: a quarter to a fifth of them also fit plain noise and more than half fit
+p = 0.70. What this does and does not say:
+
+- It says the typical width of the tail-free series is near 0.20 at this length, the same in both periods.
+- It does not say the series is a cascade: any process with that width passes (cascade-plan.md), a
+  multifractal random walk with a suitable intermittency included.
+- It does not single out 0.618: the references are three shares far apart, and a width of 0.19 to 0.21
+  lies between those of p = 0.55 and p = 0.70 for a range of shares that this step did not measure.
+- It was seen after the run. To become a claim it needs a rule written first and data not read yet: an
+  estimate of the share with an interval, on a fine grid of shares, on another market or on bars after
+  2026-12-01.
