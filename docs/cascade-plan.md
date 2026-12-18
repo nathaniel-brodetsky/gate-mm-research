@@ -1,6 +1,7 @@
 # MF-DFA on binomial cascades: the passport (pre-registration)
 
-Status: registered 2026-12-18, before the first run of `mmlab.mftda.cascades`.
+Status: registered 2026-12-18 (20cae47), before the first run of `mmlab.mftda.cascades`; run 2026-12-18
+(12a6733). The width meets A and B at 16,384 steps only, and overshoots the known value (C fails).
 
 ## Question
 
@@ -80,6 +81,38 @@ these estimators.
 
     python -m mmlab.mftda.cascades --out results/mftda/cascade_passport.json
 
-## Result
+## Result (run 2026-12-18, 12a6733)
 
-Not run yet.
+`results/mftda/cascade_passport.json`; 200 windows per process and length [синтетика].
+
+| Steps | Statistic | A: golden above the noise's 97.5% | B: p = 0.55 inside the golden band | B: p = 0.70 inside | Golden mean | Known value |
+|---|---|---|---|---|---|---|
+| 1,024 | width | 0.515 | 0.775 | 0.325 | 0.350 | 0.188 |
+| 1,024 | spread | 0.635 | 0.935 | 0.400 | 0.075 | 0.044 |
+| 4,096 | width | 0.885 | 0.415 | 0.080 | 0.316 | 0.188 |
+| 4,096 | spread | 0.870 | 0.790 | 0.095 | 0.064 | 0.044 |
+| 16,384 | width | 1.000 | 0.045 | 0.000 | 0.292 | 0.188 |
+| 16,384 | spread | 0.950 | 0.590 | 0.015 | 0.061 | 0.044 |
+
+- **Width (Delta alpha): A and B hold at 16,384 steps, C fails.** Every golden window lies above the noise,
+  and 4.5% of the p = 0.55 windows and none of the p = 0.70 windows fall inside the golden band. The mean,
+  0.292, is 55% above the known 0.188 (allowed: 25%). The minimal window is 16,384 steps: at 4,096 the
+  width detects the cascade (0.885) but 41.5% of the p = 0.55 windows pass for golden.
+- **Spread (h(0.5) - h(5)): A holds, B and C fail.** At 16,384 steps 59% of the p = 0.55 windows fall inside
+  the golden band. It has no minimal window among the tested lengths.
+- **D holds.** At 4,096 steps the mean h(2) is 0.303, 0.500 and 0.695 for H = 0.3, 0.5 and 0.7.
+- **The overshoot is finite-size bias, and it does not vanish at these lengths.** Noise itself (p = 0.5,
+  known width 0) averages 0.173, 0.119 and 0.096 at the three lengths, and the golden cascade 0.350, 0.316
+  and 0.292. The excess of the golden mean over the noise mean (0.177, 0.197, 0.196) is close to the known
+  0.188; this was not a registered statistic and is reported as an observation only.
+
+**What this means.**
+
+- The golden-cascade question may be asked of real series with the width, on windows of 16,384 steps or
+  more, and only by comparing a series with synthetic cascades of the same length run through the same
+  estimator. Comparing an estimate with the formula would be wrong by half.
+- It may not be asked on windows of 4,096 steps or fewer: there the estimator cannot tell 0.618 from 0.55.
+- The spread adds nothing to the width and is dropped.
+- A match of a real series with the golden band would still not show a cascade: the band is 0.187 to 0.393
+  wide at 16,384 steps, and any process with a width in that range falls inside. The test can reject the
+  golden cascade; it cannot confirm it against processes that are not cascades.
