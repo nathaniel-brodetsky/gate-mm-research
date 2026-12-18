@@ -1,0 +1,3404 @@
+{
+ "config": {
+  "window": 16384,
+  "per_reference": 200,
+  "boots": 2000,
+  "seed": 20261220,
+  "contracts": [
+   "ADAUSDT",
+   "BCHUSDT",
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ],
+  "periods": {
+   "explore": [
+    1577836800000,
+    1704067200000
+   ],
+   "confirm": [
+    1704067200000,
+    1767225600000
+   ]
+  }
+ },
+ "references": {
+  "p50": {
+   "mean": 0.09160199500167775,
+   "sd": 0.033841286217557054,
+   "q025": 0.026694682157960104,
+   "median": 0.09431997128368286,
+   "q975": 0.15420798884342357
+  },
+  "p55": {
+   "mean": 0.1173054406419298,
+   "sd": 0.03468575806815722,
+   "q025": 0.04827502589032124,
+   "median": 0.12186626271477974,
+   "q975": 0.17604504578331515
+  },
+  "golden": {
+   "mean": 0.20064994718430462,
+   "sd": 0.04086561853339482,
+   "q025": 0.12140995865585581,
+   "median": 0.199792510726448,
+   "q975": 0.2677040593803257
+  },
+  "p70": {
+   "mean": 0.31140022236705767,
+   "sd": 0.05246471792019825,
+   "q025": 0.18594260760162296,
+   "median": 0.3162116162804718,
+   "q975": 0.4043382480900386
+  }
+ },
+ "references_as_drawn": {
+  "p50": {
+   "mean": 0.09171036634735664,
+   "sd": 0.03395416012541224,
+   "q025": 0.028607726833713945,
+   "median": 0.09508958792437394,
+   "q975": 0.1544417942660074
+  },
+  "p55": {
+   "mean": 0.1309992990017617,
+   "sd": 0.036170891308021945,
+   "q025": 0.058297639231883004,
+   "median": 0.13568630020524752,
+   "q975": 0.19319197488852086
+  },
+  "golden": {
+   "mean": 0.3009722783592923,
+   "sd": 0.04952834246973774,
+   "q025": 0.2093501978545062,
+   "median": 0.3055802757218955,
+   "q975": 0.3916104719643853
+  },
+  "p70": {
+   "mean": 0.5779028336413448,
+   "sd": 0.08060684377454783,
+   "q025": 0.4245176217123621,
+   "median": 0.5774453272596892,
+   "q975": 0.7362882496681177
+  }
+ },
+ "results": {
+  "explore": {
+   "windows": 234,
+   "calendar_windows": 25,
+   "contracts": 11,
+   "medians": {
+    "real": 0.47262768744421374,
+    "shuffle": 0.3683816407174977,
+    "iaaft": 0.3641521772542774,
+    "gauss": 0.19075061299643248
+   },
+   "differences": {
+    "temporal": {
+     "median": 0.10137136218522375,
+     "lo": 0.0830096438298421,
+     "hi": 0.1263514478465803
+    },
+    "nonlinear": {
+     "median": 0.11754797740070011,
+     "lo": 0.09437443114951871,
+     "hi": 0.13616163006889126
+    },
+    "tails": {
+     "median": 0.2669138662634738,
+     "lo": 0.23844924719970417,
+     "hi": 0.32079925099947726
+    },
+    "order_minus_distribution": {
+     "median": -0.1596656366779624,
+     "lo": -0.2134141436184786,
+     "hi": -0.12168333432819645
+    }
+   },
+   "distribution_part": 0.2767796457158199,
+   "shuffle_above_noise": 0.9871794871794872,
+   "gauss_inside": {
+    "p50": 0.2564102564102564,
+    "p55": 0.3974358974358974,
+    "golden": 0.7948717948717948,
+    "p70": 0.5256410256410257
+   },
+   "real_inside_raw": {
+    "p50": 0.0,
+    "p55": 0.0,
+    "golden": 0.2606837606837607,
+    "p70": 0.6282051282051282
+   }
+  },
+  "confirm": {
+   "windows": 120,
+   "calendar_windows": 12,
+   "contracts": 10,
+   "medians": {
+    "real": 0.4901234673662061,
+    "shuffle": 0.39071125774561033,
+    "iaaft": 0.4060827890074613,
+    "gauss": 0.20659594757283894
+   },
+   "differences": {
+    "temporal": {
+     "median": 0.0806455017154658,
+     "lo": 0.05781363421955632,
+     "hi": 0.14575755842535193
+    },
+    "nonlinear": {
+     "median": 0.07996644780204387,
+     "lo": 0.04532230634283296,
+     "hi": 0.13605712348155183
+    },
+    "tails": {
+     "median": 0.2732944435246748,
+     "lo": 0.22071573149336737,
+     "hi": 0.3797064010756042
+    },
+    "order_minus_distribution": {
+     "median": -0.1977565025883562,
+     "lo": -0.3294466426464124,
+     "hi": -0.09545374913527216
+    }
+   },
+   "distribution_part": 0.29910926274393257,
+   "shuffle_above_noise": 1.0,
+   "gauss_inside": {
+    "p50": 0.18333333333333332,
+    "p55": 0.25833333333333336,
+    "golden": 0.725,
+    "p70": 0.5916666666666667
+   },
+   "real_inside_raw": {
+    "p50": 0.0,
+    "p55": 0.0,
+    "golden": 0.275,
+    "p70": 0.49166666666666664
+   }
+  }
+ },
+ "decision": {
+  "temporal": {
+   "explore": true,
+   "confirm": true,
+   "stands": true
+  },
+  "nonlinear": {
+   "explore": true,
+   "confirm": true,
+   "stands": true
+  },
+  "tails": {
+   "explore": true,
+   "confirm": true,
+   "stands": true
+  },
+  "main_source": "distribution",
+  "golden": {
+   "G1": {
+    "explore": false,
+    "confirm": false
+   },
+   "G2": {
+    "explore": false,
+    "confirm": false
+   },
+   "verdict": "rejected"
+  }
+ },
+ "rows": [
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.6971387730249765,
+   "shuffle": 0.4682335111889899,
+   "iaaft": 0.5277612687816158,
+   "gauss": 0.29857887457577514
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.460050321976919,
+   "shuffle": 0.4222013413859753,
+   "iaaft": 0.3562042563127934,
+   "gauss": 0.16701888587302083
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.47329087236859557,
+   "shuffle": 0.3802849771991794,
+   "iaaft": 0.3959726093554834,
+   "gauss": 0.22687857828697866
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.3741818443082705,
+   "shuffle": 0.22442956643031842,
+   "iaaft": 0.23533013702280758,
+   "gauss": 0.16783059375982523
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.44337663294058527,
+   "shuffle": 0.45300117266787066,
+   "iaaft": 0.35496938308858605,
+   "gauss": 0.18696915685684612
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.5007755344934199,
+   "shuffle": 0.25444946699383153,
+   "iaaft": 0.19386789760461176,
+   "gauss": 0.33005944814863963
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.46805622034046634,
+   "shuffle": 0.25757504590931135,
+   "iaaft": 0.3317645935196858,
+   "gauss": 0.27577455812772
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.658060103352166,
+   "shuffle": 0.4411665354267571,
+   "iaaft": 0.4479320627809831,
+   "gauss": 0.25227106274209854
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.3780344764815382,
+   "shuffle": 0.1171484082482015,
+   "iaaft": 0.1788915536628113,
+   "gauss": 0.2643603753510564
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.5529352469902878,
+   "shuffle": 0.49910362341493797,
+   "iaaft": 0.46668939687360067,
+   "gauss": 0.2249234242364011
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.5185511764153273,
+   "shuffle": 0.48318170547329253,
+   "iaaft": 0.3783707549809374,
+   "gauss": 0.14706154007260497
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.5462233283778279,
+   "shuffle": 0.3308344637451939,
+   "iaaft": 0.39148805902978623,
+   "gauss": 0.21886293139057278
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 13,
+   "real": 0.45911523050270975,
+   "shuffle": 0.35538456454973333,
+   "iaaft": 0.23318439549167125,
+   "gauss": 0.15004635829936563
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 14,
+   "real": 0.2755459845002115,
+   "shuffle": 0.1413654103815385,
+   "iaaft": 0.1872477527241463,
+   "gauss": 0.21800815553537967
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.33532215469986726,
+   "shuffle": 0.31182398060889716,
+   "iaaft": 0.23365200212366632,
+   "gauss": 0.11051622210104228
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.3231607291051184,
+   "shuffle": 0.22926678254647648,
+   "iaaft": 0.24942849598607575,
+   "gauss": 0.15171520049048337
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.3509918955622344,
+   "shuffle": 0.2066288465972832,
+   "iaaft": 0.2756483174698827,
+   "gauss": 0.19716451383944245
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.37553622627849736,
+   "shuffle": 0.3084153344808971,
+   "iaaft": 0.2565060719055303,
+   "gauss": 0.17254703777687386
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.5802312255751572,
+   "shuffle": 0.5213500844744638,
+   "iaaft": 0.4529448016224462,
+   "gauss": 0.18696983786455035
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.316807492048653,
+   "shuffle": 0.18018932561037593,
+   "iaaft": 0.17105484707979746,
+   "gauss": 0.1706800033338165
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.4000102461995192,
+   "shuffle": 0.365544612604783,
+   "iaaft": 0.42020361833109066,
+   "gauss": 0.09418508882001286
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.5301297035673289,
+   "shuffle": 0.5402094224059978,
+   "iaaft": 0.6207919741560763,
+   "gauss": 0.0740548825446945
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.575621664641498,
+   "shuffle": 0.5927688319168681,
+   "iaaft": 0.5430821174566304,
+   "gauss": 0.2039044139874704
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.5296719908012206,
+   "shuffle": 0.5400718541779392,
+   "iaaft": 0.4312189648037401,
+   "gauss": 0.28045505129005077
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.5761075410628773,
+   "shuffle": 0.5390192502149708,
+   "iaaft": 0.576624557362113,
+   "gauss": 0.1582596441377635
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.47194545643987895,
+   "shuffle": 0.39318262019571515,
+   "iaaft": 0.46589305219187915,
+   "gauss": 0.2137867928119066
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.3765193503538149,
+   "shuffle": 0.23563962083617995,
+   "iaaft": 0.1302111765168752,
+   "gauss": 0.2203715511526121
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.0697204922403616,
+   "shuffle": 0.22159043843458637,
+   "iaaft": 0.30018652231760345,
+   "gauss": 0.7284426626848619
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.4763467000843893,
+   "shuffle": 0.6223713208998356,
+   "iaaft": 0.42842448346703654,
+   "gauss": 0.18709666205469855
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.5211140403977381,
+   "shuffle": 0.4045120818313206,
+   "iaaft": 0.4402555835794435,
+   "gauss": 0.23651607425293908
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.29997923962043327,
+   "shuffle": 0.23430629321436358,
+   "iaaft": 0.2006873935925182,
+   "gauss": 0.15446119039058726
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.31379756788287483,
+   "shuffle": 0.20663352889994124,
+   "iaaft": 0.12493771713364166,
+   "gauss": 0.2240469297851604
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.3962228868608755,
+   "shuffle": 0.39016693585595896,
+   "iaaft": 0.40719834574439306,
+   "gauss": 0.18531553842808157
+  },
+  {
+   "contract": "ADAUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.9231439748481329,
+   "shuffle": 0.6777871781994809,
+   "iaaft": 0.629126199860681,
+   "gauss": 0.20932031778708104
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 0,
+   "real": 0.5107031227701333,
+   "shuffle": 0.2744822162016598,
+   "iaaft": 0.28975650042719314,
+   "gauss": 0.28190780071544497
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.5232056490667067,
+   "shuffle": 0.44078842043263866,
+   "iaaft": 0.4736717470280236,
+   "gauss": 0.18130534603035042
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.6720234065094015,
+   "shuffle": 0.5597374908789652,
+   "iaaft": 0.569132041944654,
+   "gauss": 0.23717504642199372
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.8083423190092497,
+   "shuffle": 0.6783800466813786,
+   "iaaft": 0.6191304984873003,
+   "gauss": 0.23497104593130103
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.5440800032568517,
+   "shuffle": 0.3360120358027141,
+   "iaaft": 0.430396278300069,
+   "gauss": 0.22951563713323386
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.4197010969927564,
+   "shuffle": 0.306227451403263,
+   "iaaft": 0.2977431202146623,
+   "gauss": 0.2430018861726715
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.4541363314112814,
+   "shuffle": 0.24346849787661418,
+   "iaaft": 0.23217128288299826,
+   "gauss": 0.30869468624268714
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.5947477905404804,
+   "shuffle": 0.4111564685938067,
+   "iaaft": 0.4540798036098792,
+   "gauss": 0.3365890126730451
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.648147800566628,
+   "shuffle": 0.4515593989946367,
+   "iaaft": 0.44101502013333926,
+   "gauss": 0.1746418179161675
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.3060766867849829,
+   "shuffle": 0.18163058072504734,
+   "iaaft": 0.14482988442602673,
+   "gauss": 0.17875102458647407
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.6104297337468376,
+   "shuffle": 0.4516456469619754,
+   "iaaft": 0.4935187994760446,
+   "gauss": 0.22250059301299174
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.46275469146351167,
+   "shuffle": 0.405935393029506,
+   "iaaft": 0.3887028268136512,
+   "gauss": 0.15612210546198257
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.7243899036892669,
+   "shuffle": 0.647143126329752,
+   "iaaft": 0.6350101329897072,
+   "gauss": 0.2149303556973221
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 13,
+   "real": 0.42980882348764804,
+   "shuffle": 0.2450283759495293,
+   "iaaft": 0.22906925218330043,
+   "gauss": 0.18988273616941398
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 14,
+   "real": 0.21851350622228272,
+   "shuffle": 0.2441151626873317,
+   "iaaft": 0.2914561794316599,
+   "gauss": 0.1108490526418322
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.43266663387602544,
+   "shuffle": 0.24237455975118216,
+   "iaaft": 0.2513320252328497,
+   "gauss": 0.17261795394687574
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.3422351286759284,
+   "shuffle": 0.26584347054873003,
+   "iaaft": 0.24338173328663193,
+   "gauss": 0.1536861167321517
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.3647064864440588,
+   "shuffle": 0.20571686787084142,
+   "iaaft": 0.22186415619636857,
+   "gauss": 0.20695237459932248
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.39782826765070944,
+   "shuffle": 0.33244691101955937,
+   "iaaft": 0.3544398815642482,
+   "gauss": 0.16277734873766425
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.6106225368087146,
+   "shuffle": 0.3994699018608685,
+   "iaaft": 0.3986689246685525,
+   "gauss": 0.26363845870824965
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.37206202075649775,
+   "shuffle": 0.18786198170199242,
+   "iaaft": 0.24027411615812322,
+   "gauss": 0.20957332209816726
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.43921477530917974,
+   "shuffle": 0.4667088702750888,
+   "iaaft": 0.5441468546296875,
+   "gauss": 0.17000272045133547
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.5402180370133708,
+   "shuffle": 0.48009231868143276,
+   "iaaft": 0.468049236805659,
+   "gauss": 0.19588992697550522
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.6005429370291444,
+   "shuffle": 0.6607867802039963,
+   "iaaft": 0.6379469939447396,
+   "gauss": 0.19765763833566874
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.5235862984759178,
+   "shuffle": 0.3157650957127305,
+   "iaaft": 0.44051844562516074,
+   "gauss": 0.2889361774211515
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.5691451982545633,
+   "shuffle": 0.5180101290236168,
+   "iaaft": 0.5563611009557458,
+   "gauss": 0.2679492583121661
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.3969389365770388,
+   "shuffle": 0.3147050665924571,
+   "iaaft": 0.25990727214570897,
+   "gauss": 0.19595103924119073
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.5300942440949727,
+   "shuffle": 0.4700417896633655,
+   "iaaft": 0.4510198053091796,
+   "gauss": 0.17247310043811503
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.4159674757587295,
+   "shuffle": 0.3533871738369472,
+   "iaaft": 0.3458868721586692,
+   "gauss": 0.1495642123375347
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.3280651718131624,
+   "shuffle": 0.2891429314398448,
+   "iaaft": 0.21346071815164191,
+   "gauss": 0.13193924674345348
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.334238503702956,
+   "shuffle": 0.3264950966978808,
+   "iaaft": 0.29278952872617126,
+   "gauss": 0.8299115929999368
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.5663786944293846,
+   "shuffle": 0.5532168986979451,
+   "iaaft": 0.5595659632092402,
+   "gauss": 0.2732955836771185
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.42843165385249904,
+   "shuffle": 0.3700843047280622,
+   "iaaft": 0.42424657023453505,
+   "gauss": 0.17773188501110515
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.2907292050125396,
+   "shuffle": 0.29095567803724,
+   "iaaft": 0.2365205140667357,
+   "gauss": 0.12494244293628398
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.4379174592650421,
+   "shuffle": 0.3269164324913856,
+   "iaaft": 0.3330195626354746,
+   "gauss": 0.17491003553163909
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.37950727359680503,
+   "shuffle": 0.2831825964369423,
+   "iaaft": 0.33466995097485364,
+   "gauss": 0.1293657264751089
+  },
+  {
+   "contract": "BCHUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.8721587039282583,
+   "shuffle": 0.6790214313498532,
+   "iaaft": 0.6411385520129377,
+   "gauss": 0.23396155781040928
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 0,
+   "real": 0.6116376354829025,
+   "shuffle": 0.42486282194446545,
+   "iaaft": 0.2978546052059663,
+   "gauss": 0.2777528309145467
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.5997228008599998,
+   "shuffle": 0.47712231650308845,
+   "iaaft": 0.45220025212106485,
+   "gauss": 0.19338024487747263
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.5558118075774401,
+   "shuffle": 0.5157481450205059,
+   "iaaft": 0.5727460575672032,
+   "gauss": 0.16666888270571678
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.661097686877901,
+   "shuffle": 0.6070324597516669,
+   "iaaft": 0.6158890861226006,
+   "gauss": 0.13983854116720162
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.45707034944450475,
+   "shuffle": 0.4059126332308447,
+   "iaaft": 0.35524450893023585,
+   "gauss": 0.10344874214447253
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.3679153237839896,
+   "shuffle": 0.31673518422035163,
+   "iaaft": 0.286935572921593,
+   "gauss": 0.18380372342926354
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.4400500229618236,
+   "shuffle": 0.18013302258635555,
+   "iaaft": 0.24849021605581467,
+   "gauss": 0.2362403471779766
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.5002813534385344,
+   "shuffle": 0.21773903021979724,
+   "iaaft": 0.25358326497883676,
+   "gauss": 0.27988246225690094
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.5407384495342644,
+   "shuffle": 0.3614263230586763,
+   "iaaft": 0.4085438652402862,
+   "gauss": 0.19381681387509886
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.3482651649135904,
+   "shuffle": 0.22506218745689677,
+   "iaaft": 0.24837541549819964,
+   "gauss": 0.1957968187668513
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.46714503834735166,
+   "shuffle": 0.48926149255805274,
+   "iaaft": 0.4923416081144065,
+   "gauss": 0.1739799481691322
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.39468896219706506,
+   "shuffle": 0.29652909465241817,
+   "iaaft": 0.33088502343912607,
+   "gauss": 0.14908508552570532
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.4561101892254047,
+   "shuffle": 0.38592080062898937,
+   "iaaft": 0.3697457804805404,
+   "gauss": 0.14226498324852366
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 13,
+   "real": 0.34786485631588704,
+   "shuffle": 0.30948313312844045,
+   "iaaft": 0.2602457237423259,
+   "gauss": 0.11612508743615546
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 14,
+   "real": 0.4159154107841725,
+   "shuffle": 0.30780653474969744,
+   "iaaft": 0.37069580222858467,
+   "gauss": 0.14709235904065654
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.393528670556722,
+   "shuffle": 0.34709780717713246,
+   "iaaft": 0.2869929385832579,
+   "gauss": 0.12948898236878348
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.4036062808443297,
+   "shuffle": 0.4648729436446142,
+   "iaaft": 0.27544708055815237,
+   "gauss": 0.13618942497959718
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.3025804257632454,
+   "shuffle": 0.29193326989269064,
+   "iaaft": 0.34248221824689495,
+   "gauss": 0.10907890840998591
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.379683810342595,
+   "shuffle": 0.3332946186174579,
+   "iaaft": 0.375128376311181,
+   "gauss": 0.07620676291876022
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.539478063693086,
+   "shuffle": 0.49328312744203817,
+   "iaaft": 0.40215094055214884,
+   "gauss": 0.16431216984458819
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.3922502029220607,
+   "shuffle": 0.25768323720079533,
+   "iaaft": 0.16790246842298995,
+   "gauss": 0.14905319349166546
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.5714438020415757,
+   "shuffle": 0.314759029503326,
+   "iaaft": 0.2821676938282258,
+   "gauss": 0.1826706754589036
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.41800308866604263,
+   "shuffle": 0.33323309022297476,
+   "iaaft": 0.3773036170673587,
+   "gauss": 0.15396046571635602
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.7409193035344521,
+   "shuffle": 0.5797591974015928,
+   "iaaft": 0.6652570946869876,
+   "gauss": 0.3048791624200875
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 3.3868655802665497,
+   "shuffle": 0.5441237321659051,
+   "iaaft": 0.4960722601318831,
+   "gauss": 0.8110513965835311
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.6064484619432984,
+   "shuffle": 0.5505498699337191,
+   "iaaft": 0.5359650057346033,
+   "gauss": 0.20494229794759722
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.5558582052814975,
+   "shuffle": 0.451406564464212,
+   "iaaft": 0.3921545625889331,
+   "gauss": 0.2341871084584064
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.3167130777193865,
+   "shuffle": 0.23660417562507008,
+   "iaaft": 0.23009401225679293,
+   "gauss": 0.14580628415550279
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.6087579203830902,
+   "shuffle": 0.3436167981450571,
+   "iaaft": 0.27993545473286496,
+   "gauss": 0.3345125105765536
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.40398636947482314,
+   "shuffle": 0.3459050660871914,
+   "iaaft": 0.3144828623789715,
+   "gauss": 0.21139444723839862
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.5734970157942803,
+   "shuffle": 0.47004412601542045,
+   "iaaft": 0.379368763173902,
+   "gauss": 0.8451594228436508
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.5327920365530292,
+   "shuffle": 0.24527590874683014,
+   "iaaft": 0.18349420229382107,
+   "gauss": 0.23375036901630786
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.36096842912436644,
+   "shuffle": 0.24120683510546925,
+   "iaaft": 0.22726369786495204,
+   "gauss": 0.19042938575739554
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.3167334089053575,
+   "shuffle": 0.2589197746858012,
+   "iaaft": 0.2725017804482277,
+   "gauss": 0.14596713807311845
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.4495019159443032,
+   "shuffle": 0.38882113548119124,
+   "iaaft": 0.41453155118065776,
+   "gauss": 0.30354316074973187
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.4646774655689494,
+   "shuffle": 0.23994259740853696,
+   "iaaft": 0.3264739453205052,
+   "gauss": 0.24421493321536647
+  },
+  {
+   "contract": "BTCUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.8381935151730625,
+   "shuffle": 0.5800216000788954,
+   "iaaft": 0.5848029769799877,
+   "gauss": 0.3055385683712064
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.5498169057314118,
+   "shuffle": 0.42420704205865345,
+   "iaaft": 0.42282538044820295,
+   "gauss": 0.19722383942167054
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.512826506300647,
+   "shuffle": 0.4228651684317575,
+   "iaaft": 0.44514289815635943,
+   "gauss": 0.18984243955453062
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.6815322018760271,
+   "shuffle": 0.3685177132089499,
+   "iaaft": 0.39911760197402457,
+   "gauss": 0.4184537182150294
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.5869595846910058,
+   "shuffle": 0.42038246006902935,
+   "iaaft": 0.39798414847840835,
+   "gauss": 0.19837225226747246
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.39647821937791394,
+   "shuffle": 0.23660567130350785,
+   "iaaft": 0.19600624422262714,
+   "gauss": 0.24854286202643094
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.4895176751145114,
+   "shuffle": 0.4038935400603454,
+   "iaaft": 0.40816743708712844,
+   "gauss": 0.23810598005894446
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.521610779638155,
+   "shuffle": 0.4110294774223098,
+   "iaaft": 0.38917051948515424,
+   "gauss": 0.17089623982466118
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.5883480856784974,
+   "shuffle": 0.4984299329916724,
+   "iaaft": 0.5157106126474623,
+   "gauss": 0.23611844521980085
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 13,
+   "real": 0.44199271796970185,
+   "shuffle": 0.2705281071975978,
+   "iaaft": 0.20321856181290499,
+   "gauss": 0.21013863693215762
+  },
+  {
+   "contract": "EOSUSDT",
+   "period": "explore",
+   "window": 14,
+   "real": 0.4572572496671259,
+   "shuffle": 0.3508996979903767,
+   "iaaft": 0.3161545109179136,
+   "gauss": 0.1636878286255692
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.5254951014099852,
+   "shuffle": 0.430051412973806,
+   "iaaft": 0.5028512668115391,
+   "gauss": 0.252037288744299
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.5867485961916913,
+   "shuffle": 0.5097412269128212,
+   "iaaft": 0.4425603600200382,
+   "gauss": 0.16283024048827288
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.6544824113208222,
+   "shuffle": 0.6061765836847057,
+   "iaaft": 0.5093473314748477,
+   "gauss": 0.13492134580575876
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.6124441854660152,
+   "shuffle": 0.655659653735199,
+   "iaaft": 0.6357248474481565,
+   "gauss": 0.1792456343103963
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.5333584911478092,
+   "shuffle": 0.5169767575697195,
+   "iaaft": 0.41596135361319364,
+   "gauss": 0.2409187624622975
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.4638940190889933,
+   "shuffle": 0.34117939597404723,
+   "iaaft": 0.27828180533205726,
+   "gauss": 0.2776872026909869
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.6007210808076089,
+   "shuffle": 0.4401555368104051,
+   "iaaft": 0.3923984236016562,
+   "gauss": 0.38020147538754356
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.550763383415305,
+   "shuffle": 0.31558327841986666,
+   "iaaft": 0.3361588927279293,
+   "gauss": 0.22318039683205204
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.3072744763296027,
+   "shuffle": 0.17934183667451942,
+   "iaaft": 0.16136739104831666,
+   "gauss": 0.16562721004080294
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.584830836410686,
+   "shuffle": 0.44720473461487864,
+   "iaaft": 0.4775598591449175,
+   "gauss": 0.17898283903494727
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.5354595075235933,
+   "shuffle": 0.47397482894297804,
+   "iaaft": 0.4778942504333775,
+   "gauss": 0.17194597897442887
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.6525479982645606,
+   "shuffle": 0.5667329562491724,
+   "iaaft": 0.46371957841108413,
+   "gauss": 0.17229646320615788
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 13,
+   "real": 0.4019579155262196,
+   "shuffle": 0.12291679157698576,
+   "iaaft": 0.1716152221922882,
+   "gauss": 0.12631926187349785
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 14,
+   "real": 0.3638669671376098,
+   "shuffle": 0.37958221813934,
+   "iaaft": 0.27954489709213637,
+   "gauss": 0.23798185703657726
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.4036346061267597,
+   "shuffle": 0.24463910879289408,
+   "iaaft": 0.27575855287592077,
+   "gauss": 0.13722372946454464
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.3220595449537067,
+   "shuffle": 0.2673011430686334,
+   "iaaft": 0.1666789155893582,
+   "gauss": 0.2099579289209561
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.37446535187580254,
+   "shuffle": 0.39405750211180357,
+   "iaaft": 0.3874952571490087,
+   "gauss": 0.18600914081031594
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.377883126749633,
+   "shuffle": 0.2600755643865815,
+   "iaaft": 0.3107480941463503,
+   "gauss": 0.14546697253206453
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.48492586577149455,
+   "shuffle": 0.40593914071575044,
+   "iaaft": 0.490831799937282,
+   "gauss": 0.21592413270841582
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.380713995989328,
+   "shuffle": 0.26350063206441954,
+   "iaaft": 0.21460980512737815,
+   "gauss": 0.19050401077110113
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.4719645025198319,
+   "shuffle": 0.3699736748928659,
+   "iaaft": 0.3973349229637154,
+   "gauss": 0.1933350719888849
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.6175584717871863,
+   "shuffle": 0.6456197515356911,
+   "iaaft": 0.7104008749410272,
+   "gauss": 0.0549000839805901
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.7361781093148108,
+   "shuffle": 0.6389045435649767,
+   "iaaft": 0.6876349294429315,
+   "gauss": 0.20954610469124058
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.38708668952925396,
+   "shuffle": 0.39274047488984976,
+   "iaaft": 0.5032503866862251,
+   "gauss": 0.18417632071769474
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.3392458830445779,
+   "shuffle": 0.48371155501782903,
+   "iaaft": 0.43336225835541575,
+   "gauss": 0.0813781051855621
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.4812360780390019,
+   "shuffle": 0.41358521492412725,
+   "iaaft": 0.4587394768572981,
+   "gauss": 0.2076830885510068
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.589941655234042,
+   "shuffle": 0.5802242357266981,
+   "iaaft": 0.6118737565536763,
+   "gauss": 0.18798015802523027
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.4604147293462568,
+   "shuffle": 0.36278553680457404,
+   "iaaft": 0.4079981396146206,
+   "gauss": 0.185620989637437
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.4119036248744563,
+   "shuffle": 0.3307215235378411,
+   "iaaft": 0.3376681347251027,
+   "gauss": 0.20552042201394194
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.2074495782841135,
+   "shuffle": 0.3363702107411113,
+   "iaaft": 0.3132526431628073,
+   "gauss": 0.7667082601134674
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.48725208004677545,
+   "shuffle": 0.3912555796352617,
+   "iaaft": 0.529729964315468,
+   "gauss": 0.22870413650594723
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.5435496622591975,
+   "shuffle": 0.2855987730839553,
+   "iaaft": 0.39967984692360004,
+   "gauss": 0.22543220606418202
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.2845005035160435,
+   "shuffle": 0.2091859157525684,
+   "iaaft": 0.22901902128270724,
+   "gauss": 0.13186068913526872
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.28682829000189325,
+   "shuffle": 0.24755142283305376,
+   "iaaft": 0.26232563911410245,
+   "gauss": 0.1553668477032577
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.3589329099581937,
+   "shuffle": 0.30086309760967445,
+   "iaaft": 0.18753021773273781,
+   "gauss": 0.2519764303368144
+  },
+  {
+   "contract": "ETCUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.8325083164130023,
+   "shuffle": 0.6298140898734925,
+   "iaaft": 0.7299331596743246,
+   "gauss": 0.28698543058691617
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 0,
+   "real": 0.4710037773280087,
+   "shuffle": 0.28689230563959955,
+   "iaaft": 0.2185541658583683,
+   "gauss": 0.25090293558107835
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.5985173882122756,
+   "shuffle": 0.41908140560989326,
+   "iaaft": 0.474045769176053,
+   "gauss": 0.19457120517104443
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.5662543796804187,
+   "shuffle": 0.5425828335335598,
+   "iaaft": 0.44975238825064445,
+   "gauss": 0.17447004034091695
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.6783909286106022,
+   "shuffle": 0.5086119287508943,
+   "iaaft": 0.5227566079642098,
+   "gauss": 0.21014802481606254
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.36536848645057507,
+   "shuffle": 0.3050879813694083,
+   "iaaft": 0.3154830820809178,
+   "gauss": 0.1085776217662866
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.48140590041459386,
+   "shuffle": 0.3361740801914179,
+   "iaaft": 0.2898859814849304,
+   "gauss": 0.25478278374529295
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.46234424389630413,
+   "shuffle": 0.2567761977292631,
+   "iaaft": 0.26168994219972386,
+   "gauss": 0.28559189727873413
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.39351397124121723,
+   "shuffle": 0.21475357779698445,
+   "iaaft": 0.22682778515680257,
+   "gauss": 0.23985616210809946
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.527394815524065,
+   "shuffle": 0.5150044304917285,
+   "iaaft": 0.5088950115422528,
+   "gauss": 0.11547016437621105
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.3445092434195973,
+   "shuffle": 0.23656088183320012,
+   "iaaft": 0.19433840059173857,
+   "gauss": 0.1921651743195123
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.5241487687831154,
+   "shuffle": 0.4896752087770331,
+   "iaaft": 0.4641370318344391,
+   "gauss": 0.20281863338626427
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.3213071889622148,
+   "shuffle": 0.29575116915920696,
+   "iaaft": 0.287373939340849,
+   "gauss": 0.11304932664337386
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.47130207856682826,
+   "shuffle": 0.2746503928229276,
+   "iaaft": 0.31308754672961214,
+   "gauss": 0.22484196527221623
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 13,
+   "real": 0.3672703136259048,
+   "shuffle": 0.19996645490089437,
+   "iaaft": 0.20451425672023937,
+   "gauss": 0.14035883547840733
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 14,
+   "real": 0.30563972657562233,
+   "shuffle": 0.25114752895531933,
+   "iaaft": 0.24980272139801163,
+   "gauss": 0.15770683027296872
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.4484837568288167,
+   "shuffle": 0.302166784554464,
+   "iaaft": 0.30295496661698085,
+   "gauss": 0.22352420041550736
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.31417063905764797,
+   "shuffle": 0.28541667700958606,
+   "iaaft": 0.25265355479566654,
+   "gauss": 0.12193726182542575
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.28811871088353946,
+   "shuffle": 0.25727151473084287,
+   "iaaft": 0.17896890615387195,
+   "gauss": 0.12303369581441093
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.4533870583526749,
+   "shuffle": 0.37298252815989774,
+   "iaaft": 0.3227345204314733,
+   "gauss": 0.19888419983227434
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.5995670160866831,
+   "shuffle": 0.5235389458528985,
+   "iaaft": 0.4904291981819153,
+   "gauss": 0.1895677711611825
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.40039336674032255,
+   "shuffle": 0.39254833247475873,
+   "iaaft": 0.32031302943294926,
+   "gauss": 0.1744754832755533
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.41087064744404356,
+   "shuffle": 0.486421774157483,
+   "iaaft": 0.3848798961530897,
+   "gauss": 0.07407438878103201
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.36634586439915706,
+   "shuffle": 0.3921455228356383,
+   "iaaft": 0.33810990073253544,
+   "gauss": 0.11667191630494123
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.765136608058635,
+   "shuffle": 0.6747556267097436,
+   "iaaft": 0.6257018048705864,
+   "gauss": 0.22692424613928686
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.3764356027374163,
+   "shuffle": 0.3272878457274673,
+   "iaaft": 0.3405786457457032,
+   "gauss": 0.14405265632423214
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.5785165397124598,
+   "shuffle": 0.5866354418863243,
+   "iaaft": 0.5673450980402719,
+   "gauss": 0.19435351730253836
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.5145318364293139,
+   "shuffle": 0.5239997046004614,
+   "iaaft": 0.5382991019952813,
+   "gauss": 0.18661766713506145
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.37731045072176883,
+   "shuffle": 0.43977126090977237,
+   "iaaft": 0.38820168941883537,
+   "gauss": 0.11506999306590582
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.4113269667933155,
+   "shuffle": 0.5278626845064096,
+   "iaaft": 0.4567078206942845,
+   "gauss": 0.1360559430829813
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.4367301276533757,
+   "shuffle": 0.2852178495103419,
+   "iaaft": 0.3170955139302576,
+   "gauss": 0.20311797498773965
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.200563827680546,
+   "shuffle": 0.19989521788405673,
+   "iaaft": 0.1783570658380198,
+   "gauss": 0.8090530368773914
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.37447873966003864,
+   "shuffle": 0.4641024121027486,
+   "iaaft": 0.40496723227052955,
+   "gauss": 0.20539920034188586
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.5839647766165864,
+   "shuffle": 0.38722796073721355,
+   "iaaft": 0.46858034067539456,
+   "gauss": 0.1871270785740713
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.2684476828841875,
+   "shuffle": 0.29924512516071,
+   "iaaft": 0.20829672369966823,
+   "gauss": 0.08325234071532872
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.41055761616724373,
+   "shuffle": 0.4157647014286423,
+   "iaaft": 0.3432564361042092,
+   "gauss": 0.22518113679097151
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.2864635983825843,
+   "shuffle": 0.21004342379242735,
+   "iaaft": 0.14239015317478,
+   "gauss": 0.15262165130015415
+  },
+  {
+   "contract": "ETHUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.6784463801943325,
+   "shuffle": 0.5348660333436746,
+   "iaaft": 0.49419801121955387,
+   "gauss": 0.20077537014682023
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.5925253194079597,
+   "shuffle": 0.47905829592628657,
+   "iaaft": 0.46522322524011894,
+   "gauss": 0.25164906414894483
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.5466981051971327,
+   "shuffle": 0.38370687997653286,
+   "iaaft": 0.37716531813431264,
+   "gauss": 0.2529070392835622
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.5590332162184994,
+   "shuffle": 0.3682455682260455,
+   "iaaft": 0.40346569214346184,
+   "gauss": 0.2628072450279504
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.48595896948442174,
+   "shuffle": 0.3099578468150923,
+   "iaaft": 0.3626617486356525,
+   "gauss": 0.22697148783449372
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.5163655581483908,
+   "shuffle": 0.288777747354394,
+   "iaaft": 0.28889260754744495,
+   "gauss": 0.26065052360815355
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.5660660304479186,
+   "shuffle": 0.26748700801407743,
+   "iaaft": 0.26734619437495377,
+   "gauss": 0.2855739610247494
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.5344855205284856,
+   "shuffle": 0.3713186475845298,
+   "iaaft": 0.40530492315244016,
+   "gauss": 0.27419436630298377
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.50328478513047,
+   "shuffle": 0.3403708817608382,
+   "iaaft": 0.40204238727485664,
+   "gauss": 0.15420258335442405
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.26532008682879105,
+   "shuffle": 0.20313123683784307,
+   "iaaft": 0.1890807667589205,
+   "gauss": 0.18672215481917687
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.571182764842668,
+   "shuffle": 0.48486024744714573,
+   "iaaft": 0.43936672010159117,
+   "gauss": 0.21942480704434453
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.4262606714634134,
+   "shuffle": 0.3231178024500889,
+   "iaaft": 0.31457438376397695,
+   "gauss": 0.17433630003443978
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.6086285189193095,
+   "shuffle": 0.46463677109973656,
+   "iaaft": 0.4223580295250817,
+   "gauss": 0.26847446724183777
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 13,
+   "real": 0.3348938377943147,
+   "shuffle": 0.2091095719928362,
+   "iaaft": 0.2134952752756909,
+   "gauss": 0.12285837752353057
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 14,
+   "real": 0.32416421147744967,
+   "shuffle": 0.2389812433018179,
+   "iaaft": 0.1935573232514154,
+   "gauss": 0.18479017692268918
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.31955514627934445,
+   "shuffle": 0.2589190849081384,
+   "iaaft": 0.25041411253720836,
+   "gauss": 0.1350251933796658
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.2946421077270851,
+   "shuffle": 0.22022601332565683,
+   "iaaft": 0.17480681164707312,
+   "gauss": 0.10277219194674436
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.317151400406374,
+   "shuffle": 0.21426675884020896,
+   "iaaft": 0.17273444672340044,
+   "gauss": 0.2146125446256799
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.3724637714316801,
+   "shuffle": 0.3474536923223579,
+   "iaaft": 0.3759387737026385,
+   "gauss": 0.12138792387436181
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.5062939875164347,
+   "shuffle": 0.3452727411642902,
+   "iaaft": 0.4765699931309122,
+   "gauss": 0.21134022566408017
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.363816195619441,
+   "shuffle": 0.16964645359011254,
+   "iaaft": 0.20182972146784794,
+   "gauss": 0.2241876783805019
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.32095424365509273,
+   "shuffle": 0.39872206654751885,
+   "iaaft": 0.35381112352730826,
+   "gauss": 0.10058129729110155
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.6195824723202529,
+   "shuffle": 0.5583859085389187,
+   "iaaft": 0.645646749803704,
+   "gauss": 0.16819441919749623
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.678887587550484,
+   "shuffle": 0.5239371593226749,
+   "iaaft": 0.5035719509053873,
+   "gauss": 0.232128857343753
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.25913368939616754,
+   "shuffle": 0.22364611109322818,
+   "iaaft": 0.2648845006298588,
+   "gauss": 0.1617113892754607
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.6262234617199905,
+   "shuffle": 0.5480004039550975,
+   "iaaft": 0.5741342369553797,
+   "gauss": 0.1813561318188861
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.4825764854120136,
+   "shuffle": 0.3202847051932596,
+   "iaaft": 0.46438050177156565,
+   "gauss": 0.23489649183825456
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.49299485468563675,
+   "shuffle": 0.35177400179044716,
+   "iaaft": 0.4732425882613597,
+   "gauss": 0.1815447457233299
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.3872658101350823,
+   "shuffle": 0.39290587840801616,
+   "iaaft": 0.5178430063770165,
+   "gauss": 0.17038858990916994
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.5277283953665366,
+   "shuffle": 0.1953518447501008,
+   "iaaft": 0.1938133468140526,
+   "gauss": 0.39546469347403956
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.1787178765804383,
+   "shuffle": 0.23122521553380593,
+   "iaaft": 0.22577411306533035,
+   "gauss": 0.7852230259732766
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.38763813535238034,
+   "shuffle": 0.42051366862614215,
+   "iaaft": 0.4375695649241129,
+   "gauss": 0.15630242822276563
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.45779095054523045,
+   "shuffle": 0.23060352829377284,
+   "iaaft": 0.27549848093561113,
+   "gauss": 0.19687074973528262
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.2817856968715795,
+   "shuffle": 0.18400640541273838,
+   "iaaft": 0.1360213695466148,
+   "gauss": 0.15036042239146852
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.23098874111797918,
+   "shuffle": 0.2052709390557439,
+   "iaaft": 0.20154134034883042,
+   "gauss": 0.16661526828753215
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.3541411611053782,
+   "shuffle": 0.30314981253325324,
+   "iaaft": 0.22307231284801698,
+   "gauss": 0.22009945198863767
+  },
+  {
+   "contract": "LINKUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.895058964158534,
+   "shuffle": 0.690234957925149,
+   "iaaft": 0.7407065548620348,
+   "gauss": 0.2484699113808344
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.5630572203740741,
+   "shuffle": 0.5294258617712557,
+   "iaaft": 0.5555905472213133,
+   "gauss": 0.177597941954871
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.5772453737336001,
+   "shuffle": 0.4938567787122561,
+   "iaaft": 0.5412811404087559,
+   "gauss": 0.13783230347884157
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.5952183561852152,
+   "shuffle": 0.5696899248966125,
+   "iaaft": 0.6727400701309403,
+   "gauss": 0.14698355633913684
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.46845668624635817,
+   "shuffle": 0.3263824798668371,
+   "iaaft": 0.32518713568603985,
+   "gauss": 0.15161695455813917
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.3945413374829734,
+   "shuffle": 0.21787597773713574,
+   "iaaft": 0.22513564875816372,
+   "gauss": 0.13893306475568945
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.5411312480532217,
+   "shuffle": 0.3359118279086375,
+   "iaaft": 0.2788406575422666,
+   "gauss": 0.245823881612387
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.5274958054805698,
+   "shuffle": 0.2622975136144443,
+   "iaaft": 0.2988380739857046,
+   "gauss": 0.3385678080725092
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.5647335268404248,
+   "shuffle": 0.4533928724366223,
+   "iaaft": 0.3470019561244886,
+   "gauss": 0.1451770875520979
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.2948350268075681,
+   "shuffle": 0.19408313006408662,
+   "iaaft": 0.13156043148164054,
+   "gauss": 0.17411240657677873
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.622627910699064,
+   "shuffle": 0.44256087707931413,
+   "iaaft": 0.5034604172803493,
+   "gauss": 0.2279382209621026
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.3800826127660226,
+   "shuffle": 0.35736378427457915,
+   "iaaft": 0.2857081816165039,
+   "gauss": 0.1447634882107769
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.5296732787076864,
+   "shuffle": 0.48725173064418326,
+   "iaaft": 0.4537035381090334,
+   "gauss": 0.17809000135841835
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.4379744006627535,
+   "shuffle": 0.2867627949564926,
+   "iaaft": 0.26234654757652676,
+   "gauss": 0.17459509082325808
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.39034366713067326,
+   "shuffle": 0.30925881829667845,
+   "iaaft": 0.33520918706484926,
+   "gauss": 0.17795719044690905
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.3619649148958357,
+   "shuffle": 0.2847833373759976,
+   "iaaft": 0.27512264491990357,
+   "gauss": 0.1683986258771002
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.453772309050152,
+   "shuffle": 0.33072026093927964,
+   "iaaft": 0.4374843351580573,
+   "gauss": 0.18199254921389652
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.48934356262114287,
+   "shuffle": 0.34672056423588926,
+   "iaaft": 0.3531819325522516,
+   "gauss": 0.24976552467408863
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.357864216595003,
+   "shuffle": 0.2423035219356493,
+   "iaaft": 0.2131542606541239,
+   "gauss": 0.14093816987828256
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.46093515444721733,
+   "shuffle": 0.3559082596048704,
+   "iaaft": 0.21857159326236264,
+   "gauss": 0.258953306570449
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.4884282397178781,
+   "shuffle": 0.603082754315527,
+   "iaaft": 0.5547164008674502,
+   "gauss": 0.16762898871840082
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.7054934845284515,
+   "shuffle": 0.7168661376017157,
+   "iaaft": 0.5911276688704996,
+   "gauss": 0.223950005537201
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.4991980611973851,
+   "shuffle": 0.3861380340249536,
+   "iaaft": 0.39823030792581116,
+   "gauss": 0.20863672234881703
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.586131934683429,
+   "shuffle": 0.6311152195146271,
+   "iaaft": 0.5776318931299883,
+   "gauss": 0.09027989994781871
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.5286858845716043,
+   "shuffle": 0.3244342642423699,
+   "iaaft": 0.33941141840802413,
+   "gauss": 0.29351981186840503
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.631729414170405,
+   "shuffle": 0.5547843621008385,
+   "iaaft": 0.5719039022878444,
+   "gauss": 0.22252444251746506
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.49763303511042944,
+   "shuffle": 0.4906262075696368,
+   "iaaft": 0.44833389208943575,
+   "gauss": 0.232944996610027
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.4975742781231888,
+   "shuffle": 0.33383834261356826,
+   "iaaft": 0.2728882717201515,
+   "gauss": 0.26778453626509635
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.3171907469831243,
+   "shuffle": 0.2617773938479315,
+   "iaaft": 0.29340678445605195,
+   "gauss": 0.8286489019224523
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.4575167196268317,
+   "shuffle": 0.47504482883273846,
+   "iaaft": 0.44990733648063075,
+   "gauss": 0.18424807777328933
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.5076004692433136,
+   "shuffle": 0.26182887883263173,
+   "iaaft": 0.3276707919927053,
+   "gauss": 0.23452157305978383
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.21083252096831773,
+   "shuffle": 0.22637373713690412,
+   "iaaft": 0.2399127363924296,
+   "gauss": 0.12001613492909069
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.39072638452351915,
+   "shuffle": 0.2868671597291319,
+   "iaaft": 0.19677559594207805,
+   "gauss": 0.20895584885240837
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.32133041058254785,
+   "shuffle": 0.25429198978968404,
+   "iaaft": 0.20797688779788182,
+   "gauss": 0.21249093120518014
+  },
+  {
+   "contract": "LTCUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.7920676179638164,
+   "shuffle": 0.7011951826648224,
+   "iaaft": 0.6610937653629495,
+   "gauss": 0.1922639863651674
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.33913852411513945,
+   "shuffle": 0.31788072805521406,
+   "iaaft": 0.32051509767685205,
+   "gauss": 0.19682928319539683
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.6761806051210918,
+   "shuffle": 0.5204449634008161,
+   "iaaft": 0.47036289655365326,
+   "gauss": 0.2835456954070772
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 0.5875883073686987,
+   "shuffle": 0.3262234581750656,
+   "iaaft": 0.4030745034797478,
+   "gauss": 0.38625954578985344
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.544828394985649,
+   "shuffle": 0.37973408366485106,
+   "iaaft": 0.3365811153707785,
+   "gauss": 0.22607604565890682
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.2837689289180292,
+   "shuffle": 0.20391739891520455,
+   "iaaft": 0.1839146667800997,
+   "gauss": 0.1784213839736295
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.44192789624847073,
+   "shuffle": 0.3809976817989773,
+   "iaaft": 0.408422077601551,
+   "gauss": 0.2147020819625216
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.43665250969784364,
+   "shuffle": 0.3607049746383342,
+   "iaaft": 0.3047943697008675,
+   "gauss": 0.21921921975381498
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.5562327073933259,
+   "shuffle": 0.3638236561928463,
+   "iaaft": 0.44922999643477945,
+   "gauss": 0.2154366499923055
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.36866945558489506,
+   "shuffle": 0.37985963799616895,
+   "iaaft": 0.431897476073803,
+   "gauss": 0.13022020838519088
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.3712133435881493,
+   "shuffle": 0.21214233955196704,
+   "iaaft": 0.24937203688995724,
+   "gauss": 0.15328187218096234
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.43106791814054624,
+   "shuffle": 0.34337229615814757,
+   "iaaft": 0.30105225967401394,
+   "gauss": 0.1882018797113718
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.6188459721917396,
+   "shuffle": 0.5014320426276204,
+   "iaaft": 0.5372960070918457,
+   "gauss": 0.19099721522176383
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.3281401147912213,
+   "shuffle": 0.2876127493964562,
+   "iaaft": 0.3040818378911341,
+   "gauss": 0.1272502177004713
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.43325597098372426,
+   "shuffle": 0.41490629204420104,
+   "iaaft": 0.5281108904678955,
+   "gauss": 0.14057708184628193
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.4843251840571712,
+   "shuffle": 0.4686187381286224,
+   "iaaft": 0.4527775958429796,
+   "gauss": 0.22824260448895872
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.543674651604838,
+   "shuffle": 0.5411547389233102,
+   "iaaft": 0.6500560910907577,
+   "gauss": 0.21837862723497903
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.6225329367166468,
+   "shuffle": 0.4357933763428494,
+   "iaaft": 0.5502024471239236,
+   "gauss": 0.13589160285080992
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.36989371817967465,
+   "shuffle": 0.31277376896652753,
+   "iaaft": 0.3240864281159601,
+   "gauss": 0.11895921368165885
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.46290024071081604,
+   "shuffle": 0.40525572188376824,
+   "iaaft": 0.41496130739512727,
+   "gauss": 0.16868637643828133
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.62764973523184,
+   "shuffle": 0.5745069738355549,
+   "iaaft": 0.5901494703941234,
+   "gauss": 0.1842665616574657
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.41588053313479745,
+   "shuffle": 0.5246829249348806,
+   "iaaft": 0.43930074985311984,
+   "gauss": 0.10844497666092257
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.3317549273919105,
+   "shuffle": 0.4506479798024301,
+   "iaaft": 0.3776726684248446,
+   "gauss": 0.10120518330403261
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.2014431995021386,
+   "shuffle": 0.6139472959125949,
+   "iaaft": 0.6655112827537792,
+   "gauss": 0.7971141725127273
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.6090429328630371,
+   "shuffle": 0.6476323437314488,
+   "iaaft": 0.646205260357523,
+   "gauss": 0.2546019032452531
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.5293353318494327,
+   "shuffle": 0.22083362447252552,
+   "iaaft": 0.24295576428032417,
+   "gauss": 0.2560150866536255
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.3790820167590374,
+   "shuffle": 0.2232648400139563,
+   "iaaft": 0.25208301659510046,
+   "gauss": 0.25831767067432443
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.5201891337491584,
+   "shuffle": 0.44073976782931523,
+   "iaaft": 0.5289753738886342,
+   "gauss": 0.11840183009364003
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.707035059975345,
+   "shuffle": 0.4773977257021491,
+   "iaaft": 0.5731252772636944,
+   "gauss": 0.2805645915725248
+  },
+  {
+   "contract": "TRXUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.7823855254863655,
+   "shuffle": 0.6104289403033977,
+   "iaaft": 0.6926830731313002,
+   "gauss": 0.21104970875414142
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 1,
+   "real": 0.6947956521642789,
+   "shuffle": 0.45404049074707653,
+   "iaaft": 0.5168107973794482,
+   "gauss": 0.28923557891874174
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 2,
+   "real": 0.5323120592700268,
+   "shuffle": 0.4398819244443912,
+   "iaaft": 0.4510803553920282,
+   "gauss": 0.12828804138200955
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 3,
+   "real": 0.608566242447369,
+   "shuffle": 0.3729699952192951,
+   "iaaft": 0.4764189204125131,
+   "gauss": 0.19107939343840719
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 4,
+   "real": 0.5291516886232195,
+   "shuffle": 0.23541471464667185,
+   "iaaft": 0.2863148367668442,
+   "gauss": 0.3381648340082881
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.46417225265297235,
+   "shuffle": 0.37480271018505396,
+   "iaaft": 0.4383124377006271,
+   "gauss": 0.22743510849783788
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.42190176412490654,
+   "shuffle": 0.26819443132345455,
+   "iaaft": 0.21107612502476103,
+   "gauss": 0.21265555968108085
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 3.409098110009949,
+   "shuffle": 0.32109702821659036,
+   "iaaft": 0.3583955089264026,
+   "gauss": 0.7752699134458183
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.8206327691357517,
+   "shuffle": 0.44291523519788734,
+   "iaaft": 0.5354244645571414,
+   "gauss": 0.33736630913085874
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.4082185868082451,
+   "shuffle": 0.1662381073321586,
+   "iaaft": 0.1563488769690713,
+   "gauss": 0.2724247201879251
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.6054051298983499,
+   "shuffle": 0.4257936370739428,
+   "iaaft": 0.47347091461460844,
+   "gauss": 0.2287104495702259
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.5408281668250039,
+   "shuffle": 0.38962311660309656,
+   "iaaft": 0.33443065460234545,
+   "gauss": 0.24132896365019496
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.6660678796399898,
+   "shuffle": 0.5788012982106147,
+   "iaaft": 0.5483690623732052,
+   "gauss": 0.21801342687456393
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.3608680545746723,
+   "shuffle": 0.272674906931085,
+   "iaaft": 0.1772508450573913,
+   "gauss": 0.13876073993537963
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.35526830543955934,
+   "shuffle": 0.3847421586878026,
+   "iaaft": 0.23947383509608988,
+   "gauss": 0.13578127308775523
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.3004520938776507,
+   "shuffle": 0.2482935962223778,
+   "iaaft": 0.21605129915476518,
+   "gauss": 0.09252682832069947
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.4111232154968334,
+   "shuffle": 0.35542037878933863,
+   "iaaft": 0.3656426058729023,
+   "gauss": 0.1491239480089832
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.6161134068594977,
+   "shuffle": 0.40371412242726445,
+   "iaaft": 0.4224147533721778,
+   "gauss": 0.22701026735390206
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.4525892814094641,
+   "shuffle": 0.2610458859068441,
+   "iaaft": 0.25187567355336626,
+   "gauss": 0.2264660329941861
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.49278631714239796,
+   "shuffle": 0.5573703707481557,
+   "iaaft": 0.49829132163033285,
+   "gauss": 0.17901948641175314
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.6288900693461481,
+   "shuffle": 0.6366808381079158,
+   "iaaft": 0.6388019543907434,
+   "gauss": 0.2863144873079524
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.5117412975538128,
+   "shuffle": 0.5712672673355924,
+   "iaaft": 0.5736836362319055,
+   "gauss": 0.1076501825747247
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.7213717766852558,
+   "shuffle": 0.4787351366862054,
+   "iaaft": 0.43012928948370555,
+   "gauss": 0.21366285462159684
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.686759265644485,
+   "shuffle": 0.5954423718513774,
+   "iaaft": 0.6482583856153793,
+   "gauss": 0.19767532707676416
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.57867505926336,
+   "shuffle": 0.5981127469723996,
+   "iaaft": 0.5612614501522858,
+   "gauss": 0.24044466733314884
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.6781873366373824,
+   "shuffle": 0.5682826481697392,
+   "iaaft": 0.6093536412899719,
+   "gauss": 0.2283843003124475
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.48689489344249726,
+   "shuffle": 0.4077684301822042,
+   "iaaft": 0.4747416158795881,
+   "gauss": 0.18042061942250442
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.30747523654943065,
+   "shuffle": 0.1875898761496888,
+   "iaaft": 0.20904527756281577,
+   "gauss": 0.19675244430520378
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.0015626602785135,
+   "shuffle": 0.42205377306803205,
+   "iaaft": 0.29693294164216555,
+   "gauss": 0.6941621580621877
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.4945407028764075,
+   "shuffle": 0.4450724116698772,
+   "iaaft": 0.4853708281849476,
+   "gauss": 0.2003369285271681
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.5317866102688477,
+   "shuffle": 0.2756543681393664,
+   "iaaft": 0.3304178689515762,
+   "gauss": 0.2272542739870671
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.3487130826068754,
+   "shuffle": 0.31591751106828103,
+   "iaaft": 0.4092682564008314,
+   "gauss": 0.12862741444873782
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.3589893753346298,
+   "shuffle": 0.4103106928537734,
+   "iaaft": 0.33930344499776677,
+   "gauss": 0.20152003556547804
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.37485142828651474,
+   "shuffle": 0.26664410214222034,
+   "iaaft": 0.2736346092469899,
+   "gauss": 0.2501306940557899
+  },
+  {
+   "contract": "XLMUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.8891693569348459,
+   "shuffle": 0.6649553652685638,
+   "iaaft": 0.6016667775703085,
+   "gauss": 0.2536245721323691
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 5,
+   "real": 0.4255241928294986,
+   "shuffle": 0.33416377437169587,
+   "iaaft": 0.3299368005626262,
+   "gauss": 0.17237820994336728
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 6,
+   "real": 0.42809859975103115,
+   "shuffle": 0.36859712908261577,
+   "iaaft": 0.2706771123558589,
+   "gauss": 0.21937266377070563
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 7,
+   "real": 3.4382119362515935,
+   "shuffle": 0.39399556735243046,
+   "iaaft": 0.3685001838635278,
+   "gauss": 0.8046491008283302
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 8,
+   "real": 0.5397343562531487,
+   "shuffle": 0.39309614659796877,
+   "iaaft": 0.38532692395320356,
+   "gauss": 0.21966423732499152
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 9,
+   "real": 0.2773294723139452,
+   "shuffle": 0.26259315711807685,
+   "iaaft": 0.19526980380418202,
+   "gauss": 0.16569447092074707
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 10,
+   "real": 0.5418347390298548,
+   "shuffle": 0.49634853348409225,
+   "iaaft": 0.42940176801108654,
+   "gauss": 0.2088147962356255
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 11,
+   "real": 0.4938115976889582,
+   "shuffle": 0.4108019538591161,
+   "iaaft": 0.4552890923084043,
+   "gauss": 0.1900687345191665
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 12,
+   "real": 0.6073085812347521,
+   "shuffle": 0.5667629380118667,
+   "iaaft": 0.50618658841244,
+   "gauss": 0.15977708418158443
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 15,
+   "real": 0.4987466046143012,
+   "shuffle": 0.39167327307629374,
+   "iaaft": 0.31296088135864064,
+   "gauss": 0.19616263114719157
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 16,
+   "real": 0.5158839205575323,
+   "shuffle": 0.33676270608977954,
+   "iaaft": 0.32013392422570996,
+   "gauss": 0.1591335767200519
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 17,
+   "real": 0.27652846962461397,
+   "shuffle": 0.31143932333279056,
+   "iaaft": 0.2744981190387472,
+   "gauss": 0.14725809439100424
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 18,
+   "real": 0.3222494052240106,
+   "shuffle": 0.32388564498284356,
+   "iaaft": 0.35167202472862824,
+   "gauss": 0.07260339698062024
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 19,
+   "real": 0.5634853707840608,
+   "shuffle": 0.25299459914471023,
+   "iaaft": 0.3460178094214075,
+   "gauss": 0.1986856976747715
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 20,
+   "real": 0.3530361643677078,
+   "shuffle": 0.28819615439591506,
+   "iaaft": 0.3023928096134658,
+   "gauss": 0.17495377907509213
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 21,
+   "real": 0.46982172355306107,
+   "shuffle": 0.4356067776545296,
+   "iaaft": 0.46581241584412125,
+   "gauss": 0.2153607593525224
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 22,
+   "real": 0.4605132117658739,
+   "shuffle": 0.5108612252631117,
+   "iaaft": 0.5603917638680793,
+   "gauss": 0.2133562335233794
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 23,
+   "real": 0.6924477142618266,
+   "shuffle": 0.6754646042752497,
+   "iaaft": 0.6494509014167849,
+   "gauss": 0.1953448443179493
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "explore",
+   "window": 24,
+   "real": 0.7241595819865272,
+   "shuffle": 0.5480784156243691,
+   "iaaft": 0.5798876487935054,
+   "gauss": 0.21570180373163828
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 0,
+   "real": 0.7766493362445896,
+   "shuffle": 0.5945082194565013,
+   "iaaft": 0.6382030044235518,
+   "gauss": 0.29008220244573235
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 1,
+   "real": 0.5816254270863389,
+   "shuffle": 0.578922056569499,
+   "iaaft": 0.6660397509508937,
+   "gauss": 0.2416691566158493
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 2,
+   "real": 0.7094379887491185,
+   "shuffle": 0.6230780347284246,
+   "iaaft": 0.5887498893580329,
+   "gauss": 0.19232323378234106
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 3,
+   "real": 0.5322089857780148,
+   "shuffle": 0.38427421577796883,
+   "iaaft": 0.5770148713264573,
+   "gauss": 0.2069466082633049
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 4,
+   "real": 0.4639482083341233,
+   "shuffle": 0.45015483558287817,
+   "iaaft": 0.4348021049779287,
+   "gauss": 0.21148854686564933
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 5,
+   "real": 3.007201874092874,
+   "shuffle": 0.4307451569975589,
+   "iaaft": 0.371569167190102,
+   "gauss": 0.6098865943326353
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 6,
+   "real": 0.44599312200696184,
+   "shuffle": 0.425031792736815,
+   "iaaft": 0.4509923221452512,
+   "gauss": 0.2389749079376282
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 7,
+   "real": 0.503732267227796,
+   "shuffle": 0.3694271329884371,
+   "iaaft": 0.3646107018274318,
+   "gauss": 0.23944943033563382
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 8,
+   "real": 0.3547240014743809,
+   "shuffle": 0.3079627020017075,
+   "iaaft": 0.2975390379577074,
+   "gauss": 0.10937726623485178
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 9,
+   "real": 0.42722363912041095,
+   "shuffle": 0.30165562846160454,
+   "iaaft": 0.2751923480171339,
+   "gauss": 0.20624528688237298
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 10,
+   "real": 0.4523683761762767,
+   "shuffle": 0.3029156561335109,
+   "iaaft": 0.27519251552873913,
+   "gauss": 0.28183767012732064
+  },
+  {
+   "contract": "XRPUSDT",
+   "period": "confirm",
+   "window": 11,
+   "real": 0.8607469161849457,
+   "shuffle": 0.6815851176765089,
+   "iaaft": 0.7493898344495541,
+   "gauss": 0.15000900048563448
+  }
+ ]
+}
