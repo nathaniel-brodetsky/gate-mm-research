@@ -1,0 +1,2121 @@
+{
+ "config": {
+  "window": 16384,
+  "bars": 12,
+  "boots": 2000,
+  "seed": 20261223,
+  "noise_top": 0.15414691404450542,
+  "noise_median": 0.09505362352288005,
+  "contracts": [
+   "ADAUSDT",
+   "BCHUSDT",
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ],
+  "planted_windows": 30,
+  "calibration": "results/mftda/calibration.json"
+ },
+ "results": {
+  "explore": {
+   "calendar_windows": 24,
+   "rows": 231,
+   "median_own": 0.17521725952588585,
+   "median_after": 0.14123118580196037,
+   "A1_own_minus_after": {
+    "median": 0.042417210441893616,
+    "lo": 0.03682540796510658,
+    "hi": 0.04950615106341422
+   },
+   "own_above_noise": 0.6796536796536796,
+   "A2_after_above_noise": 0.3939393939393939,
+   "removed_fraction": 0.4239587351383506
+  },
+  "confirm": {
+   "calendar_windows": 12,
+   "rows": 120,
+   "median_own": 0.18735734953558125,
+   "median_after": 0.15298515730779372,
+   "A1_own_minus_after": {
+    "median": 0.03370148968943887,
+    "lo": 0.01760142340694304,
+    "hi": 0.05338351772907334
+   },
+   "own_above_noise": 0.7166666666666667,
+   "A2_after_above_noise": 0.49166666666666664,
+   "removed_fraction": 0.37238141635861854
+  },
+  "planted_S": {
+   "calendar_windows": 30,
+   "rows": 300,
+   "median_own": 0.20079924551247597,
+   "median_after": 0.09490611298707252,
+   "A1_own_minus_after": {
+    "median": 0.10170270217232658,
+    "lo": 0.09615045540301215,
+    "hi": 0.10587275218540096
+   },
+   "own_above_noise": 0.8066666666666666,
+   "A2_after_above_noise": 0.03,
+   "removed_fraction": 1.001394956434433
+  },
+  "planted_B": {
+   "calendar_windows": 30,
+   "rows": 300,
+   "median_own": 0.17084937466441952,
+   "median_after": 0.1780170957356434,
+   "A1_own_minus_after": {
+    "median": -0.004701914110274097,
+    "lo": -0.006968757078373522,
+    "hi": -0.0014917619187799769
+   },
+   "own_above_noise": 0.65,
+   "A2_after_above_noise": 0.7066666666666667,
+   "removed_fraction": -0.09456626477438052
+  },
+  "planted_N": {
+   "calendar_windows": 30,
+   "rows": 300,
+   "median_own": 0.09485622813898908,
+   "median_after": 0.09703451456958123,
+   "A1_own_minus_after": {
+    "median": -0.004468066985275576,
+    "lo": -0.005059158282949339,
+    "hi": -0.0031169178638839057
+   },
+   "own_above_noise": 0.02666666666666667,
+   "A2_after_above_noise": 0.02666666666666667,
+   "removed_fraction": null
+  }
+ },
+ "planted_check": {
+  "S": true,
+  "B": true,
+  "N": true,
+  "holds": true
+ },
+ "decision": {
+  "planted_check_holds": true,
+  "per_period": {
+   "explore": "partly",
+   "confirm": "partly"
+  },
+  "verdict": "partly",
+  "interpreted": true
+ },
+ "windows": [
+  {
+   "period": "explore",
+   "window": 1,
+   "contracts": 9,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.1812801619581017,
+     "after": 0.15307533876868284
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.2676272083481721,
+     "after": 0.14873939066675135
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.1723216664343561,
+     "after": 0.10097109325859677
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.22190823080714162,
+     "after": 0.08274188021717399
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.1657403810746776,
+     "after": 0.057247150606314356
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.18243025046654848,
+     "after": 0.05683533434202892
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.1344402691877935,
+     "after": 0.06993224778588591
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.40145226758638863,
+     "after": 0.21395424411240604
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.14940490843279663,
+     "after": 0.060030169118592824
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 2,
+   "contracts": 8,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.19784302245361896,
+     "after": 0.1997365651801375
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.2095182360833605,
+     "after": 0.1732837381320509
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.10161219399522459,
+     "after": 0.022122657758457454
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.08675982777662883,
+     "after": 0.06552542479815804
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.155061097709424,
+     "after": 0.10901518709372882
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.21347282735728657,
+     "after": 0.18355321931669732
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.20613124333906985,
+     "after": 0.14255350974793002
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.0823406806284368,
+     "after": 0.12928677282769874
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 3,
+   "contracts": 8,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.1855537136318841,
+     "after": 0.1253533495792143
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.13882896581879312,
+     "after": 0.08894931977221376
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.15943754711214675,
+     "after": 0.11252191065806816
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.1597445770934922,
+     "after": 0.1604237896053049
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.11553869198150446,
+     "after": 0.1013218269910845
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.2525703407543254,
+     "after": 0.2141080974028564
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.2762652859489807,
+     "after": 0.16531567850799522
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.16538217889025386,
+     "after": 0.17461944246443473
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 4,
+   "contracts": 9,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.22342240549130188,
+     "after": 0.12510301191755624
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.17111960543179405,
+     "after": 0.14450771975511634
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.10399661576046992,
+     "after": 0.05165475522712937
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.2511412617906683,
+     "after": 0.1657612391866765
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.1035340591279571,
+     "after": 0.07099011072084604
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.16253022713172816,
+     "after": 0.12226268151775144
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.20154033084413703,
+     "after": 0.17519888823728436
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.11046419696637622,
+     "after": 0.06613073561341976
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.143928340925646,
+     "after": 0.13497189769614604
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 5,
+   "contracts": 9,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.1944842263280071,
+     "after": 0.1812340061084432
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.26829432252420804,
+     "after": 0.184182455825463
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.17521725952588585,
+     "after": 0.13891063496979483
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.21761994949047936,
+     "after": 0.1772861526456606
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.10980048588127,
+     "after": 0.16682965644544923
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.21683149159598014,
+     "after": 0.10421582795633189
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.05598444046277806,
+     "after": 0.06990520496828712
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.14297579802712246,
+     "after": 0.05084855897008489
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.13479642794012459,
+     "after": 0.03830028074245856
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 6,
+   "contracts": 11,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.14658432441248626,
+     "after": 0.11699622346640481
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.28471080502068624,
+     "after": 0.17699667363901206
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.21148605347796257,
+     "after": 0.15451258781630361
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.14919429516240523,
+     "after": 0.21545548805803727
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.1921371578321125,
+     "after": 0.24247973878487694
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.20688491471253334,
+     "after": 0.1395116843286981
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.2354853912419581,
+     "after": 0.1466260136104678
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.15426164839941214,
+     "after": 0.08402397465644396
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.15520880007020277,
+     "after": 0.1886165741986714
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.16662344545509034,
+     "after": 0.12964399528449055
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.2331419793985814,
+     "after": 0.1557377193152556
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 7,
+   "contracts": 11,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.18449452733691762,
+     "after": 0.17234449732177337
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.38820928115281284,
+     "after": 0.3030702284610298
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.4198427428414304,
+     "after": 0.27964977755635356
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.2756430987643088,
+     "after": 0.23465723393223903
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.39966988207280363,
+     "after": 0.18882220772210712
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.3058734484890224,
+     "after": 0.1368681036691759
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.27803838680036785,
+     "after": 0.22853139745369622
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.46551390606234433,
+     "after": 0.3537016606300709
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.36942167172454865,
+     "after": 0.11790152536991694
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.10619013367454899,
+     "after": 0.1405602746776493
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.4518152602961172,
+     "after": 0.3867506235585434
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 8,
+   "contracts": 11,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.2032753321585683,
+     "after": 0.07867869788653703
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.23072737219353012,
+     "after": 0.18905759537282374
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.2375784760696984,
+     "after": 0.12038947200995054
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.08680455375593721,
+     "after": 0.13756142133960658
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.12473132564511791,
+     "after": 0.0711312779992368
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.22035289801583868,
+     "after": 0.106457661830202
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.16233290468156603,
+     "after": 0.14120984962373706
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.10618066091133649,
+     "after": 0.16783025327645396
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.0776198178312244,
+     "after": 0.034497998389295015
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.3909711781945149,
+     "after": 0.2438900403979023
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.23733284603523241,
+     "after": 0.17129080432860522
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 9,
+   "contracts": 11,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.16935518329399368,
+     "after": 0.14881865607146771
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.17156517291281803,
+     "after": 0.18264165037885316
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.10136210936258183,
+     "after": 0.06255800980007864
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.17528634518668107,
+     "after": 0.08635132452876704
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.17802486468541434,
+     "after": 0.06734876957368963
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.13483877148847956,
+     "after": 0.0998103679331348
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.05873362054786457,
+     "after": 0.020797625998963287
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.16145461601408106,
+     "after": 0.08009573007645354
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.09737022396463857,
+     "after": 0.09989634835705719
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.19727607093658084,
+     "after": 0.13831724416108848
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.17377182937421765,
+     "after": 0.1612490206770021
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 10,
+   "contracts": 11,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.17353626312048132,
+     "after": 0.18525626382202476
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.20423346799495756,
+     "after": 0.12498156679319883
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.09241785886221576,
+     "after": 0.05520549806748387
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.12731525963106338,
+     "after": 0.11929771397953282
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.19428224893923107,
+     "after": 0.13254931925662627
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.16540560138696536,
+     "after": 0.08338122758914412
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.18353381603079288,
+     "after": 0.14720579919373455
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.15035951619070298,
+     "after": 0.18775557296776868
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.15529064152391236,
+     "after": 0.1387870997134002
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.20447081057782435,
+     "after": 0.19384864311617478
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.1565633868645655,
+     "after": 0.10735372199806048
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 11,
+   "contracts": 11,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.13436300436470905,
+     "after": 0.07610613902133845
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.2473534970961031,
+     "after": 0.1937399009149885
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.12093210346472283,
+     "after": 0.04900968589925436
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.16674363235487455,
+     "after": 0.13602061487345796
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.12931689403945357,
+     "after": 0.1495738191684144
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.14618284653047975,
+     "after": 0.14123118580196037
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.1910147693739861,
+     "after": 0.1441294417681276
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.22939960664638948,
+     "after": 0.13507047101346137
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.24945629737893493,
+     "after": 0.22572796557259656
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.17305264032046286,
+     "after": 0.0912307733684965
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.1544877031167753,
+     "after": 0.1603456350253667
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 12,
+   "contracts": 11,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.1850762191498696,
+     "after": 0.1631513324032876
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.11195328605972588,
+     "after": 0.06350460136167801
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.14136634550111626,
+     "after": 0.15228717917704904
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.17556618548819936,
+     "after": 0.16038798773196206
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.1397397528183444,
+     "after": 0.11684983920915326
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.16999928895369298,
+     "after": 0.11078143582878708
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.19642690883483294,
+     "after": 0.15442456941918237
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.24924417348190708,
+     "after": 0.17267868961655375
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.15025036038337158,
+     "after": 0.1314731019412605
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.2797822337299256,
+     "after": 0.2246108668550102
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.258771168216704,
+     "after": 0.1217155995740622
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 13,
+   "contracts": 7,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.143936309804094,
+     "after": 0.08721026135375931
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.18947499389976152,
+     "after": 0.1531267584006928
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.20260702279074794,
+     "after": 0.10952975024711242
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.171843127921262,
+     "after": 0.15812353360639997
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.15219522549396536,
+     "after": 0.12197746588102554
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.20167545702405754,
+     "after": 0.14690584362075687
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.18898917212456978,
+     "after": 0.09288898061960005
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 14,
+   "contracts": 7,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.16355382190772705,
+     "after": 0.16473234897255473
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.16763463083504626,
+     "after": 0.16210586481207478
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.13824768170081536,
+     "after": 0.1364693660938927
+    },
+    {
+     "contract": "EOSUSDT",
+     "own": 0.15012765405717055,
+     "after": 0.08017532924413362
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.2046943920338542,
+     "after": 0.18744023368721896
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.05355411883819472,
+     "after": 0.06490608143951127
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.11954450929137783,
+     "after": 0.13738528244737735
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 15,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.3457090787216506,
+     "after": 0.20857507083576476
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.15016331550342743,
+     "after": 0.2062273943096189
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.19881874203713323,
+     "after": 0.10799932086644426
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.19827599235831506,
+     "after": 0.18910505648954112
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.3537468956087084,
+     "after": 0.22573380144482824
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.07052417997931681,
+     "after": 0.08095496050535633
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.15505926346324883,
+     "after": 0.140827002307379
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.1852855919185743,
+     "after": 0.19430047649087157
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.19622869620084948,
+     "after": 0.09130502108415217
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.2738456052866408,
+     "after": 0.19103901984961125
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 16,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.14581685644021203,
+     "after": 0.07884043814922537
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.12352339124615863,
+     "after": 0.10723979734911904
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.15292249698012728,
+     "after": 0.12639630410181835
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.06923222653289107,
+     "after": 0.06901002191802208
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.23045344604807005,
+     "after": 0.1627935757371377
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.23893605199065382,
+     "after": 0.18195529339756233
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.17882025297598503,
+     "after": 0.22432371723993416
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.19517610835242838,
+     "after": 0.1768526271080424
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.06546543780559944,
+     "after": 0.06033108071505511
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.23203353589390785,
+     "after": 0.1797100153933362
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 17,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.14428292900426332,
+     "after": 0.08326928257619026
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.15581974471251137,
+     "after": 0.1788469150700147
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.1095454808369114,
+     "after": 0.0928608956921333
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.193344504084783,
+     "after": 0.11888552274768727
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.14067429859407254,
+     "after": 0.08195281726610348
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.11246484046519978,
+     "after": 0.14099006196056707
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.08614770720027076,
+     "after": 0.036642394420113966
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.20388020957714192,
+     "after": 0.1610399142901202
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.13827048727220714,
+     "after": 0.13733772820891632
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.16813250371100752,
+     "after": 0.14559946521603995
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 18,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.17039623267657333,
+     "after": 0.18204919488030824
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.1836503879397735,
+     "after": 0.10419413874019434
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.15914586248763007,
+     "after": 0.1129539693587136
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.30148905019085737,
+     "after": 0.20173460761598605
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.1915277967216904,
+     "after": 0.16712183348340015
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.13075000003559056,
+     "after": 0.15379538151604466
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.33040308254930995,
+     "after": 0.26272433417952046
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.20753461360410785,
+     "after": 0.1853666296893106
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.233864176851578,
+     "after": 0.12164262037831475
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.2602071003308237,
+     "after": 0.14669261563234426
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 19,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.14774867693336802,
+     "after": 0.1409831248510387
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.26316433852135324,
+     "after": 0.22067213737617797
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.16830490808269527,
+     "after": 0.11569384436391705
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.07955408281433463,
+     "after": 0.06567903405693121
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.2239656616333483,
+     "after": 0.17015627670514855
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.1532814171089254,
+     "after": 0.11805477665239938
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.24948458318120437,
+     "after": 0.18979798080543875
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.16094685617426419,
+     "after": 0.1059562092009747
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.18109075293107857,
+     "after": 0.108704564793775
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.18896187900250871,
+     "after": 0.1073115771613764
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 20,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.17741255148676305,
+     "after": 0.18131222316439333
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.25531966463354516,
+     "after": 0.22503854158608094
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.12411577377573302,
+     "after": 0.059713474931029076
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.12993856434138196,
+     "after": 0.10394730824348275
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.24329551199230948,
+     "after": 0.10495611493720114
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.18926793736170056,
+     "after": 0.1749895559223944
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.15986693306294275,
+     "after": 0.14807978800519628
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.238037910417362,
+     "after": 0.2140292655866307
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.1855349745165662,
+     "after": 0.14622428787508168
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.12430448099134006,
+     "after": 0.12408272644211937
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 21,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.2086367830729876,
+     "after": 0.166219572631094
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.09323376652538995,
+     "after": 0.05059110356122454
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.1651118200658106,
+     "after": 0.09974037656034285
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.12273280455849678,
+     "after": 0.11372480217453473
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.12329977728907293,
+     "after": 0.04714661106730267
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.18530903280994449,
+     "after": 0.14134845119337935
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.20122383184213932,
+     "after": 0.17514668542149248
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.15142274284311918,
+     "after": 0.14888335605899972
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.14277925391719637,
+     "after": 0.14215246384104385
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.229721752326562,
+     "after": 0.205437986926714
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 22,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.09785477825623667,
+     "after": 0.053531446096175994
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.20910495057024825,
+     "after": 0.2084137242336812
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.2315389799112091,
+     "after": 0.1459427522250174
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.2778156819233135,
+     "after": 0.19762208549228832
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.21510026865753185,
+     "after": 0.1539678234495201
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.1879701590312688,
+     "after": 0.17268384998543507
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.22182938975447164,
+     "after": 0.18070793241063088
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.2595681368177496,
+     "after": 0.16945133417915947
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.3212327064723819,
+     "after": 0.27891313009715724
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.24500621531660682,
+     "after": 0.1456452942523836
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 23,
+   "contracts": 8,
+   "rows": [
+    {
+     "contract": "BCHUSDT",
+     "own": 0.15582327214215974,
+     "after": 0.07896667258554069
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.08688496545565183,
+     "after": 0.06680812639051692
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.1593784759220349,
+     "after": 0.10689180296043688
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.14841074535791354,
+     "after": 0.07142559628096645
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.15547675229440783,
+     "after": 0.18032916121005682
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.2023830439206853,
+     "after": 0.1661697167689571
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.15071052336939172,
+     "after": 0.08624309710839317
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.22390280940176233,
+     "after": 0.2008922943249507
+    }
+   ]
+  },
+  {
+   "period": "explore",
+   "window": 24,
+   "contracts": 9,
+   "rows": [
+    {
+     "contract": "BCHUSDT",
+     "own": 0.22753917765441778,
+     "after": 0.18526631273639382
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.22119961925905018,
+     "after": 0.1494955661918549
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.23096079770793776,
+     "after": 0.1942871186243138
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.1341392775189314,
+     "after": 0.08739365273623845
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.28315521160328827,
+     "after": 0.2304673581034382
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.2703293755981875,
+     "after": 0.25828954242697444
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.15542293140633556,
+     "after": 0.21047283549390938
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.16530337022891395,
+     "after": 0.07054539221557232
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.14008343088833874,
+     "after": 0.11158392485359991
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 0,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.19461083975185445,
+     "after": 0.14421719084250473
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.13857875582541035,
+     "after": 0.1450210319858547
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.05034110310801454,
+     "after": 0.045694842229025534
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.12094622406684175,
+     "after": 0.1107616158996445
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.2424530505439979,
+     "after": 0.19294262406672624
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.20789912809301803,
+     "after": 0.11811929439166446
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.17802347797677975,
+     "after": 0.16472991627118017
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.18906327493243658,
+     "after": 0.19354934856554795
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.20662033948976455,
+     "after": 0.13535427777421605
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.10070303424620097,
+     "after": 0.15210528479560192
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 1,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.3038979853789501,
+     "after": 0.1946476892393496
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.20725517106482938,
+     "after": 0.18153992175142974
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.16883665940450943,
+     "after": 0.15624767581648435
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.22525634413298024,
+     "after": 0.16357610243176346
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.0953296617171071,
+     "after": 0.11861855710993185
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.18248674307852997,
+     "after": 0.17403245302782722
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.1767759118226233,
+     "after": 0.16027833192702534
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.2015936591335168,
+     "after": 0.1568998170412763
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.2794237562504114,
+     "after": 0.2104183904491983
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.23375529088076807,
+     "after": 0.18844925463901152
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 2,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.1663844172768021,
+     "after": 0.181072456142515
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.17200232046527764,
+     "after": 0.1606775016477895
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.0804071322411235,
+     "after": 0.03156441865088255
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.16491016416300597,
+     "after": 0.10792389746644449
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.1686264652551166,
+     "after": 0.11275383062732991
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.17982158284904437,
+     "after": 0.14083122721197316
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.16047168245445276,
+     "after": 0.14357562786158562
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.1547695349716387,
+     "after": 0.17154004279378765
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.1312007216110509,
+     "after": 0.12044447810087511
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.15274753622700876,
+     "after": 0.15446059397095846
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 3,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.16869164128258163,
+     "after": 0.14482426682303817
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.1626498260302347,
+     "after": 0.11808860882117278
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.2562778287415224,
+     "after": 0.15615611885966296
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.18538057129938146,
+     "after": 0.14040321934002886
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.13822221864229056,
+     "after": 0.06644926804690399
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.10708041365271437,
+     "after": 0.17407959145327556
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.14660571141186085,
+     "after": 0.14045464666646867
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.08630838346559733,
+     "after": 0.09112003173916339
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.1360596318045868,
+     "after": 0.1243919955530639
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.17287822282343268,
+     "after": 0.14578871359786416
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 4,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.1296837840293812,
+     "after": 0.11311765975299548
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.20435740060147922,
+     "after": 0.1273222086839476
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.21308786147825565,
+     "after": 0.16258571130995714
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.1900297067822172,
+     "after": 0.16973613455581393
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.12149733248978833,
+     "after": 0.07465719622790168
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.1417673006899549,
+     "after": 0.12599349574730123
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.26686593793043634,
+     "after": 0.2583346801138964
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.058268546868317506,
+     "after": 0.11879658010055838
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.21448383213993005,
+     "after": 0.196882408732987
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.17518300157864042,
+     "after": 0.12317820750107211
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 5,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.8103102847329726,
+     "after": 0.13946840390766257
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.8020015919285297,
+     "after": 0.15638663933430608
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.8020792486816806,
+     "after": 0.18335675906653082
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.7624321423244087,
+     "after": 0.1385973139090242
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.7374223015804229,
+     "after": 0.18495527959462277
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.8480848765642135,
+     "after": 0.14733297819412883
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.790656580847245,
+     "after": 0.3656126234360715
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.8124973710035257,
+     "after": 0.1678158404225365
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.7568815041159589,
+     "after": 0.0867113219629263
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.6068207515633111,
+     "after": 0.05203054238046961
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 6,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.20550329410876,
+     "after": 0.16816142386014343
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.21096599541236993,
+     "after": 0.20481892850405892
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.23081455622875424,
+     "after": 0.18577042492425355
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.2066066654997123,
+     "after": 0.11155069179364507
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.22131406986555469,
+     "after": 0.09096564399840745
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.12096133613894722,
+     "after": 0.12841866857882067
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.23171552422118613,
+     "after": 0.21731032966335806
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.23817065205093724,
+     "after": 0.15936547835730708
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.23052069222495408,
+     "after": 0.17108442882683317
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.22506145309660175,
+     "after": 0.1516695547591418
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 7,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.24403218910470148,
+     "after": 0.15639267466413065
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.17454741199125334,
+     "after": 0.19723948440715278
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.24459102092608442,
+     "after": 0.1413144403560611
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.18678177343094982,
+     "after": 0.20204453519316412
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.15901052670070137,
+     "after": 0.12215770281145422
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.18989362128930853,
+     "after": 0.1670326633316257
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.17350090865501322,
+     "after": 0.19641567666440585
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.1772891823656617,
+     "after": 0.13111806386747826
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.05144823635215756,
+     "after": 0.04061164730399902
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.14390157115538615,
+     "after": 0.1553191005523913
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 8,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.2324360712103819,
+     "after": 0.16222415968874682
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.23244662068813882,
+     "after": 0.19081720707118
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.17180310001847743,
+     "after": 0.1776333024076664
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.22805907428959205,
+     "after": 0.14270319999636638
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.15287336727448952,
+     "after": 0.08936072355710123
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.19804977894645126,
+     "after": 0.20314847780417256
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.12232651631008418,
+     "after": 0.14687678188951425
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.20234259139024058,
+     "after": 0.21037515343154367
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.14524745291276253,
+     "after": 0.05496234525999655
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.1818371135874588,
+     "after": 0.1211068161195914
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 9,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.15896938522736637,
+     "after": 0.14780943426578919
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.1879329256402127,
+     "after": 0.19653468377146321
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.21394506491709553,
+     "after": 0.18339490942746495
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.09479633106720708,
+     "after": 0.14001222157744664
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.10602827408627125,
+     "after": 0.06032947926678989
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.14786028112258265,
+     "after": 0.16988223552911297
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.237037548546017,
+     "after": 0.21341659558693782
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.08784743796846106,
+     "after": 0.13125665334753922
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.1069848246894487,
+     "after": 0.11783063828378015
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.1329667122800713,
+     "after": 0.16352152705146916
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 10,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.2122826001792646,
+     "after": 0.2164455904138154
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.25608913345193307,
+     "after": 0.19974421852485924
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.13362943527249938,
+     "after": 0.14489657777597897
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.20221601876616635,
+     "after": 0.18098278500835385
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.18548859869539425,
+     "after": 0.0833475620579418
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.0889410420447927,
+     "after": 0.06221931373340572
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.20095809788906238,
+     "after": 0.160952344731923
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.2761464248293859,
+     "after": 0.23659170921071482
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.2372601774812324,
+     "after": 0.21007518824928106
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.22391573015773214,
+     "after": 0.1538650298199855
+    }
+   ]
+  },
+  {
+   "period": "confirm",
+   "window": 11,
+   "contracts": 10,
+   "rows": [
+    {
+     "contract": "ADAUSDT",
+     "own": 0.18903841732452165,
+     "after": 0.11647443061092577
+    },
+    {
+     "contract": "BCHUSDT",
+     "own": 0.2418477405238939,
+     "after": 0.1736547839377156
+    },
+    {
+     "contract": "BTCUSDT",
+     "own": 0.22763061047721345,
+     "after": 0.13370579158033524
+    },
+    {
+     "contract": "ETCUSDT",
+     "own": 0.11142129335843043,
+     "after": 0.04488061614964767
+    },
+    {
+     "contract": "ETHUSDT",
+     "own": 0.18118172492371132,
+     "after": 0.174037474752879
+    },
+    {
+     "contract": "LINKUSDT",
+     "own": 0.2588102519477906,
+     "after": 0.18256505930316758
+    },
+    {
+     "contract": "LTCUSDT",
+     "own": 0.32763127190909724,
+     "after": 0.12770315921045938
+    },
+    {
+     "contract": "TRXUSDT",
+     "own": 0.09147192610936816,
+     "after": 0.07222712844229684
+    },
+    {
+     "contract": "XLMUSDT",
+     "own": 0.13022075679806489,
+     "after": 0.12005774602867825
+    },
+    {
+     "contract": "XRPUSDT",
+     "own": 0.22541945327185808,
+     "after": 0.21538335474173143
+    }
+   ]
+  }
+ ]
+}
