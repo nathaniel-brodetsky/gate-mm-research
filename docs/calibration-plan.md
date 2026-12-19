@@ -1,6 +1,8 @@
 # From a width to a share: the calibration of the cascade estimator (pre-registration)
 
-Status: registered 2026-12-19, before the run. Synthetic only: no price is read.
+Status: registered 2026-12-19 (94d032f), before the run; run 2026-12-19 (d2d1fab). Synthetic only: no price
+is read. Sets of 12 or more independent windows resolve a share near 0.618 from 0.55 and 0.70; a lognormal
+cascade with nu^2 = 0.056 is as wide as the golden one.
 
 ## Why
 
@@ -61,6 +63,55 @@ windows and its rule separately.
 
     python -m mmlab.mftda.calibration --workers 24 --out results/mftda/calibration.json
 
-## Result
+## Result (run 2026-12-19, d2d1fab)
 
-Not run yet.
+`results/mftda/calibration.json`: 96,000 windows, 3 h 43 min on 28 processes [синтетика].
+
+**1. The table.** The median `gauss` width rises from 0.095 at p = 0.50 to 0.456 at p = 0.80, by about
+0.014 per 0.01 of share between 0.58 and 0.70. Around the golden share:
+
+| Share | Median `gauss` | 2.5% to 97.5% | Median `raw` |
+|---|---|---|---|
+| 0.55 | 0.118 | 0.044 to 0.186 | 0.132 |
+| 0.60 | 0.175 | 0.085 to 0.252 | 0.241 |
+| 0.61 | 0.183 | 0.095 to 0.269 | 0.267 |
+| 1/phi | 0.197 | 0.097 to 0.282 | 0.295 |
+| 0.62 | 0.201 | 0.097 to 0.289 | 0.299 |
+| 0.63 | 0.212 | 0.117 to 0.300 | 0.331 |
+| 0.64 | 0.231 | 0.130 to 0.326 | 0.366 |
+| 0.70 | 0.314 | 0.204 to 0.424 | 0.585 |
+
+Below p = 0.53 the width is that of noise (0.093 to 0.104 against 0.095): a cascade that weak cannot be
+seen at this length. One window says little: the band of a single share spans about 0.19, the distance
+between the medians of p = 0.55 and p = 0.70.
+
+**2. Resolution of p_hat**, 2.5% to 97.5% over sets of M independent windows:
+
+| True share | M = 12 | 25 | 50 | 100 | 200 |
+|---|---|---|---|---|---|
+| 0.55 | 0.500 to 0.573 | 0.519 to 0.567 | 0.532 to 0.563 | 0.538 to 0.560 | 0.542 to 0.558 |
+| 0.60 | 0.574 to 0.622 | 0.582 to 0.617 | 0.587 to 0.614 | 0.591 to 0.612 | 0.593 to 0.610 |
+| 1/phi | 0.589 to 0.638 | 0.599 to 0.634 | 0.609 to 0.631 | 0.612 to 0.627 | 0.614 to 0.624 |
+| 0.65 | 0.623 to 0.672 | 0.629 to 0.665 | 0.634 to 0.659 | 0.637 to 0.657 | 0.639 to 0.655 |
+| 0.70 | 0.674 to 0.725 | 0.682 to 0.719 | 0.687 to 0.713 | 0.692 to 0.709 | 0.694 to 0.707 |
+
+By the rule the estimator is usable from M = 12: the golden interval lies inside 0.58 to 0.66 and those of
+0.55 and 0.70 exclude 0.618 at every tested M. What the rule did not ask and the table shows: the intervals
+of 0.60 and 1/phi overlap up to M = 50 (0.587 to 0.614 against 0.609 to 0.631) and part only at M = 100.
+Telling 0.618 from 0.60 or from 0.64 takes about 100 independent windows; telling it from 0.61 or 0.63
+takes more than the 200 tested.
+
+**3. Not identifiable from the width.** A lognormal cascade with nu^2 = 0.056 has the golden cascade's
+median width. The nearest cell, nu^2 = 0.06: median 0.202, band 0.102 to 0.304; the golden cell: median
+0.197, band 0.097 to 0.282. The two cannot be told apart by this statistic.
+
+**What this means for a test on fresh data.**
+
+- A share can be read off the Gaussianised width to about 0.01 with a hundred independent windows, if
+  the series is a binomial cascade. A hundred windows of 16,384 five-minute bars are 15 years of one
+  series; contracts that move together are not independent windows.
+- A share of 0.618 could at best be reported as "p_hat is 0.62, give or take the interval". That 0.618
+  is the golden ratio would carry no weight by itself: nothing here distinguishes it from 0.61 or 0.63,
+  and a lognormal cascade with no share at all fits as well.
+- The estimator is therefore a way to state the width of the tail-free series in a unit that has a
+  meaning (the share of the equivalent binomial cascade), not a test of the golden ratio.

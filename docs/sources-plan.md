@@ -161,3 +161,26 @@ p = 0.70. What this does and does not say:
 - It was seen after the run. To become a claim it needs a rule written first and data not read yet: an
   estimate of the share with an interval, on a fine grid of shares, on another market or on bars after
   2026-12-01.
+
+## Note added 2026-12-19, after the calibration ([calibration-plan.md](calibration-plan.md))
+
+The verdict above stands as registered. It is fragile, and this is recorded so that it is not read as more
+than it is. The golden band of this step came from 200 synthetic windows (0.121 to 0.268). The calibration
+drew 2,000 and its band is wider at the lower end (0.097 to 0.282); a 2.5% quantile of 200 draws rests on
+five windows. Against the calibration's bands, a reading made after both runs and not registered [бэктест]:
+
+| | Exploration | Confirmation |
+|---|---|---|
+| `gauss` inside the band of p = 0.50 | 0.252 | 0.183 |
+| p = 0.55 | 0.462 | 0.325 |
+| golden | 0.885 | 0.833 |
+| p = 0.70 | 0.406 | 0.458 |
+
+With these bands G1 and G2 would both hold and the verdict would read "consistent with the golden
+cascade", which the design check called a weak statement. So the step neither rejects nor supports the
+golden cascade; the rule's 80% sat within the noise of its own reference. Two things do not depend on the
+bands: the windows scatter more than those of one cascade (standard deviation of the `gauss` width 0.090
+and 0.167, against 0.047 for the golden cell), and the median width, 0.191 and 0.207, reads as a share of
+0.614 and 0.625 on the calibration's curve. With 25 and 12 calendar windows that is a share between about
+0.59 and 0.65 (the calibration's intervals at M = 25 and M = 12, taken as a rough guide because the
+contracts of one calendar window move together).
