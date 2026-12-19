@@ -1,6 +1,8 @@
 # Is the width one shared activity? (pre-registration)
 
-Status: registered 2026-12-19, before any statistic of this step was computed on a price.
+Status: registered 2026-12-19 (74fe1e1), before any statistic of this step was computed on a price; run
+2026-12-19 (e10bef3). The planted check holds. Verdict: partly. Dividing by the market's activity removes
+42% and 37% of the own parts' excess over noise; the rest stays.
 
 ## Question
 
@@ -73,6 +75,45 @@ If the two periods disagree, the verdict is *not settled*.
 
     python -m mmlab.mftda.activity data/processed/B001_5m --workers 24 --out results/mftda/activity.json
 
-## Result
+## Result (run 2026-12-19, e10bef3)
 
-Not run yet.
+`results/mftda/activity.json`. The windows of the factor step: 24 and 12 calendar windows, 231 and 120
+rows [бэктест]. Noise at this length: median 0.095, `top` 0.154 [синтетика].
+
+| | Exploration | Confirmation | Planted S | B | N |
+|---|---|---|---|---|---|
+| Median `own` | 0.175 | 0.187 | 0.201 | 0.171 | 0.095 |
+| Median `after` | 0.141 | 0.153 | 0.095 | 0.178 | 0.097 |
+| A1: own - after | +0.042 (+0.037 to +0.050) | +0.034 (+0.018 to +0.053) | +0.102 | -0.005 | -0.004 |
+| `own` above noise | 0.680 | 0.717 | 0.807 | 0.650 | 0.027 |
+| A2: `after` above noise | 0.394 | 0.492 | 0.030 | 0.707 | 0.027 |
+| Removed fraction | 0.42 | 0.37 | 1.00 | -0.09 | |
+
+**The planted check holds** [синтетика]: a shared cascade of volatility is removed whole (0.201 to 0.095,
+3% of windows left above noise), own cascades are left in place (0.171 to 0.178), noise stays noise.
+
+**Verdict: partly, in both periods.** A1 holds: the division narrows the spectrum, with intervals well
+above 0. A2 is 0.39 and 0.49, far above the 0.10 that would mean nothing is left. The division removes
+42% and 37% of the excess of the own parts' width over noise. The expectation written above ("most of the
+excess removed") was wrong: less than half goes.
+
+**Reading.** The own part of a contract has two layers of about equal weight.
+
+- One is the market's: an activity common to the contracts at the scale of an hour. It is what made the
+  own parts' sizes correlate in the factor step, and it accounts for about four tenths of their excess
+  width.
+- The other survives the division: a median width of 0.141 and 0.153 (shares of 0.571 and 0.583 on the
+  calibration's curve), with 39% and 49% of windows above noise. By the planted market B this is what a
+  structure of the contract's own looks like under this method.
+
+**What the step does not settle.**
+
+- The divisor is the activity of 6 to 10 other contracts averaged over an hour. A common activity that is
+  faster than an hour, or that this average measures with error, is not fully removed, and what it leaves
+  would be counted as the contract's own. In the planted market S the common volatility is exactly common
+  and the divisor averages 9 series; real contracts load on the market's activity unequally. The surviving
+  layer is therefore an upper bound on what is the contract's own.
+- "Own" here means "not shared at the same time by the other ten contracts", not "unrelated to the
+  market": a contract that follows the market's activity with a delay would keep its width.
+- Nothing here says the surviving structure is a cascade or that its share is special
+  (calibration-plan.md).
