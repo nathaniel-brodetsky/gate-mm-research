@@ -1,0 +1,24 @@
+{
+ "id": "S-001",
+ "created": "2026-12-20",
+ "rule": "USDT-quoted spot symbols with a 5m kline file for every month from 2018-06 to 2019-12 in results/binance/spot_5m_coverage.csv, bases pegged to a currency left out (binance_spot_coverage.universe)",
+ "start": "2018-06",
+ "end": "2019-12",
+ "symbols": [
+  "ADAUSDT",
+  "BNBUSDT",
+  "BTCUSDT",
+  "EOSUSDT",
+  "ETCUSDT",
+  "ETHUSDT",
+  "ICXUSDT",
+  "IOTAUSDT",
+  "LTCUSDT",
+  "NEOUSDT",
+  "ONTUSDT",
+  "QTUMUSDT",
+  "TRXUSDT",
+  "XLMUSDT",
+  "XRPUSDT"
+ ]
+}

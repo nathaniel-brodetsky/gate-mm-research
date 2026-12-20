@@ -28,6 +28,10 @@ from mmlab.data_ingestion import binance_archive as ba
 SPOT_PREFIX: Final = "data/spot/monthly/klines/"
 INTERVAL: Final = "5m"
 _NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+# Bases that are a currency or a token pegged to one: their USDT pair is an exchange rate near 1.
+PEGGED: Final = frozenset(
+    {"AUD", "BUSD", "DAI", "EUR", "GBP", "PAX", "SUSD", "TUSD", "USDC", "USDS", "USDSB"}
+)
 
 
 def _page(opener: urllib.request.OpenerDirector, list_url: str, query: dict[str, str]) -> ET.Element:
@@ -105,6 +109,18 @@ def coverage(
                          "complete": int(len(have) == len(span))})  # fmt: skip
         time.sleep(sleep)
     return rows
+
+
+def universe(rows: Sequence[dict[str, Any]], start: str, end: str) -> list[str]:
+    """Symbols of a coverage table with a file for every month from `start` to `end`, the pegged bases
+    left out. The table must have been made with --until equal to `end`."""
+    ba.months(start, end)
+    out = []
+    for r in rows:
+        whole = str(r["first"]) <= start and str(r["last"]) == end and int(r["complete"]) == 1
+        if whole and str(r["symbol"])[: -len("USDT")] not in PEGGED:
+            out.append(str(r["symbol"]))
+    return sorted(out)
 
 
 def main(argv: Sequence[str] | None = None, opener: urllib.request.OpenerDirector | None = None) -> int:

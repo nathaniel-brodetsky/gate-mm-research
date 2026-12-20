@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import json
 import threading
 import urllib.parse
 import urllib.request
@@ -127,3 +129,24 @@ def test_coverage_and_main(server: str, tmp_path: Path, capsys: pytest.CaptureFi
         sc.main(
             ["--list-url", f"{server}/list", "--sleep", "0", "--until", "2017-07", "--out", str(out)], OPENER
         )
+
+
+def test_universe_rule_and_file() -> None:
+    rows = [
+        {"symbol": "AUSDT", "first": "2018-01", "last": "2019-12", "months": 24, "complete": 1},
+        {"symbol": "BUSDT", "first": "2018-06", "last": "2019-12", "months": 18, "complete": 0},
+        {"symbol": "CUSDT", "first": "2018-07", "last": "2019-12", "months": 18, "complete": 1},
+        {"symbol": "DUSDT", "first": "2018-06", "last": "2019-11", "months": 18, "complete": 1},
+        {"symbol": "TUSDUSDT", "first": "2018-05", "last": "2019-12", "months": 20, "complete": 1},
+        {"symbol": "EUSDT", "first": "2018-06", "last": "2019-12", "months": 19, "complete": "1"},
+    ]
+    assert sc.universe(rows, "2018-06", "2019-12") == ["AUSDT", "EUSDT"]
+    with pytest.raises(ValueError, match="bad month"):
+        sc.universe(rows, "2018-6", "2019-12")
+    root = Path(__file__).resolve().parents[1]
+    with (root / "results" / "binance" / "spot_5m_coverage.csv").open() as f:
+        table = list(csv.DictReader(f))
+    saved = json.loads((root / "configs" / "universe_S001.json").read_text())
+    assert saved["symbols"] == sc.universe(table, saved["start"], saved["end"])
+    assert len(saved["symbols"]) == 15
+    assert "TUSDUSDT" not in saved["symbols"]

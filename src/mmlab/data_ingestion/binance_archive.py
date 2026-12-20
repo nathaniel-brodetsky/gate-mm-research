@@ -13,6 +13,8 @@ For the MF-TDA real-data targets (docs/mftda-plan.md). No keys: public files onl
   de-duplicated, and a summary row per symbol: first and last bar, rows, gaps in the bar grid.
 - `--interval 5m` (download and build) reads the archive's 5-minute klines instead, for the intraday
   track (docs/intraday-plan.md); file names carry the interval, and the holdout rule is the same.
+- `--market spot` (download) reads spot klines from the same archive, for docs/spot-plan.md; the files
+  have the same layout and the holdout rule is the same.
 
 Files from 2022 on start with a header row; earlier ones do not. Times are in milliseconds (a value
 above 10^14 is taken as microseconds and converted).
@@ -55,6 +57,7 @@ from mmlab.hypothesis_registry import registry
 BASE_URL: Final = "https://data.binance.vision"
 LIST_URL: Final = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 PREFIX: Final = "data/futures/um/monthly/klines/"
+PREFIXES: Final = {"um": PREFIX, "spot": "data/spot/monthly/klines/"}  # markets `download` can read
 INTERVAL: Final = "1h"
 FIRST_MONTH: Final = "2020-01"
 HOLDOUT_START: Final = "2026-01"
@@ -121,12 +124,16 @@ def months(start: str, end: str) -> list[str]:
     return out
 
 
-def kline_url(symbol: str, ym: str, base: str = BASE_URL, interval: str = INTERVAL) -> str:
+def kline_url(
+    symbol: str, ym: str, base: str = BASE_URL, interval: str = INTERVAL, market: str = "um"
+) -> str:
     """The monthly zip's URL; the symbol is percent-encoded (the listing has non-ASCII symbols)."""
     if interval not in STEP_MS:
         raise ValueError(f"interval {interval!r} is not one of {sorted(STEP_MS)}")
+    if market not in PREFIXES:
+        raise ValueError(f"market {market!r} is not one of {sorted(PREFIXES)}")
     q = urllib.parse.quote(symbol, safe="")
-    return f"{base}/{PREFIX}{q}/{interval}/{q}-{interval}-{ym}.zip"
+    return f"{base}/{PREFIXES[market]}{q}/{interval}/{q}-{interval}-{ym}.zip"
 
 
 def listing_pages(
@@ -215,6 +222,7 @@ def download(
     open_holdout: str | None = None,
     hypotheses_dir: Path = Path("hypotheses"),
     interval: str = INTERVAL,
+    market: str = "um",
 ) -> dict[str, Any]:
     if end >= HOLDOUT_START and (why := holdout_allowed(open_holdout, hypotheses_dir)):
         raise PermissionError(why)
@@ -229,7 +237,7 @@ def download(
             if target.is_file() and ok.is_file() and ok.read_text().strip() == _sha256(target.read_bytes()):
                 counts["kept"] += 1
                 continue
-            url = kline_url(s, ym, base, interval)
+            url = kline_url(s, ym, base, interval, market)
             status, body = _get(opener, url)
             if status == 404:
                 counts["missing"] += 1
@@ -340,6 +348,7 @@ def _parser() -> argparse.ArgumentParser:
     b.add_argument("--summary", required=True)
     for x in (d, b):
         x.add_argument("--interval", default=INTERVAL, choices=sorted(STEP_MS))
+    d.add_argument("--market", default="um", choices=sorted(PREFIXES), help="um: USD-M futures; spot")
     for x in (u, d):
         x.add_argument("--base", default=BASE_URL)
     u.add_argument("--list-url", default=LIST_URL)
@@ -370,6 +379,7 @@ def main(argv: Sequence[str] | None = None, opener: urllib.request.OpenerDirecto
                 a.sleep,
                 a.open_holdout,
                 interval=a.interval,
+                market=a.market,
             )
         except PermissionError as e:
             print(f"refused: {e}", file=sys.stderr)

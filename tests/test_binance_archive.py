@@ -340,3 +340,31 @@ def test_five_minute_klines(server: str, tmp_path: Path, capsys: pytest.CaptureF
         == "symbol,rows,first,last,gaps,missing_bars,off_grid,zero_volume_bars"
     )
     assert "missing bars 1" in capsys.readouterr().out
+
+
+def test_spot_market(server: str, tmp_path: Path) -> None:
+    assert (
+        ba.kline_url("AUSDT", "2018-06", "", "5m", "spot")
+        == "/data/spot/monthly/klines/AUSDT/5m/AUSDT-5m-2018-06.zip"
+    )
+    assert ba.kline_url("AUSDT", "2020-01", "", "5m") == ba.kline_url("AUSDT", "2020-01", "", "5m", "um")
+    with pytest.raises(ValueError, match="market"):
+        ba.kline_url("AUSDT", "2018-06", "", "5m", "coin")
+    path = ba.kline_url("AUSDT", "2018-06", "", "5m", "spot")
+    body = zipped("AUSDT-5m-2018-06.csv", [row(JAN, 3.0), row(JAN + FIVE, 3.5)])
+    FILES[path] = body
+    FILES[path + ".CHECKSUM"] = f"{hashlib.sha256(body).hexdigest()}  AUSDT-5m-2018-06.zip\n".encode()
+    raw = tmp_path / "spot"
+    res = ba.download(
+        ["AUSDT"], raw, "2018-06", "2018-07", OPENER, server, sleep=0, interval="5m", market="spot"
+    )
+    assert (res["downloaded"], res["missing"]) == (1, 1)
+    assert (raw / "AUSDT" / "AUSDT-5m-2018-06.zip").read_bytes() == body
+    futures = ba.download(
+        ["AUSDT"], tmp_path / "um", "2018-06", "2018-06", OPENER, server, sleep=0, interval="5m"
+    )
+    assert futures["missing"] == 1  # the same month is not in the futures folder
+    uni = tmp_path / "u.json"
+    uni.write_text(json.dumps({"symbols": ["AUSDT"]}))
+    args = ["download", str(uni), str(raw), "--market", "spot", "--interval", "5m", "--start", "2018-06"]
+    assert ba.main([*args, "--end", "2018-06", "--base", server, "--sleep", "0"], OPENER) == 0
