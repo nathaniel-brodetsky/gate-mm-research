@@ -1,7 +1,9 @@
 # A confirmation on unread prices: Binance spot, 2017 to 2019
 
 Status: step 1 (coverage of the archive) run 2026-12-20 (38a6d79). Step 2 (universe, period, predictions,
-download) registered 2026-12-20, before any spot file was downloaded.
+download) registered 2026-12-20, before any spot file was downloaded, and run the same day (a49c631): 4
+of the 10 calendar windows are whole, for all 15 symbols. Step 3 (the predictions scored) registered
+2026-12-20 with no amendment; not run.
 
 ## Why
 
@@ -115,5 +117,68 @@ statistic is computed, and the amendment is recorded here with its reason.
     python -m mmlab.mftda.spot windows data/processed/S001_5m --out results/binance/S001_5m_windows.csv
 
 ## Result of step 2
+
+Run 2026-12-20 at 384a194, committed as a49c631 (`results/binance/S001_5m_summary.csv`,
+`results/binance/S001_5m_windows.csv`). 285 monthly files, every checksum verified.
+
+- Eleven symbols have 166,042 bars from 2018-06-01; ETC, ICX, ONT and TRX start between 2018-06-08 and
+  2018-06-13. No bar is off the 5-minute grid.
+- Twelve symbols have 11 breaks and 710 missing bars; ETC, ICX and ONT have 10 and 590. The breaks of
+  ADA, the one symbol printed, are of 12 to 120 bars (1 to 10 hours), on 2018-06-26, 06-27, 07-04, 10-19,
+  11-14 and 2019-03-12, 05-15, 06-07, 08-15, 11-13, 11-25. Equal counts and equal whole windows across
+  symbols point to halts of the exchange; the break times of the other symbols were not compared.
+- Whole calendar windows: numbers 1, 3, 5 and 8 of 10, and each of them for all 15 symbols. 60 windows.
+
+| window | first return | last return |
+|---|---|---|
+| 1 | 2018-07-27 21:25 | 2018-09-22 18:40 |
+| 3 | 2018-11-18 16:05 | 2019-01-14 13:20 |
+| 5 | 2019-03-12 10:45 | 2019-05-08 08:00 |
+| 8 | 2019-08-30 02:45 | 2019-10-26 00:00 |
+
+Six windows are lost to halts of a few hours. The count used the open times of the bars and no price.
+
+## Step 3: the predictions scored
+
+Registered 2026-12-20, before any statistic of a spot price was computed.
+
+**No amendment.** The rule of step 2 allows the window rule to be changed only if too few windows survive
+for the predictions to be testable, and "not testable" was defined as fewer than 4 calendar windows with
+at least 6 whole symbols. Four qualify. The windows therefore stay as registered. Placing windows between
+the halts instead of on the calendar grid would give 6 windows in place of 4 (counted by hand from the
+break times of ADA above); that is not done, because the registered condition for it is not met.
+
+**What 4 calendar windows can carry.** Known before the run and not a reason to change a rule:
+
+- P1, P6, P8, P10 and P11 are medians and shares over 60 symbol-windows, or over 4 calendar windows for
+  P8. They are read as registered.
+- P2 to P5 and P9 ask for a bootstrap interval over calendar windows. With 4 of them a draw takes one of
+  35 combinations, so the interval is coarse: it is close to the range of what the 4 windows give one by
+  one. A pass says that all, or all but a rare draw, of the 4 windows agree in sign; it is weaker than the
+  same pass on the 24 and 12 calendar windows of the perpetual contracts (factor step).
+- P7 is the median of 4 differences.
+- The 15 symbols share each window, so the 60 windows are not 60 independent observations. Nothing here
+  reads a width as a share: the calibration ([calibration-plan.md](calibration-plan.md)) needs about 100
+  independent windows to tell 0.618 from 0.60 or 0.64.
+
+**What is computed** (`mmlab.mftda.spot confirm`), with the functions of the three steps unchanged:
+`sources.widths` for every symbol-window, `factor.window_rows` and `activity.window_rows` for every
+calendar window, the planted checks of the two steps at this module's seed, `top`, the noise mean and the
+noise median from the `binomial/0.50` Gaussianised cell of `results/mftda/calibration.json`. The noise
+mean in P5 is that cell's (0.0935); the sources step took it from its own 200 reference windows.
+
+**Scoring** is that of step 2, programmed in `spot.score`: each prediction is true, false, or not scored
+with its reason (a planted check that fails). The verdict is *confirmed on spot* if P1 to P6, P8, P9 and
+P10 are all true, *not confirmed* with the failed ones named if any of them is false.
+
+**What either outcome means.** Confirmed: the five statements about 5-minute crypto returns held on
+prices nobody here had read, of another instrument (spot, no funding) and of earlier years, within what
+4 windows can show. Not confirmed: the failed prediction names which statement does not carry over, and
+the docs of that step get a dated note. In both cases this is one test on one exchange.
+
+    python -m mmlab.mftda.spot confirm data/processed/S001_5m --workers 24 \
+        --out results/mftda/spot_confirm.json
+
+## Result of step 3
 
 Not run yet.
