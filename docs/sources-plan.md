@@ -184,3 +184,11 @@ and 0.167, against 0.047 for the golden cell), and the median width, 0.191 and 0
 0.614 and 0.625 on the calibration's curve. With 25 and 12 calendar windows that is a share between about
 0.59 and 0.65 (the calibration's intervals at M = 25 and M = 12, taken as a rough guide because the
 contracts of one calendar window move together).
+
+## Note 2026-12-20: spot, 2018-06 to 2019-12
+
+The statements of this step were tried on unread Binance spot prices ([spot-plan.md](spot-plan.md), run
+1646614). The width of the real returns is again mostly tails and distribution (`gauss` median 0.187
+against 0.19 to 0.21 here), and the temporal and nonlinear differences have the registered signs. The
+registered claim that the distribution is the main source is not confirmed: the interval of the order
+part minus the distribution part reaches +0.006 on 4 calendar windows, with the point estimate at -0.047.

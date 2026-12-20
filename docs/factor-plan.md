@@ -135,3 +135,9 @@ survives would test it.
 
 What the step does not say: that the own parts are cascades (calibration-plan.md, output 3), or that the
 share 0.60 to 0.61 is special (the same file, output 2).
+
+## Note 2026-12-20: spot, 2018-06 to 2019-12
+
+On unread Binance spot prices ([spot-plan.md](spot-plan.md), run 1646614) the factor and own parts have
+the registered relation (factor minus own -0.026, correlation of absolute own parts 0.148), but only 37%
+of the own parts are above the noise ceiling, against 68% and 72% here: prediction P6 failed.

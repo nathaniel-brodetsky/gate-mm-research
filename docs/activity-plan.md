@@ -117,3 +117,10 @@ excess removed") was wrong: less than half goes.
   market": a contract that follows the market's activity with a delay would keep its width.
 - Nothing here says the surviving structure is a cascade or that its share is special
   (calibration-plan.md).
+
+## Note 2026-12-20: spot, 2018-06 to 2019-12
+
+On unread Binance spot prices ([spot-plan.md](spot-plan.md), run 1646614) the division by the shared
+hourly activity takes the own part from 0.142 to 0.091, the noise median, and 8% of the windows stay above
+the ceiling, against 39% and 49% here: predictions P10 and P11 failed. On these 4 calendar windows the
+own part is shared activity; the surviving layer found on the perpetual contracts is not confirmed.

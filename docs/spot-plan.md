@@ -3,7 +3,7 @@
 Status: step 1 (coverage of the archive) run 2026-12-20 (38a6d79). Step 2 (universe, period, predictions,
 download) registered 2026-12-20, before any spot file was downloaded, and run the same day (a49c631): 4
 of the 10 calendar windows are whole, for all 15 symbols. Step 3 (the predictions scored) registered
-2026-12-20 with no amendment; not run.
+2026-12-20 with no amendment, run the same day (1646614): not confirmed, P5, P6 and P10 failed.
 
 ## Why
 
@@ -181,4 +181,63 @@ the docs of that step get a dated note. In both cases this is one test on one ex
 
 ## Result of step 3
 
-Not run yet.
+Run 2026-12-20 at 98c142e, committed as 1646614 (`results/mftda/spot_confirm.json`). [бэктест, spot
+2018-06 to 2019-12, 4 calendar windows]. The planted checks of both steps hold, so every prediction was
+scored. **Verdict: not confirmed; P5, P6 and P10 failed.**
+
+**A count to correct.** Step 2 counted 60 whole windows from open times alone. The unchanged rule also
+drops a window when more than 10% of its returns are zero, and that needs prices, so it could not be
+counted there. 9 of the 60 fall to it, all of them in thin coins: QTUM (3 of 4 windows lost), TRX (2),
+ICX, IOTA, NEO and ONT (one each). 51 symbol-windows are scored, in 4 calendar windows (15, 13, 13 and 10
+symbols). Every calendar window still has at least 6 symbols, so the condition for being testable holds.
+The surviving set leans towards the liquid coins.
+
+| | prediction | spot | perpetuals 2020-25 | |
+|---|---|---|---|---|
+| P1 | median `gauss` width in 0.16 to 0.23 | 0.187 | 0.191, 0.207 | pass |
+| P2 | real - shuffle, interval above 0 | +0.138 (+0.099, +0.185) | +0.101, +0.081 | pass |
+| P3 | real - iaaft, interval above 0 | +0.160 (+0.095, +0.192) | +0.118, +0.080 | pass |
+| P4 | real - gauss, interval above 0 | +0.257 (+0.200, +0.298) | +0.267, +0.273 | pass |
+| P5 | order - distribution, interval below 0 | -0.047 (-0.189, +0.006) | -0.160, -0.198 | **fail** |
+| P6 | own parts above `top`, at least half | 0.37 | 0.68, 0.72 | **fail** |
+| P7 | factor - own within 0.04 of 0 | -0.026 | +0.018, -0.005 | pass |
+| P8 | correlation of absolute own parts at least 0.10 | 0.148 | 0.22, 0.18 | pass |
+| P9 | own - after, interval above 0 | +0.053 (+0.049, +0.067) | +0.042, +0.034 | pass |
+| P10 | more than 10% of `after` above `top` | 0.08 | 0.39, 0.49 | **fail** |
+| P11 | removed fraction in 0.20 to 0.60 | 1.08 | 0.42, 0.37 | fail, reported beside |
+
+Medians of the widths: real 0.449, shuffle 0.285, iaaft 0.283, gauss 0.187; own part 0.142, after
+division 0.091 (noise median 0.095, `top` 0.154); R^2 of the factor 0.533.
+
+**What carries over.** The width of the real returns is mostly the width of their distribution and their
+tails: removing the order (shuffle) takes it from 0.449 to 0.285, and Gaussianising takes it to 0.187, in
+the band of the perpetual contracts. The three differences are above zero in the interval of 4 windows,
+and the signs agree window by window (medians of real, shuffle, iaaft, gauss per calendar window: 0.430,
+0.255, 0.217, 0.239; 0.429, 0.270, 0.265, 0.155; 0.458, 0.315, 0.291, 0.194; 0.475, 0.405, 0.412, 0.134).
+The part of the width that a symbol shares with the others is there too (P7, P8).
+
+**What does not.**
+
+- **P5.** The point estimate has the registered sign and the interval ends 0.006 above zero. With 4
+  calendar windows that is a miss by a hair, and it is scored as a miss. The size of the order part
+  relative to the distribution part is smaller on perpetuals (-0.16, -0.20) than here (-0.047): on spot
+  the distribution part is +0.191 and the order part +0.138.
+- **P6.** The own part is above the noise ceiling in 37% of symbol-windows, not 68% to 72%. Its median,
+  0.142, is above the noise median 0.095 and below `top` 0.154.
+- **P10, P11.** Dividing by the shared hourly activity takes the own part from 0.142 to 0.091, which is
+  at the noise median: nothing is left above noise (8% of windows above `top`). On perpetuals the same
+  step removed about 40% and left a layer in 39% and 49% of windows. The account of "two layers" (a
+  market part and a part of its own that survives the activity) does not carry over to these years: here
+  the own part is, within what 4 windows show, shared activity.
+
+**Not read from these numbers.** That the structure is smaller on spot as such: the years (2018-19, a bear
+market and a different exchange population), the instrument (spot, no funding) and the set (51 windows, 4
+independent calendar windows, the thin coins gone) all differ at once, and 4 windows cannot separate
+them. No share of a cascade is read from a spot width. Predictions P5, P6 and P10 are not re-tried on
+this data.
+
+**What follows.** The picture of 2020 to 2025 is not confirmed as stated. Two of its five statements hold
+on unread prices (the width lies in the tails and the distribution, and the sources have the registered
+signs), and the two-layer statement fails. The perpetual-contract docs get a dated note pointing here.
+The forward test on perpetuals from 2026-12-01 stays the next out-of-sample read; at one window per 57
+days it will take a long time to gather.
