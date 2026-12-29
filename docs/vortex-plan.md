@@ -1,6 +1,8 @@
 # Circulation in the states of the book: a calibration on a planted chain
 
-Status: step 1 registered 2026-12-29, before the calibration was run. No market data are read in this step.
+Status: step 1 registered 2026-12-29, before the calibration was run (852ec9b); run the same day (d9b717a):
+the z-test is not calibrated, P3 and P6 failed, verdict "not usable as it stands". No market data are read in
+this step.
 
 ## Why
 
@@ -75,6 +77,57 @@ fails. If P3 fails the z-test is not calibrated: the next step is a bootstrap nu
 to the symmetrised counts of each window), still on planted chains. If P4 fails at a = 2 the windows are
 too short for a cycle of that size: the next step says which strength and which length are detectable.
 Whatever the verdict, this step says nothing about whether the book has a cycle.
+
+## Result of step 1 (run 2026-12-29, d9b717a; synthetic)
+
+`results/mftda/vortex_calibration.json`, 5 seconds. True entropy production per step in nats; plug-in
+median with its 5% to 95% range; median z; share of windows with z > 1.645.
+
+| a | N | windows | true EP | plug-in median (5% to 95%) | z median | share called irreversible |
+|---|---|---|---|---|---|---|
+| 0 | 3,000 | 1,000 | 0 | 0.540 (0.507 to 0.572) | -1.29 | 0.002 |
+| 0 | 30,000 | 300 | 0 | 0.140 (0.133 to 0.148) | -1.04 | 0.010 |
+| 0.5 | 3,000 | 1,000 | 0.0092 | 0.545 (0.514 to 0.576) | -0.98 | 0.002 |
+| 0.5 | 30,000 | 300 | 0.0092 | 0.149 (0.142 to 0.156) | +1.17 | 0.320 |
+| 1 | 3,000 | 1,000 | 0.0281 | 0.559 (0.526 to 0.596) | -0.31 | 0.029 |
+| 1 | 30,000 | 300 | 0.0281 | 0.167 (0.160 to 0.176) | +5.21 | 1.000 |
+| 2 | 3,000 | 1,000 | 0.0777 | 0.599 (0.563 to 0.640) | +1.45 | 0.429 |
+| 2 | 30,000 | 300 | 0.0777 | 0.216 (0.205 to 0.228) | +13.66 | 1.000 |
+
+Predictions:
+
+- **P1 holds.** With no cycle the plug-in reads 0.540 nats per step at N = 3,000 against a true value of 0.
+- **P2 holds.** At N = 30,000 it is 0.140, 0.26 of that: the bias shrinks with the window and does not vanish.
+- **P3 fails.** The false-positive rate of the z-test is 0.002 and 0.010, below the band 0.02 to 0.08; the
+  median z under no cycle is -1.29 and -1.04, not 0. The test is conservative and its null is not centred.
+  A likely reason, not tested here: after a crossing of a pair the chain tends to return along the same pair,
+  so the net flows vary less than independent fair splits.
+- **P4 holds.** At a = 2 and N = 30,000 all windows are called irreversible (1.000).
+- **P5 holds.** At N = 3,000 the plug-in at a = 2 is 1.11 times that at a = 0 (0.599 against 0.540): the
+  bias swamps the signal.
+- **P6 fails.** At a = 2 and N = 3,000 the z-test calls 0.429 of the windows, below 0.5.
+
+Verdict (the reading rule): P3 fails, so the z-test is **not usable as it stands**.
+
+What the table says, for this chain only:
+
+- At N = 3,000 neither estimator finds a cycle of a true entropy production of 0.028 nats per step (a = 1):
+  the z-test calls 0.029 of the windows against 0.002 with none, and the plug-in moves by 0.02 on a bias of
+  0.54. At N = 30,000 the z-test calls every window for a >= 1 and 0.32 for a = 0.5 (0.0092 nats), with a
+  false-positive rate of 0.010. If a step of the book were 100 ms, 3,000 steps are five minutes and 30,000
+  fifty minutes.
+- An observation, not a prediction: at N = 30,000 the plug-in minus its own value at a = 0 is 0.0088, 0.0275
+  and 0.0762, against a true 0.0092, 0.0281 and 0.0777. At N = 3,000 it is 0.0053, 0.0195 and 0.0596, below
+  the truth. Here the level at a = 0 is known because a = 0 was simulated; on data it would have to come from
+  a reversible chain fitted to the window, which has not been tried.
+- The simulated chain moves between all pairs of the 75 states with weights that fall with distance, so it
+  has more distinct pairs than a real book is likely to have. The sizes of the windows that work here say
+  nothing yet about a book.
+
+What follows from the reading rules, not yet registered: a bootstrap null for the z-test (a reversible chain
+fitted to the symmetrised counts of each window) and a plug-in corrected by the same null, both on planted
+chains again, and a coarser grid of states with fewer pairs. The choice of the grid on development months
+and every statement about a book come after them.
 
 ## What this step does not decide
 
