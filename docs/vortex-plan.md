@@ -2,7 +2,8 @@
 
 Status: step 1 registered 2026-12-29, before the calibration was run (852ec9b); run the same day (d9b717a):
 the z-test is not calibrated, P3 and P6 failed, verdict "not usable as it stands". Step 2 (a sparse chain and
-a bootstrap null) registered 2026-12-29, before it was run. No market data are read in either step.
+a bootstrap null) registered 2026-12-29 (5090854), run the same day (ea1d86f): the bootstrap null is not
+calibrated, S2 and S4 failed. No market data are read in either step.
 
 ## Why
 
@@ -177,6 +178,76 @@ least 0.8 of the windows. Whatever the verdict, nothing follows about a book: wh
 real book are as sparse as this chain is a count that has not been made. It is made in a later step, on
 development months only: the number of distinct transitions of the states per window, and the share of the
 observed transitions that a rule of "neighbours only" would drop.
+
+## Result of step 2 (run 2026-12-29, ea1d86f; synthetic)
+
+`results/mftda/vortex_sparse.json`, 22 seconds on 18 processes. Pairs seen: of 170, 146 to 147 at N = 1,000,
+167 to 168 at 3,000, 170 at 10,000. EP: entropy production per step in nats; corrected: plug-in minus the
+median of its null; z: closed form; the last three columns are shares of windows called irreversible.
+
+| a | N | true EP | plug-in | corrected | z median | z > 1.645 | bootstrap on z | bootstrap on plug-in |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 1,000 | 0 | 0.1495 | +0.0389 | -3.96 | 0.000 | 0.083 | 0.533 |
+| 0 | 3,000 | 0 | 0.0644 | +0.0059 | -3.79 | 0.000 | 0.035 | 0.095 |
+| 0 | 10,000 | 0 | 0.0188 | -0.0001 | -4.10 | 0.000 | 0.040 | 0.050 |
+| 0.1 | 1,000 | 0.00126 | 0.1498 | +0.0392 | -3.85 | 0.000 | 0.073 | 0.553 |
+| 0.1 | 3,000 | 0.00126 | 0.0619 | +0.0042 | -3.99 | 0.000 | 0.080 | 0.110 |
+| 0.1 | 10,000 | 0.00126 | 0.0211 | +0.0021 | -3.46 | 0.000 | 0.210 | 0.210 |
+| 0.25 | 1,000 | 0.00685 | 0.1544 | +0.0459 | -3.70 | 0.000 | 0.173 | 0.630 |
+| 0.25 | 3,000 | 0.00685 | 0.0694 | +0.0110 | -3.38 | 0.000 | 0.220 | 0.290 |
+| 0.25 | 10,000 | 0.00685 | 0.0260 | +0.0068 | -2.16 | 0.000 | 0.730 | 0.710 |
+| 0.5 | 1,000 | 0.02259 | 0.1675 | +0.0583 | -3.17 | 0.000 | 0.317 | 0.823 |
+| 0.5 | 3,000 | 0.02259 | 0.0838 | +0.0251 | -2.16 | 0.000 | 0.685 | 0.785 |
+| 0.5 | 10,000 | 0.02259 | 0.0415 | +0.0223 | +1.86 | 0.560 | 1.000 | 1.000 |
+| 1 | 1,000 | 0.0672 | 0.2090 | +0.0974 | -1.79 | 0.000 | 0.803 | 0.983 |
+| 1 | 3,000 | 0.0672 | 0.1273 | +0.0688 | +1.08 | 0.310 | 1.000 | 1.000 |
+| 1 | 10,000 | 0.0672 | 0.0846 | +0.0656 | +11.70 | 1.000 | 1.000 | 1.000 |
+| 2 | 1,000 | 0.1807 | 0.2960 | +0.1845 | +0.69 | 0.220 | 0.997 | 1.000 |
+| 2 | 3,000 | 0.1807 | 0.2375 | +0.1794 | +7.58 | 1.000 | 1.000 | 1.000 |
+| 2 | 10,000 | 0.1807 | 0.1987 | +0.1797 | +32.20 | 1.000 | 1.000 | 1.000 |
+
+Predictions:
+
+- **S1 holds.** At a = 0 and N = 3,000 the plug-in is 0.064, below 0.1.
+- **S2 fails.** The corrected plug-in at a = 0 is +0.0389 at N = 1,000 and +0.0059 at 3,000, outside 0.005;
+  at 10,000 it is -0.0001.
+- **S3 holds, by far.** The median closed-form z at a = 0 is -3.79 at N = 3,000, and no window of the null is
+  called at any N: on the sparse chain the closed-form z is further from 0 than on the dense one (-1.3).
+- **S4 fails.** At a = 0 the bootstrap on z calls 0.083, 0.035 and 0.040 of the windows at N = 1,000, 3,000
+  and 10,000 (the first is outside the band 0.02 to 0.08); the bootstrap on the plug-in calls 0.533, 0.095
+  and 0.050 (the first two are outside).
+- **S5 holds.** At a = 1 and N = 3,000 the bootstrap on z calls 1.000 of the windows.
+- **S6 holds.** At a = 0.25 and N = 10,000 it calls 0.730.
+- **S7 holds.** At a = 2 and N = 3,000 the corrected plug-in is 0.1794 against a true 0.1807.
+
+Verdict (the reading rule): S4 fails, so the bootstrap null is **not calibrated**. The weakest strength that
+the bootstrap on z finds in 0.8 of the windows is a = 1 (0.0672 nats) at N = 1,000 and at 3,000, and a = 0.5
+(0.0226 nats) at 10,000. This record does not read one statistic alone: a step that used only the bootstrap
+on z, whose rate at N = 1,000 is 0.083 on 300 windows (standard error 0.013 around 0.05), would have to
+register that reading first.
+
+What the table says, for this chain only:
+
+- A cycle of 0.067 nats per step is found in every window of 3,000 steps by the bootstrap on z. On the dense
+  chain of step 1 the closed-form z found a cycle of 0.078 nats in 0.429 of the windows of 3,000 steps: a
+  different chain and a different test, so not a controlled comparison, but the sparse graph is the likely
+  reason. Weaker cycles need longer windows: 0.0226 nats needs 10,000 steps, 0.00685 nats is found in 0.73
+  of the windows of 10,000, 0.00126 in 0.21 (with 0.04 false positives).
+- The closed-form z is useless here; the bootstrap on the plug-in is far too permissive on short windows (0.533
+  of the null windows at N = 1,000). A likely reason, not tested: a chain fitted to a few counts per pair
+  reproduces the bias of its own window less well than a chain fitted to many.
+- An observation, not a prediction: at N = 10,000 the corrected plug-in is 0.0068, 0.0223, 0.0656 and 0.1797
+  at a = 0.25, 0.5, 1 and 2, against a true 0.00685, 0.0226, 0.0672 and 0.1807; at N = 3,000 it is 0.0110,
+  0.0251, 0.0688 and 0.1794. The null is simulated from a graph that is known to be sparse and reversible
+  here; on a book neither is known.
+
+What follows, not yet registered. Nothing in these two steps touches a book. The sparse chain moves only to
+the neighbours that the chain was given; whether the states of a real book move like that is a count to make,
+on development months only: the number of distinct transitions of the states per window, the share of the
+observed transitions outside a rule of neighbours, and how long a window has to be for the pairs seen to stop
+growing. The grid, the tick of the change of the mid and the bins of the imbalance are chosen there. Whether
+the plug-in and the bootstrap on z need a correction at N = 1,000, where the null is not calibrated, matters
+only if a window of that length is needed.
 
 ## What these steps do not decide
 
