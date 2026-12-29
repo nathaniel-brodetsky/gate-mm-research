@@ -1,8 +1,8 @@
 # Circulation in the states of the book: a calibration on a planted chain
 
 Status: step 1 registered 2026-12-29, before the calibration was run (852ec9b); run the same day (d9b717a):
-the z-test is not calibrated, P3 and P6 failed, verdict "not usable as it stands". No market data are read in
-this step.
+the z-test is not calibrated, P3 and P6 failed, verdict "not usable as it stands". Step 2 (a sparse chain and
+a bootstrap null) registered 2026-12-29, before it was run. No market data are read in either step.
 
 ## Why
 
@@ -129,7 +129,56 @@ fitted to the symmetrised counts of each window) and a plug-in corrected by the 
 chains again, and a coarser grid of states with fewer pairs. The choice of the grid on development months
 and every statement about a book come after them.
 
-## What this step does not decide
+## Step 2: a sparse chain and a bootstrap null (registered 2026-12-29)
+
+**Why.** The chain of step 1 was dense: of the 2,775 pairs of states, 1,173 were seen in a window of 3,000
+steps, so most pairs had no count to compare. Two further readings were checked on 2026-12-29 after step 1
+and are not registered predictions: with the closed-form z, independent fair splits of the same crossing
+counts give a mean of +0.06 and a standard deviation of 1.01, and the chain itself a mean of -1.37 (-1.12 at
+30,000 steps): the shift comes from the dependence between crossings, not from the form of the statistic;
+and the bias of the plug-in is not |pairs seen| / (2N), the first-order term for the entropy of a
+distribution (0.195 against 0.537 observed at 3,000 steps, 0.040 against 0.140 at 30,000).
+
+**Sparse chain.** The same 75 states, and the same weights g, but a state moves only to a neighbour along
+one axis of the grid (city-block distance 1) or stays: 170 pairs. The weight of a stay is 2 g_u^2, and of
+an edge g_u g_v. Reversible. The rim of step 1 runs along edges of this chain, so the same cycle is planted:
+edges along the rim multiplied by 1 + a forward and divided by 1 + a backward, rows normalised. Strengths
+a = 0, 0.1, 0.25, 0.5, 1, 2; the exact entropy production per step is 0, 0.00126, 0.00685, 0.02259, 0.0672
+and 0.1807 nats (computed on 2026-12-29 before this section was written, no simulation).
+
+**Windows.** N = 1,000, 3,000 and 10,000 transitions, 300, 200 and 100 windows per strength, from the
+stationary distribution.
+
+**Bootstrap null.** For each window, the reversible chain fitted to its counts: weight (N_uv + N_vu) / 2 on
+a pair u != v and N_uu on a stay, rows normalised, the first state drawn from the row sums, 99 windows of the
+same length simulated from it. The plug-in entropy production and the closed-form z of step 1 are computed
+on each. The bootstrap p-value of a statistic is (1 + the number of null values at least as large) / 100;
+a window is called irreversible when p <= 0.05. The corrected plug-in is the plug-in minus the median of its
+null values.
+
+**What was and was not run before this registration.** The unit tests ran on small chains and short paths. One
+timing run of 10 windows of 3,000, 3 of 10,000 and 20 of 1,000 transitions was made to estimate the cost; its
+output was not read. The calibration at full size was not run.
+
+**Predictions** (guesses, written before the run):
+
+- **S1.** At a = 0 and N = 3,000 the median plug-in is below 0.1 nats per step (fewer pairs, less bias).
+- **S2.** At a = 0 the median corrected plug-in is within 0.005 of 0 at every N.
+- **S3.** At a = 0 and N = 3,000 the median closed-form z is below -1.
+- **S4.** At a = 0 the share of windows called irreversible lies between 0.02 and 0.08 at every N, for the
+  bootstrap p-value of z and for that of the plug-in.
+- **S5.** At a = 1 (0.0672 nats) and N = 3,000 the bootstrap test on z calls at least 0.8 of the windows.
+- **S6.** At a = 0.25 (0.00685 nats) and N = 10,000 it calls at least 0.5 of the windows.
+- **S7.** At a = 2 and N = 3,000 the median corrected plug-in is within 25% of the true 0.1807.
+
+**Reading rules.** The verdict is "bootstrap null calibrated" if S4 holds, "not calibrated" if it fails. The
+output also gives, for each N, the weakest strength in the ladder that the bootstrap test on z finds in at
+least 0.8 of the windows. Whatever the verdict, nothing follows about a book: whether the transitions of a
+real book are as sparse as this chain is a count that has not been made. It is made in a later step, on
+development months only: the number of distinct transitions of the states per window, and the share of the
+observed transitions that a rule of "neighbours only" would drop.
+
+## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
   not measured.
@@ -151,3 +200,4 @@ and every statement about a book come after them.
 ## Run
 
     python -m mmlab.mftda.vortex calibrate --out results/mftda/vortex_calibration.json
+    python -m mmlab.mftda.vortex sparse --workers 18 --out results/mftda/vortex_sparse.json
