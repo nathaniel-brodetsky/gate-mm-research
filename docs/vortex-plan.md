@@ -3,7 +3,9 @@
 Status: step 1 registered 2026-12-29, before the calibration was run (852ec9b); run the same day (d9b717a):
 the z-test is not calibrated, P3 and P6 failed, verdict "not usable as it stands". Step 2 (a sparse chain and
 a bootstrap null) registered 2026-12-29 (5090854), run the same day (ea1d86f): the bootstrap null is not
-calibrated, S2 and S4 failed. No market data are read in either step. Step 3 (a census of the transitions of the real book, development months only) registered 2026-12-30, before it was run.
+calibrated, S2 and S4 failed. No market data are read in either step. Step 3 (a census of the transitions of the real book, development months only) registered 2026-12-30 (240e6f3), run the same day (5c09cc6): the graph of the real book is far sparser
+than the lattice of step 2 and C2 failed. Step 3b (the shape of the book alone, read at its moves) registered
+2026-12-30, before it was run.
 
 ## Why
 
@@ -332,6 +334,54 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - If C6 fails the grid is not in ticks of one size and the census is read only for the hours of the
   commonest tick.
 - Whatever the outcome, this step says nothing about whether the book circulates.
+
+## Result of step 3 (run 2026-12-30, 5c09cc6; real books, development months)
+
+`results/mftda/vortex_census.json`, 475 seconds. BTC_USDT: 65 fit hours, 64 census hours, tick 0.1; ETH_USDT:
+67 and 66 hours, tick 0.05; no hour skipped. Medians over the windows of the census hours.
+
+| window | BTC_USDT moves | BTC_USDT pairs | BTC_USDT crossed once | ETH_USDT moves | ETH_USDT pairs | ETH_USDT crossed once |
+|---|---|---|---|---|---|---|
+| 30 s | 19 | 7 | 0.50 | 29 | 10 | 0.52 |
+| 60 s | 39 | 11 | 0.50 | 58 | 16 | 0.51 |
+| 120 s | 77 | 17 | 0.50 | 117 | 25 | 0.50 |
+| 300 s | 202 | 31 | 0.50 | 296 | 44 | 0.50 |
+| 600 s | 392 | 46 | 0.48 | 588 | 63 | 0.49 |
+| 900 s | 616 | 59 | 0.46 | 922 | 80 | 0.48 |
+
+Pairs are distinct undirected pairs of states out of 2,775; a move is a step that leaves the state. Pairs
+crossed in both directions in a window of 300 s: 0.39 (BTC_USDT) and 0.38 (ETH_USDT). Steps that stay in the
+same state: 0.935 and 0.896 (median over hours). States visited in an hour: median 33 and 44. Elasticity of
+the pairs with respect to the length of the window: 0.58 to 0.66 (BTC_USDT) and 0.52 to 0.68 (ETH_USDT), every
+step of the ladder; no plateau by 900 s. Moves inside the rule of step 2 (L1, changes of the three coordinates
+adding up to at most 1): 0.520 and 0.535; inside the looser rule (every change at most 1): 0.526 and 0.565. The
+commonest moves outside it are the change of the mid going from +2 to 0 or from -2 to 0 in one step: 0.124 and
+0.123 of all moves for BTC_USDT, 0.088 and 0.088 for ETH_USDT. The five imbalance bins hold 0.18 to 0.22 of the
+steps on census hours that were not used to fit the edges.
+
+Predictions:
+
+- **C1 holds.** The stays are 0.935 and 0.896 of the steps, inside 0.5 to 0.95 (BTC_USDT near the top).
+- **C2 fails.** A window of 300 s holds 31 and 44 distinct pairs, below 80, not 80 to 700: 1.1% and 1.6% of the
+  2,775 pairs. The guess was too high by a factor of two or more.
+- **C3 holds as written and the lattice fails.** The looser share is 0.526 and 0.565 (inside 0.5 to 0.95) and the
+  L1 share 0.520 and 0.535 (below 0.6). The lattice of step 2 is the real graph only above 0.9.
+- **C4 holds.** The median share of pairs crossed once in a window of 300 s is 0.50 in both.
+- **C5 holds.** The elasticity is at least 0.52 from 300 to 900 s; there is no plateau.
+- **C6 holds.** One tick in every hour of both markets.
+- **C7 holds.** Every bin is inside 0.15 to 0.25.
+
+Verdict (the reading rules): the L1 share is far below 0.9, so **the chain of step 2 is not the book**.
+What follows for the windows of step 2, as a reading and not a test: a window of 300 s is about 3,000 steps but
+only 200 to 300 moves (a stay is 90% or more of the steps), half of the pairs seen in it are crossed once, and
+a pair is crossed in both directions in fewer than 40% of the cases. The 3,000 transitions of step 2 included
+stays; the two are not directly comparable and no comparison was made. Whether circulation is there is not
+touched: no flow was computed from market data.
+
+A further reading of the table, not registered as a prediction: about a quarter of all moves of the BTC_USDT
+chain are the change of the mid going back to 0 after a tick, because the change of the mid, which says what
+the book did in the last step, is a coordinate of the state. That coordinate makes the chain jump back and
+forth by the definition of the state, and says nothing about the shape of the book.
 
 ## What these steps do not decide
 
