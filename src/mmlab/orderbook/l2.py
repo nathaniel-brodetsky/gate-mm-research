@@ -93,6 +93,19 @@ class L2Book:
             out.append((p, self._qty[side][p]))
         return out
 
+    def behind(self, side: Side, reach: Decimal) -> list[tuple[Decimal, Decimal]]:
+        """The levels behind the best one, no further from it than `reach`: (distance, quantity)."""
+        prices, qty = self._prices[side], self._qty[side]
+        if not prices:
+            return []
+        if side == "bid":
+            best = prices[-1]
+            i = bisect.bisect_left(prices, best - reach)
+            return [(best - p, qty[p]) for p in prices[i:-1]]
+        best = prices[0]
+        i = bisect.bisect_right(prices, best + reach)
+        return [(p - best, qty[p]) for p in prices[1:i]]
+
     def mismatches(self, other: L2Book) -> int:
         """Number of (side, price) keys whose quantity differs between the two books."""
         n = 0

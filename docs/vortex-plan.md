@@ -15,7 +15,10 @@ circulation statistics on the real graph, synthetic windows only) registered 202
 failed. Step 6 (the net flow over all hours, and the path of the book after a trade) registered 2026-12-30 (06c3c3e), run the
 same day (005366f): the net flow is not zero and repeats between two sets of hours; branch B was spoilt by a reading error
 and was run again (57357cb): the book turns as much without a trade as after one, and a trade adds a little. Step 7 (does the
-net flow pass through the moves of the price; hours not read before) registered 2026-12-30, before it was run.
+net flow pass through the moves of the price; hours not read before) registered 2026-12-30 (788b45e), run the same day
+(01039a4): the flow and its ratchet repeat, 11% to 15% of the moves carry two thirds of it, and a part turns at an unchanged
+price; L4 failed. Step 8 (that part on a fixed grid of prices, without hidden moves of the price) registered 2026-12-30,
+before it was run.
 
 ## Why
 
@@ -1058,6 +1061,99 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - L3 alone does not decide the mechanism: a price move is longer than a quiet one and can carry more flow for that reason.
 - None of this says that the flow predicts anything.
 
+## Result of step 7 (run 2026-12-30, 01039a4; real books, development months)
+
+`results/mftda/vortex_price.json`, 368 seconds, 130 and 133 hours not read before, none skipped.
+
+| | BTC_USDT | ETH_USDT |
+|---|---|---|
+| moves; share with a change of price | 834,988; 0.110 | 983,054; 0.153 |
+| whole flow: Q, mean of the null, p | 3939, 467, 0.0001 | 3815, 511, 0.0001 |
+| rms asymmetry | 0.065 | 0.058 |
+| correlation with the flow of step 6 | 0.924 | 0.911 |
+| share of the flow in moves with a change of price | 0.684 | 0.689 |
+| quiet flow: share of its energy that is gradient | 0.704 | 0.491 |
+| cyclic part of the quiet flow: rms asymmetry, p | 0.032, 0.0002 | 0.054, 0.0001 |
+| ratchet, p | +0.050, 0.0001 | +0.073, 0.0001 |
+| area per 1,000 moves, p | +24.5, 0.0001 | +10.1, 0.17 |
+
+**L1, L2, L3, L5 and L6 hold. L4 fails**: the gradient share is 0.491 in ETH_USDT, below 0.5.
+
+Verdict (the reading rules): the flow and its ratchet are properties of the book in these months. In BTC_USDT most of the
+quiet flow closes through moves of the price; in ETH_USDT about half of it does. L5 holds: a part turns while the best prices
+are the same at both ends of the slot.
+
+Looked at after the run, a hypothesis only: in that part the quiet moves that change both imbalances at once are 0.10 and
+0.13 of the quiet moves and carry 0.60 and 0.48 of its energy; its signed area is near zero in BTC_USDT (+2 per 1,000 quiet
+moves) and negative in ETH_USDT (-35). It looks like the same ratchet, and not like a rotation common to both markets.
+
+## Step 8: the flow at an unchanged price on a fixed grid of prices (registered 2026-12-30)
+
+**Why.** Two mechanical causes are open for the part that turns at an unchanged price. (1) The levels 2 to 5 are ranks: when a
+level appears or empties among them, the others are renumbered and a size from further away comes in. (2) The price can move
+and come back inside one 100 ms batch. This step removes both and is the last one of this line on these states.
+
+**The fixed band.** The deep imbalance is taken over the sizes at 1 to W ticks behind the best price of each side, the best
+price left out. While both best prices stand still, the band is the same set of prices. W is the smallest of 3, 6, 10, 20, 50
+and 100 ticks that reaches the median distance of level 5 in the fit hours (offset 15), so that the band holds about the
+same part of the book as the levels 2 to 5. Two bands are reported beside it and not scored: 1 to 3 and 4 to 6 ticks. Edges
+of the five bins from the fit hours; the edges of the best imbalance are those of step 4. An empty band counts as 0 and its
+share is reported.
+
+**Hidden moves of the price.** The rows of a batch are in the order of the update ids (an hour with a break in the ids is
+skipped). The two best prices are followed row by row. A slot is `price` if a best price differs between its two ends,
+`hidden` if not but a best price left its place at some row, `clean` otherwise. A row that merges several updates can still hide a
+move; the archive does not show it.
+
+**Data read.** Hours at offsets 7, 22, 37 and 52 of every 60 (about 260 per market; steps 3 to 7 read 0, 15, 30 and 45),
+development months only. No trades. The levels 2 to 5 are computed on the same hours, so the two readings are compared on the
+same data.
+
+**The statistic.** The cyclic part (step 7) of the net flow of the clean moves on the fixed band, with 9,999 sign flips of
+whole hours. `kept` is its rms asymmetry over that of the quiet moves (hidden and clean) on the levels 2 to 5. The verdict, per
+market:
+
+| p on the fixed band, clean moves | kept at least 0.5 | kept below 0.5 |
+|---|---|---|
+| at most 0.01 | V | R with a remainder |
+| above 0.01 | undecided | R |
+
+V: the flow at an unchanged price belongs to the liquidity itself. R: it was made by the numbering of the levels and by hidden
+moves of the price. The bar on p is that of the proposal; the bar on `kept` is added because on this many moves a small rest can
+be significant, and because a p-value above 0.01 alone does not show that nothing is left. If the quiet cyclic part does not
+repeat on the levels 2 to 5 (p above 0.025) there is nothing to explain.
+
+**What V would not mean.** A cyclic flow at a fixed price is not by itself a vortex: a sudden cancellation and a gradual refill
+at the same prices give a ratchet and also a cyclic flow. The ratchet of the clean moves is reported for this.
+
+## Predictions (step 8)
+
+For both markets.
+
+- **M1.** The cyclic part of the quiet flow repeats on the levels 2 to 5 (p at most 0.025).
+- **M2.** At least 3% of the quiet moves are hidden.
+- **M3.** Leaving out the hidden moves lowers the rms asymmetry of the cyclic part on the levels 2 to 5.
+- **M4.** On the fixed band less than half of it is kept.
+- **M5.** What is left on the fixed band is still not zero (p at most 0.01).
+- **M6.** The whole flow on the fixed band rejects reversibility (p at most 0.025).
+- **M7.** The ratchet on the fixed band is positive (p at most 0.025).
+
+M4 and M5 together say: R with a remainder.
+
+## Reading rules (step 8)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- The same verdict in both markets is the result of the line. Different verdicts are reported per market and no common
+  mechanism is claimed.
+- R, or R with a remainder: the line is closed with "a ratchet, mostly made by moves of the price and by the numbering of the
+  levels".
+- V: the line is closed with "the liquidity at fixed prices is irreversible in time"; whether the clean moves have a
+  ratchet decides if this is again a sudden change and a gradual return. The word vortex is not used for it.
+- M6 or M7 failing on the fixed band means that the ratchet itself depended on the numbering of the levels, which would change
+  the reading of steps 6 and 7.
+- None of this says that the flow predicts anything, nor that it holds outside two contracts of one venue in 2021 to 2023.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1089,3 +1185,4 @@ A prediction that fails is reported as failed; nothing is changed after the run 
     python -m mmlab.mftda.vortex_shock calibrate --workers 8 --out results/mftda/vortex_shock_calib.json
     python -m mmlab.mftda.vortex_shock run --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shock_rerun.json
     python -m mmlab.mftda.vortex_price --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_price.json
+    python -m mmlab.mftda.vortex_fixed --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_fixed.json
