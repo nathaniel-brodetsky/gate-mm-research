@@ -17,8 +17,9 @@ same day (005366f): the net flow is not zero and repeats between two sets of hou
 and was run again (57357cb): the book turns as much without a trade as after one, and a trade adds a little. Step 7 (does the
 net flow pass through the moves of the price; hours not read before) registered 2026-12-30 (788b45e), run the same day
 (01039a4): the flow and its ratchet repeat, 11% to 15% of the moves carry two thirds of it, and a part turns at an unchanged
-price; L4 failed. Step 8 (that part on a fixed grid of prices, without hidden moves of the price) registered 2026-12-30,
-before it was run.
+price; L4 failed. Step 8 (that part on a fixed grid of prices, without hidden moves of the price) registered 2026-12-30
+(934dd51), run the same day (0c292c9): verdict V in both markets, the flow survives; M2, M3 and M4 failed. The line on these
+states is closed: the liquidity at fixed prices is irreversible in time, in the form of a ratchet.
 
 ## Why
 
@@ -1153,6 +1154,47 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - M6 or M7 failing on the fixed band means that the ratchet itself depended on the numbering of the levels, which would change
   the reading of steps 6 and 7.
 - None of this says that the flow predicts anything, nor that it holds outside two contracts of one venue in 2021 to 2023.
+
+## Result of step 8 (run 2026-12-30, 0c292c9; real books, development months)
+
+`results/mftda/vortex_fixed.json`, 1,578 seconds, 259 and 265 hours not read before, none skipped. Level 5 lies at 18.5
+ticks (BTC_USDT) and 5.0 ticks (ETH_USDT) in the fit hours, so the band is 1 to 20 and 1 to 6 ticks. It is empty on both sides
+in 0.011 and 0.002 of the slots.
+
+| rms asymmetry (p) | BTC_USDT, levels 2 to 5 | BTC_USDT, band | ETH_USDT, levels 2 to 5 | ETH_USDT, band |
+|---|---|---|---|---|
+| whole flow | 0.070 (0.0001) | 0.048 (0.0001) | 0.066 (0.0001) | 0.060 (0.0001) |
+| cyclic part, price unchanged | 0.0333 (0.0001) | 0.0402 (0.0001) | 0.0483 (0.0001) | 0.0584 (0.0001) |
+| cyclic part, clean moves | 0.0334 (0.0001) | **0.0403 (0.0001)** | 0.0483 (0.0001) | **0.0584 (0.0001)** |
+| share of the flow in price moves | 0.725 | 0.530 | 0.693 | 0.460 |
+| ratchet, all moves | +0.053 (0.0001) | +0.019 (0.0086) | +0.072 (0.0001) | +0.043 (0.0001) |
+| ratchet, clean moves | +0.017 (0.0001) | +0.022 (0.0001) | +0.022 (0.0001) | +0.022 (0.0001) |
+
+**Verdict: V in both markets** (p 0.0001; kept 1.21 and 1.21).
+
+- **M1, M5, M6 and M7 hold.**
+- **M2 fails.** 0.0024 and 0.0029 of the quiet moves on the levels are hidden, not 0.03.
+- **M3 fails.** Leaving them out changes nothing in the third decimal.
+- **M4 fails.** All of the asymmetry is kept, not less than half. The expected verdict, R with a remainder, was wrong.
+
+Reading (the rules fixed before the run): the line is closed with "the liquidity at fixed prices is irreversible in time".
+The clean moves have a ratchet, so it is again a sudden change and a gradual return, and not called a vortex. The value 1.21 is
+not a sign that the flow is stronger on fixed prices: the two readings have different states and different numbers of moves.
+
+The numbering of the levels was not without effect: on the band the ratchet of all moves is smaller (0.35 of its size in BTC_USDT,
+0.60 in ETH_USDT) and price moves carry about half of the flow instead of 0.7. In steps 6 and 7 part of what was carried by moves
+of the price was this renumbering. On the two narrow bands of BTC_USDT (1 to 3 and 4 to 6 ticks, empty in about a third of the
+slots) the ratchet of all moves is not significant (p 0.33 and 0.65); that of the clean moves is (p 0.0001).
+
+Looked at after the run, a description only: on the band the clean moves that change both imbalances at once are 0.10 and 0.12 of
+the clean moves and carry 0.57 and 0.44 of the energy of the cyclic part. The largest flows leave the states in which both
+imbalances point to the same side, one bin and one coordinate at a time. The flow equals its mirror under the exchange of bid
+and ask (correlation 0.97 in both markets), and the two markets have a correlation of 0.69 over the pairs. Its signed area is near
+zero in BTC_USDT (-2 per 1,000 moves) and -26 in ETH_USDT. So the book tips to one side at once, near the price and behind it, and
+levels out in steps.
+
+What stays open: what tips the book (large orders, or many cancellations at once), whether a row that merges updates hides moves
+of the price, and whether any of this helps to predict a price. No data are clean for the last question.
 
 ## What these steps do not decide
 
