@@ -506,6 +506,70 @@ Readings of the table, not registered as predictions:
   shares above, such changes are about 18% (BTC_USDT) and 17% (ETH_USDT) of the events, an event being a step in
   which the state or the mid changes.
 
+## Step 3c: the flicker of the state taken out (registered 2026-12-30)
+
+**Why.** Step 3b found that 51% and 47% of the moves of the chain of shapes are followed at once by a return to
+the state they left. Such a return carries no net flow and, if it is flicker of a continuous quantity around the
+edge of a bin, makes the pairs look reversible. Two filters are compared with the plain chain.
+
+**Variants** (same hours, same ticks, same edges of the imbalance bins as steps 3 and 3b; development months
+only):
+
+- `plain`: as in step 3b.
+- `hyst10` and `hyst15`: a hysteresis on the imbalance bin (a Schmitt trigger on the value). A step keeps the bin
+  it was in while the imbalance is inside that bin widened on both sides by the margin; once outside, it takes the
+  plain bin of its value. The margin is 10% or 15% of the mean bin width, 2 / 5 = 0.4 of the imbalance, that is
+  0.04 and 0.06 (the bins are not equal in width: the five bins of step 3 are 0.27 to 0.54 wide). The spread is
+  not filtered; it is one tick in 99% of the steps.
+- `debounce2`: the state of a step is the new state only if it was seen in two steps in a row; a run of one step
+  is ignored. It acts on the whole state and costs 100 ms of lag.
+
+**What is counted** (per variant, as in step 3b): the windows of 60, 300 and 900 seconds and of 100, 200, 400 and
+800 moves, the pairs, the shares crossed once, twice and five times or more and crossed both ways, the share of
+returns, the share of moves inside the L1 and Linf rules, the share of moves carrying a change of the mid, and the
+share of changes of the mid that leave the state as it was. Added: the effective number of states (the exponential
+of the entropy of the visits of the chain, out of 15), and for the plain shape the changes of the mid that leave it
+as it was: how many, how many of them at a spread of one or two ticks (where an unchanged spread and a changed mid
+mean that both best prices moved by the same amount), and the share of them upwards.
+
+**Taken from the reply behind this step, and not.** A change of the mid with no change of the shape is not dropped
+from the counts, and the count of such steps is reported. It adds no pair to the graph and no return to the
+sequence of states, so it does not change the statistics above; it matters only when the price is attached to the
+edges, which is not done here. The reply's statement that market makers re-quote inside one batch within a few
+milliseconds is not tested: the data are 100 ms batches, nothing finer can be seen, and what is measured is whether
+the changes of the mid that the shape does not see are shifts of both best prices at a spread of one or two ticks.
+The reply's concern that a debounce of two steps removes real fast dynamics is accepted: it is kept as a
+comparison, not as the chain to use, and its lag is one step.
+
+## Predictions (step 3c)
+
+Written before the run, from no data of the filtered chains; each is a guess, for both markets.
+
+- **F1.** With `hyst10` the share of returns lies between 0.30 and 0.45: below 0.51 and 0.47 of step 3b, not gone.
+- **F2.** With `hyst15` it lies between 0.25 and 0.42 and is below that of `hyst10`.
+- **F3.** With `debounce2` it is below 0.30.
+- **F4.** With `debounce2`, in windows of 200 moves, fewer than 30% of the pairs are crossed once and at least 60%
+  are crossed in both directions (medians).
+- **F5.** The effective number of states of the plain chain is at most 8 of 15.
+
+## Reading rules (step 3c)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If a hysteresis brings the returns below 0.30, the flicker of the threshold was most of them, and the hysteresis
+  chain is the one to calibrate on.
+- If F1 and F2 hold, a hysteresis removes part of the returns and a large rest remains; the rest is not a threshold
+  effect (a flicker of the spread, which is rare, or a quote that is taken and refilled within a step or two), and
+  the next step separates the returns by what changed.
+- If F3 holds and the hysteresis does not remove the returns, the returns are one-step excursions. The debounce
+  removes them at the cost of 100 ms of resolution, and which chain to calibrate on is then a choice to make with
+  that cost in view.
+- If F4 holds the counts per pair of the debounced chain are enough to calibrate on; if it fails they are not.
+- If F5 holds the state space is in practice one coordinate, and a cycle needs a second one that varies. A second
+  coordinate (for example a quantity of the second level, or the change of the mid kept as a mark on the moves)
+  is defined, with its bins and its reason, and registered before any run on it.
+- Whatever the outcome, this step says nothing about whether the book circulates.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -531,3 +595,4 @@ Readings of the table, not registered as predictions:
     python -m mmlab.mftda.vortex sparse --workers 18 --out results/mftda/vortex_sparse.json
     python -m mmlab.mftda.vortex_census --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_census.json
     python -m mmlab.mftda.vortex_shape --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shape.json
+    python -m mmlab.mftda.vortex_filter --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_filter.json

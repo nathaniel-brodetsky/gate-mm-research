@@ -91,9 +91,13 @@ def move_windows(n_moves: int, length: int) -> list[tuple[int, int]]:
     return [(k * length, k * length + length + 1) for k in range(n_moves // length)]
 
 
-def hour_census(r: dict[str, Any], edges: F) -> dict[str, Any]:
-    """Per hour: the jump chains of the time windows and of the move windows, and the counts of the hour."""
-    s = shape_ids(r["sp"].astype(np.int64), r["imb"].astype(np.float64), edges)
+def hour_census(r: dict[str, Any], edges: F, ids_fn: Any = None) -> dict[str, Any]:
+    """Per hour: the jump chains of the time windows and of the move windows, and the counts of the hour.
+    `ids_fn(r, edges)` gives the states of the steps; by default the plain bins of `shape_ids`."""
+    if ids_fn is None:
+        s = shape_ids(r["sp"].astype(np.int64), r["imb"].astype(np.float64), edges)
+    else:
+        s = ids_fn(r, edges)
     dm = r["dm"].astype(np.int64)
     out: dict[str, Any] = {"time": {}, "moves": {}}
     for w in TIME_S:
@@ -114,6 +118,7 @@ def hour_census(r: dict[str, Any], edges: F) -> dict[str, Any]:
     out["l1_le1"] = int((d.sum(axis=1) <= 1).sum())
     out["linf_le1"] = int((d.max(axis=1) <= 1).sum())
     out["imb_jump2"] = int((d[:, 1] >= 2).sum())
+    out["visits"] = np.bincount(seq, minlength=NSTATE).tolist()
     return out
 
 
@@ -135,14 +140,21 @@ def pooled(hours: Sequence[dict[str, Any]], key: str, k: int) -> dict[str, Any]:
     return res
 
 
-def census_market(fit: Sequence[dict[str, Any]], cen: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def census_market(
+    fit: Sequence[dict[str, Any]], cen: Sequence[dict[str, Any]], ids_fn: Any = None
+) -> dict[str, Any]:
     edges = vc.edges_of(np.concatenate([r["imb"].astype(np.float64) for r in fit]))
-    hours = [hour_census(r, edges) for r in cen]
-    tot = {k: sum(h[k] for h in hours) for k in hours[0] if k not in ("time", "moves")}
+    hours = [hour_census(r, edges, ids_fn) for r in cen]
+    tot = {k: sum(h[k] for h in hours) for k in hours[0] if k not in ("time", "moves", "visits")}
+    visits = np.sum([h["visits"] for h in hours], axis=0).astype(np.float64)
+    share = visits / visits.sum()
+    nz = share[share > 0]
     moves = tot["n_moves"]
     sp = np.concatenate([r["sp"] for r in cen])
     return {
         "edges": [float(e) for e in edges],
+        "visit_share": [float(x) for x in share],
+        "effective_states": float(np.exp(-(nz * np.log(nz)).sum())),
         "spread_share": [float(x) for x in np.bincount(sp, minlength=3) / len(sp)],
         "stay_share": 1.0 - moves / tot["n_steps"],
         "price_share_of_moves": tot["price_in_moves"] / moves,
