@@ -3,7 +3,7 @@
 Status: step 1 registered 2026-12-29, before the calibration was run (852ec9b); run the same day (d9b717a):
 the z-test is not calibrated, P3 and P6 failed, verdict "not usable as it stands". Step 2 (a sparse chain and
 a bootstrap null) registered 2026-12-29 (5090854), run the same day (ea1d86f): the bootstrap null is not
-calibrated, S2 and S4 failed. No market data are read in either step.
+calibrated, S2 and S4 failed. No market data are read in either step. Step 3 (a census of the transitions of the real book, development months only) registered 2026-12-30, before it was run.
 
 ## Why
 
@@ -249,6 +249,90 @@ growing. The grid, the tick of the change of the mid and the bins of the imbalan
 the plug-in and the bootstrap on z need a correction at N = 1,000, where the null is not calibrated, matters
 only if a window of that length is needed.
 
+## Step 3: a census of the transitions of the real book (registered 2026-12-30)
+
+**Why.** Step 2 gave the chain a graph of 170 pairs by a rule (a move along one axis of the grid, or a stay)
+and found that 3,000 steps then suffice for a strong cycle. Whether a real book moves between the states of
+the grid like that was assumed, not counted. This step counts, on development months only, and estimates
+nothing about circulation: no net flow, no entropy production, no cycle is computed from market data.
+
+**Data.** The top of the Gate perpetual book, BTC_USDT and ETH_USDT, from the hourly `orderbooks` files,
+replayed as in `gate_dataset` in the 100 ms batches of the archive. Hours: the good development hours of
+`results/gatebook/dataset_hours.csv` (2021-08-01 to 2023-08-31; 3,883 for BTC_USDT, 3,981 for ETH_USDT), in
+time order, every 60th from offset 15 (the fit hours: 65 and 67) and from offset 45 (the census hours: 64
+and 66): disjoint sets, spread over the whole period. No held-out month is read and the
+module refuses an hour outside the development months. The first minute of each hour is left out.
+
+**Steps.** The state at each 100 ms slot is the book after the batch stamped in it (a slot without a batch
+keeps the last state). The state of a step is the cell of the 5 x 3 x 5 grid, 75 cells:
+
+- the change of the mid since the previous slot, in ticks, rounded to the nearest tick (half a tick away from
+  zero) and clipped to -2, -1, 0, +1, +2;
+- the spread in ticks: 1, 2, 3 or more;
+- the imbalance of the sizes at the best prices, (bid - ask) / (bid + ask), in five bins of equal frequency.
+  The four edges are the 20%, 40%, 60% and 80% points of the imbalance over all steps of the fit hours of the
+  market and are applied unchanged to the census hours.
+
+The tick of a market is the largest step that divides every price of the snapshot of the hour (computed in
+exact decimals); the census reports whether it is one value across hours.
+
+**Readings of the request that were chosen here.** The imbalance is read as the quintiles of the imbalance at
+the best price, not of a volume summed over several levels. A raw chain of 100 ms steps and the chain of its
+moves (repeats collapsed) have the same pairs of distinct states, since collapsing only removes stays; they
+differ in the diagonal. So the number of pairs is counted once, and the stays are reported as a share of the
+steps (and the mean holding time follows from it).
+
+**What is counted.** In windows of 30, 60, 120, 300, 600 and 900 seconds (non-overlapping, from the second
+minute of every census hour), per market:
+
+1. the distinct pairs of states between which the book moved, undirected and directed, out of 2,775 and 5,550,
+   and the number of states visited;
+2. the share of steps that stay in the same state;
+3. over all moves of the census hours, the share of moves that change each coordinate by at most one bin, the
+   share inside the rule of step 2 (the changes of the three coordinates add up to at most 1, "L1") and inside
+   the looser rule (every change at most 1, "Linf"), and the commonest moves outside the looser rule;
+4. the median number of pairs in a window against its length, and the elasticity of that number with respect
+   to the length (the log of the ratio of the medians over the log of the ratio of the lengths); the length is
+   called a plateau if every later elasticity is below 0.1.
+
+Added because the bias of an estimator of the flows depends on it: in a window, the share of the pairs crossed
+once, twice and five times or more, and the share of the pairs crossed in both directions.
+
+## Predictions (step 3)
+
+Written before the run, from no data of the book; each is a guess. "Median" is the median over windows (or
+hours, for C1) pooled over the census hours of the market; every prediction is for both markets.
+
+- **C1.** The share of 100 ms steps that stay in the same state lies between 0.5 and 0.95.
+- **C2.** In a window of 300 seconds (3,000 steps) the median number of distinct undirected pairs lies
+  between 80 and 700, that is between 3% and 25% of the 2,775.
+- **C3.** The share of moves inside the looser rule (Linf) lies between 0.5 and 0.95 and the share inside the
+  rule of step 2 (L1) is below 0.6. Step 2's lattice is called the real graph only if the L1 share is at least
+  0.9 in both markets.
+- **C4.** In a window of 300 seconds at least a quarter of the pairs seen are crossed exactly once (median).
+- **C5.** The pairs seen have not reached a plateau by 900 seconds: the elasticity is at least 0.15 between 300
+  and 600 seconds and between 600 and 900 seconds.
+- **C6.** One tick is found in at least 99% of the hours of a market.
+- **C7.** The five imbalance bins hold between 15% and 25% of the steps of the census hours each, the edges
+  having been fitted on other hours.
+
+## Reading rules (step 3)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If the L1 share is at least 0.9 in both markets, the graph of step 2 is a fair picture of the real one and
+  the next step is to apply the estimators of step 2 to real windows of the length that C2 and C5 allow, on
+  development months, and to say how a reversible null built on the support of the fit hours behaves.
+- If it is below, the chain of step 2 is not the book. The next step would plant the cycle again on the
+  support that the book shows (the pairs seen in the fit hours, with their frequencies) instead of a lattice,
+  and recalibrate there.
+- If C4 fails the other way round (few pairs crossed once) the counts per pair are large and the dense case
+  of step 1 is the wrong comparison; if it holds, the counts per pair are small and the plug-in bias of step
+  1 applies in full.
+- If C6 fails the grid is not in ticks of one size and the census is read only for the hours of the
+  commonest tick.
+- Whatever the outcome, this step says nothing about whether the book circulates.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -272,3 +356,4 @@ only if a window of that length is needed.
 
     python -m mmlab.mftda.vortex calibrate --out results/mftda/vortex_calibration.json
     python -m mmlab.mftda.vortex sparse --workers 18 --out results/mftda/vortex_sparse.json
+    python -m mmlab.mftda.vortex_census --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_census.json
