@@ -8,7 +8,9 @@ than the lattice of step 2 and C2 failed. Step 3b (the shape of the book alone, 
 2026-12-30 (a6f9e1f), run the same day (a7ce106): the counts per pair rose, half of the moves are returns, D2, D3 and D4
 failed. Step 3c (the flicker of the state taken out) registered 2026-12-30 (917fd00), run the same day (b90d2b2): a hysteresis
 removes part of the returns, a debounce none, the chain stays one-dimensional; F3 failed. Step 4 (a second coordinate from
-the depth of the book) registered 2026-12-30, before it was run.
+the depth of the book) registered 2026-12-30 (f801d54), run the same day (a25430c): the graph is far richer (25 states,
+82 to 100 pairs per 300 s), the returns fell to 0.33 to 0.40, G2, G3, G5 and G7 failed. Step 5 (a calibration of two
+circulation statistics on the real graph, synthetic windows only) registered 2026-12-30, before it was run.
 
 ## Why
 
@@ -673,6 +675,129 @@ A prediction that fails is reported as failed; nothing is changed after the run 
   and by how many steps; its absence says that the delayed-reaction story is not visible at 100 ms.
 - Whatever the outcome, this step says nothing about whether the book circulates.
 
+## Result of step 4 (run 2026-12-30, a25430c; real books, development months)
+
+`results/mftda/vortex_depth.json`, 277 seconds, the same 129 and 133 hours, none skipped. The deep imbalance was
+never exactly zero. BTC_USDT / ETH_USDT, plain bins unless stated.
+
+| | BTC_USDT | ETH_USDT |
+|---|---|---|
+| effective states of 25 | 23.5 | 23.5 |
+| stays | 0.827 | 0.797 |
+| moves per 300 s | 486 | 536 |
+| distinct pairs per 300 s of 300 (step 3b: 14 and 16 of 105) | 82 | 100 |
+| at 200 moves: pairs; once; both ways | 60; 0.48; 0.45 | 69; 0.51; 0.41 |
+| returns | 0.401 | 0.330 |
+| returns with `hyst10` | 0.360 | 0.273 |
+| moves inside the L1 rule | 0.707 | 0.670 |
+| moves that change the best bin / the deep bin / both | 0.376 / 0.744 / 0.120 | 0.481 / 0.691 / 0.172 |
+
+Predictions:
+
+- **G1 holds.** Returns 0.401 and 0.330, inside 0.30 to 0.50.
+- **G2 fails, upwards.** 82 and 100 pairs per 300 s, above 20 to 60.
+- **G3 fails, upwards.** 0.744 and 0.691 of the moves change the deep bin, above 0.15 to 0.60. The reading rule
+  for G3 covered only a frozen deep coordinate; this is the opposite case and the rule did not cover it.
+- **G4 holds.** 23.5 effective states, at least 10.
+- **G5 fails on ETH_USDT.** 0.120 (holds) and 0.172 (above 0.15) of the moves change both coordinates.
+- **G6 holds.** 0.707 and 0.670 inside the L1 rule, at least 0.55.
+- **G7 fails.** Returns 0.401 and 0.330, not below 0.25 (the second assistant's guess).
+- **G8 holds.** 82 and 100 pairs against 28 and 32 (the second assistant's guess).
+
+Lag correlations of the 100 ms changes of the two imbalances (mean over 64 and 66 hours): 0.058 and 0.127 at lag
+0, which is the largest, and 0.041 and 0.062 at lag 1. The antisymmetric part, c(k) - c(-k), the part that a
+rotation would raise, is 0.002 to 0.005 at lags 1 to 5 for BTC_USDT and between -0.005 and +0.006 for ETH_USDT with
+a sign that changes from lag to lag. The correlation at lag 0 alone does not decide anything about circulation (a
+circular orbit has zero correlation between its coordinates); the antisymmetric part is the one that does, and it
+is not visible here at 100 ms.
+
+Verdict (the reading rules): the deep coordinate moves (G3 failed upwards, not downwards), and the graph is richer
+by a factor of six, so a null can be calibrated on it for the first time. G1 holds with the returns still at 0.33 to
+0.40, so the plane is entered but the moves still go back about a third of the time. The deep coordinate is the
+busier one (it changes in 70% of the moves, the best one in 40% to 50%); the sum of four levels changes with almost
+any event and crosses the edges of its bins often. Many of the new pairs are probably moves back and forth along
+the deep axis; this is a reading, not measured. A rich graph is not circulation. Nothing about circulation was
+estimated.
+
+## Step 5: a calibration of two statistics on the real graph (registered 2026-12-30)
+
+**Why.** Steps 1 and 2 found the tests tried not calibrated on synthetic chains that were far from the real
+graph. The graph of step 4 is the first on which a calibration at the real counts per window makes sense: 25
+states, about 100 pairs, about 500 moves in 300 s. This step estimates nothing in any real window.
+
+**Data read.** The fit hours only (65 and 67, development months), to count the moves between the 25 states with
+the plain bins of step 4 and the edges fitted on those hours; the first minute of every hour is left out. The
+pooled counts and the counts of each hour are saved in `results/mftda/vortex_counts.json`, so that the
+calibration can be run again without the data. No census hour is read.
+
+**Chains.** The null chain is the reversible chain of the symmetrised pooled counts, P_uv = Nbar_uv / sum_v Nbar_uv
+with Nbar = (N + N^T) / 2. It has the support of the real graph and no circulation. A cycle of strength a is
+planted on the four states around the centre of the grid, bins (2,2), (3,2), (3,3), (2,3) of (best, deep): the
+four moves along the cycle are multiplied by (1 + a), the four against it by (1 - a), and the rows are renormalised.
+At a = 1 the reverse moves are removed, the true entropy production is infinite and is stored as null. The
+strengths are 0, 0.01, 0.03, 0.07, 0.1, 0.25, 0.5 and 1.0; the first four are those proposed in the reply that
+asked for this step, the others are added because a change of 7% on four edges cannot be seen in 500 moves.
+
+**Window.** 500 moves, the rounded median of the moves of a real window of 300 s (486 and 536).
+
+**Statistics.**
+- `epr`: the plug-in entropy production of the counts of the window, the sum over observed pairs of
+  (n_uv - n_vu) ln((n_uv + 1/2) / (n_vu + 1/2)).
+- `area`: the absolute enclosed area of the path of states closed from its last state to its first (shoelace),
+  with the bins as coordinates centred on the middle bin. The area of an open path depends on its origin; the
+  closed polygon does not.
+
+**Thresholds and what is measured.** (1) `pooled`: the 95th percentile of the statistic on 20,000 windows of the
+pooled null chain. The share of windows rejected is measured on 2,000 windows of that chain (homogeneous truth), on
+about 3,900 windows drawn equally from the reversible chains of the single fit hours (a truth that varies from hour
+to hour), and on 2,000 windows of each planted chain (power). (2) `self`: a parametric bootstrap on the chain
+fitted to the window itself, 200 windows, rejected if the p-value is at most 0.05, on 1,000 windows, for a = 0,
+0.25 and 1.0. The corridor for a rate of rejection at a nominal 5% is 3% to 7%.
+
+**Not done.** The chains are of first order and the windows are drawn from them, so a dependence of the real moves
+on more than the last state is not tested; real windows are not read, and a calibration that holds here does not
+say that the statistics are calibrated on the market. Circulation is not estimated.
+
+**Taken from, and not taken from, the reply that proposed this step.** Taken: the window of about 500 moves, the
+symmetrised null, the two statistics, a four-cycle in the centre, a corridor of 3% to 7%. Not taken: the 95th
+percentile "of a bootstrap of the null model" is made precise above, and a second procedure (`self`) and a
+check against hour-to-hour variation are added, because a threshold from a pooled chain is the first thing a
+heterogeneous market breaks. Not taken as stated: that high-frequency arbitrage is over within 5 ms (not
+measured), that more than 70% of the moves are directed motion on the plane (a move that is not an immediate
+return is not thereby directed; the returns are 0.33 to 0.40, and 0.27 is ETH_USDT with a hysteresis only), and
+that the lack of a correlation at lag 0 is no evidence (the antisymmetric part of the lag correlation, which is
+the part that matters, was checked above and is near zero).
+
+## Predictions (step 5)
+
+Written before the run, for both markets, my guesses; "the corridor" is 0.03 to 0.07.
+
+- **H1.** With the pooled threshold and a truth that is the pooled null chain, the share rejected is inside the
+  corridor for both statistics (this checks the code; it is true by construction up to sampling).
+- **H2.** With the pooled threshold and the truth varying by fit hour, the share rejected is above 0.07 for at
+  least one statistic in at least one market: a threshold from the pooled chain is anti-conservative on a
+  market that varies from hour to hour.
+- **H3.** With the self bootstrap at a = 0, `epr` is outside the corridor in at least one market (its bias at
+  short windows was the finding of step 2) and `area` is inside it in both.
+- **H4.** `area` has a power of at least 0.5 at a = 1.0 in both markets, and both statistics have a power below
+  0.2 at a = 0.1 in both markets.
+- **H5.** At a = 0.01, 0.03 and 0.07 the power of both statistics is at most 0.12 (no better than the rate of
+  rejection plus 0.07): a change of 7% is not detectable in 500 moves.
+- **H6.** At a = 0.5 the power of `area` is above that of `epr` in both markets.
+
+## Reading rules (step 5)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If H2 holds, a threshold fitted on pooled hours cannot be used on windows of the market; a later step has to
+  fit the null window by window or hour by hour, and `self` is the procedure to examine.
+- If a statistic keeps a rate inside the corridor under `self` at a = 0 and under the hour-to-hour truth, it can be
+  carried to the next step; if none does, nothing is carried and the next step is about the null, not the cycle.
+- The smallest strength with a power of 0.8 is the size of a cycle this window could find. If it is infinite or
+  above 0.5 (a one-way cycle is a = 1.0), a window of 500 moves cannot see a cycle that is not nearly one-way, and
+  a longer window, more hours pooled or a better coordinate is needed before anything is estimated on the market.
+- Whatever the outcome, this step says nothing about whether the book circulates.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -700,3 +825,4 @@ A prediction that fails is reported as failed; nothing is changed after the run 
     python -m mmlab.mftda.vortex_shape --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shape.json
     python -m mmlab.mftda.vortex_filter --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_filter.json
     python -m mmlab.mftda.vortex_depth --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_depth.json
+    python -m mmlab.mftda.vortex_calib5 --root data/raw/gate_vortex --workers 8 --counts-out results/mftda/vortex_counts.json --out results/mftda/vortex_calib5.json
