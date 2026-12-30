@@ -5,7 +5,8 @@ the z-test is not calibrated, P3 and P6 failed, verdict "not usable as it stands
 a bootstrap null) registered 2026-12-29 (5090854), run the same day (ea1d86f): the bootstrap null is not
 calibrated, S2 and S4 failed. No market data are read in either step. Step 3 (a census of the transitions of the real book, development months only) registered 2026-12-30 (240e6f3), run the same day (5c09cc6): the graph of the real book is far sparser
 than the lattice of step 2 and C2 failed. Step 3b (the shape of the book alone, read at its moves) registered
-2026-12-30, before it was run.
+2026-12-30 (a6f9e1f), run the same day (a7ce106): the counts per pair rose, half of the moves are returns, D2, D3 and D4
+failed. Step 3c (the flicker of the state taken out) registered 2026-12-30, before it was run.
 
 ## Why
 
@@ -450,6 +451,60 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - If D6 and D7 show that many changes of the mid are invisible to the shape, a reading of price as a current
   along the edges of this graph would miss them; the price events would need a mark of their own.
 - Whatever the outcome, this step says nothing about whether the book circulates.
+
+## Result of step 3b (run 2026-12-30, a7ce106; real books, development months)
+
+`results/mftda/vortex_shape.json`, 315 seconds, the same 129 and 133 hours as step 3. The state is the spread
+(1, 2, 3 or more ticks) and the imbalance at the best price in the five bins of step 3: 15 states, 105 pairs. A
+move is a step that leaves the state. Medians over windows.
+
+| window | BTC_USDT moves | pairs | once | both ways | returns | ETH_USDT moves | pairs | once | both ways | returns |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 60 s | 30 | 6 | 0.30 | 0.67 | | 43 | 8 | 0.33 | 0.64 | |
+| 300 s | 148 | 14 | 0.31 | 0.64 | | 219 | 16 | 0.30 | 0.64 | |
+| 900 s | 436 | 24 | 0.29 | 0.64 | | 699 | 27 | 0.30 | 0.62 | |
+| 100 moves | 100 | 14 | 0.33 | 0.62 | 0.49 | 100 | 15 | 0.35 | 0.58 | 0.45 |
+| 200 moves | 200 | 19 | 0.32 | 0.61 | 0.49 | 200 | 20 | 0.33 | 0.59 | 0.45 |
+| 400 moves | 400 | 26 | 0.31 | 0.63 | 0.49 | 400 | 27 | 0.33 | 0.59 | 0.45 |
+| 800 moves | 800 | 34 | 0.30 | 0.64 | 0.48 | 800 | 39 | 0.32 | 0.60 | 0.44 |
+
+Over all moves of the census hours (BTC_USDT, ETH_USDT): steps that stay 0.930 and 0.897; moves followed at once by
+a return to the state they left 0.509 and 0.465; moves that carry a change of the mid 0.209 and 0.255; changes of
+the mid that leave the state as it was 0.518 and 0.438; moves inside the L1 rule 0.765 and 0.737, inside the Linf
+rule 0.767 and 0.747; moves that change the imbalance by two bins or more 0.151 and 0.195. The spread is one tick in
+0.995 (BTC_USDT) and 0.992 (ETH_USDT) of the steps, two ticks in 0.0004 and 0.0024, three or more in 0.0043 and
+0.0056.
+
+Predictions:
+
+- **D1 holds.** 148 and 219 moves in a window of 300 s, below 202 and 295.5 of step 3.
+- **D2 fails.** 14 and 16 distinct pairs in a window of 300 s, below 20 to 70.
+- **D3 fails.** 0.32 and 0.33 of the pairs are crossed once in windows of 200 moves, not below 0.30 (0.50 in step 3).
+- **D4 fails.** 0.61 and 0.59 of the pairs are crossed in both directions in windows of 200 moves; the bar was 0.6, so
+  BTC_USDT passes and ETH_USDT misses by 0.01, and the prediction, which needed both, fails.
+- **D5 holds.** 0.509 and 0.465 of the moves are followed at once by a return, far above 0.30.
+- **D6 holds.** 0.209 and 0.255 of the moves carry a change of the mid, inside 0.10 to 0.50.
+- **D7 holds.** 0.518 and 0.438 of the changes of the mid leave the state as it was, at least 0.20.
+
+Verdict (the reading rules): D5 holds, so much of the traffic in both directions may be flicker of a continuous
+quantity around the edge of a bin, and the bins need a dead band before any calibration; D3 and D4 failed, so at 200
+moves about a third of the pairs still have a single crossing. The counts per pair rose from 0.50 to about 0.32
+crossed once, and the pairs crossed both ways from 0.38 to 0.6, with the 105 pairs instead of 2,775, which is what
+was to be tested. The 80% to 90% of pairs crossed in both directions that the reply behind this step guessed did not
+appear.
+
+Readings of the table, not registered as predictions:
+
+- The spread is one tick in 99% of the steps, so the 15 states are in practice the five bins of the imbalance. A
+  chain that moves only between neighbouring bins of one ordered coordinate is reversible (a birth and death
+  chain). Here 15% and 20% of the moves jump two bins or more, so the argument is not exact, but a cycle needs a
+  second coordinate that varies, and the spread is not one. The change of the mid was one; it was taken out of the
+  state in this step.
+- About half of the moves being returns says that the number of moves that can carry a net flow is about half of
+  the number counted: of the 148 and 219 moves of a window of 300 s, roughly 75 and 110.
+- A change of the mid with no change of the state is not lost by the chain's definition only; computed from the
+  shares above, such changes are about 18% (BTC_USDT) and 17% (ETH_USDT) of the events, an event being a step in
+  which the state or the mid changes.
 
 ## What these steps do not decide
 
