@@ -63,12 +63,12 @@ def jump_chain(s: I64) -> tuple[I64, I64]:
     return s[keep], keep
 
 
-def jump_stats(seq: I64) -> dict[str, float]:
+def jump_stats(seq: I64, nstate: int = NSTATE) -> dict[str, float]:
     """Counts of one window of a jump chain (no stays): distinct pairs, how often each is crossed, the
     pairs crossed both ways, and the moves that are followed at once by a return to the state they left."""
     u, v = seq[:-1], seq[1:]
-    n = np.bincount(u * NSTATE + v, minlength=NSTATE * NSTATE).reshape(NSTATE, NSTATE)
-    iu = np.triu_indices(NSTATE, 1)
+    n = np.bincount(u * nstate + v, minlength=nstate * nstate).reshape(nstate, nstate)
+    iu = np.triu_indices(nstate, 1)
     c = (n + n.T)[iu]
     pairs = int((c > 0).sum())
     both = int(((n[iu] > 0) & (n.T[iu] > 0)).sum())

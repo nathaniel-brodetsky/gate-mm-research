@@ -6,7 +6,9 @@ a bootstrap null) registered 2026-12-29 (5090854), run the same day (ea1d86f): t
 calibrated, S2 and S4 failed. No market data are read in either step. Step 3 (a census of the transitions of the real book, development months only) registered 2026-12-30 (240e6f3), run the same day (5c09cc6): the graph of the real book is far sparser
 than the lattice of step 2 and C2 failed. Step 3b (the shape of the book alone, read at its moves) registered
 2026-12-30 (a6f9e1f), run the same day (a7ce106): the counts per pair rose, half of the moves are returns, D2, D3 and D4
-failed. Step 3c (the flicker of the state taken out) registered 2026-12-30, before it was run.
+failed. Step 3c (the flicker of the state taken out) registered 2026-12-30 (917fd00), run the same day (b90d2b2): a hysteresis
+removes part of the returns, a debounce none, the chain stays one-dimensional; F3 failed. Step 4 (a second coordinate from
+the depth of the book) registered 2026-12-30, before it was run.
 
 ## Why
 
@@ -570,6 +572,107 @@ A prediction that fails is reported as failed; nothing is changed after the run 
   is defined, with its bins and its reason, and registered before any run on it.
 - Whatever the outcome, this step says nothing about whether the book circulates.
 
+## Result of step 3c (run 2026-12-30, b90d2b2; real books, development months)
+
+`results/mftda/vortex_filter.json`, 360 seconds, the same 129 and 133 hours, none skipped. BTC_USDT and ETH_USDT
+(medians where windows are meant).
+
+| variant | returns | moves per 300 s | pairs per 300 s | once at 200 moves | both ways at 200 moves | L1 <= 1 | mid changes invisible |
+|---|---|---|---|---|---|---|---|
+| plain | 0.509 / 0.465 | 148 / 219 | 14 / 16 | 0.32 / 0.33 | 0.61 / 0.59 | 0.765 / 0.737 | 0.518 / 0.438 |
+| hyst10 | 0.426 / 0.395 | 112 / 172 | 14 / 16 | 0.32 / 0.34 | 0.62 / 0.59 | 0.706 / 0.684 | 0.529 / 0.453 |
+| hyst15 | 0.400 / 0.371 | 100 / 158 | 14 / 16 | 0.32 / 0.34 | 0.62 / 0.59 | 0.681 / 0.662 | 0.533 / 0.460 |
+| debounce2 | 0.510 / 0.475 | 102 / 149 | 9 / 10 | 0.12 / 0.08 | 0.80 / 0.86 | 0.790 / 0.748 | 0.910 / 0.905 |
+
+The effective number of states of the plain chain is 6.3 (BTC_USDT) and 6.7 (ETH_USDT) of 15. Changes of the mid
+that leave the plain shape as it was: 35,490 and 47,965 in the census hours, 0.983 and 0.984 of them at a spread
+of one or two ticks.
+
+Predictions:
+
+- **F1 holds.** With `hyst10` the returns are 0.426 and 0.395, inside 0.30 to 0.45.
+- **F2 holds.** With `hyst15` they are 0.400 and 0.371, inside 0.25 to 0.42 and below those of `hyst10`.
+- **F3 fails.** With `debounce2` the returns are 0.510 and 0.475, not below 0.30.
+- **F4 holds, and means less than it says.** At 200 moves with `debounce2` 0.12 and 0.08 of the pairs are crossed
+  once and 0.80 and 0.86 in both directions. The number of pairs fell from 14 and 16 to 9 and 10 per 300 s while
+  the moves stayed about the same, so each pair is crossed more often because there are fewer pairs, not because
+  the graph is richer.
+- **F5 holds.** 6.3 and 6.7 effective states, at most 8.
+
+Verdict (the reading rules): F1 and F2 hold, so a hysteresis takes out part of the returns (eight to eleven points
+of fifty) and a large rest remains: 0.37 to 0.43 of the moves still go back at once, and that rest is not a
+threshold effect. F3 fails, so the rest is not one-step excursions either: a debounce that deletes every
+one-step excursion leaves the share of returns where it was (0.51 and 0.48), so the returns are of two steps and
+longer. The first guess in this plan (a quote taken and refilled within a step or two) is not supported as the
+whole story and is not tested. F5 holds, so the state space is in practice one coordinate: a cycle needs a second
+one that varies. Nothing about circulation was estimated.
+
+Not taken as a result: the account of the physics behind the returns (re-quoting within some milliseconds, a
+parallel shift of the book by market makers) is not measured here. What is measured is that 98% of the changes of
+the mid that leave the shape unchanged happen at a spread of one or two ticks; with a spread that is one tick in
+99% of the steps this is almost a consequence of the definition.
+
+## Step 4: a second coordinate from the depth of the book (registered 2026-12-30)
+
+**Why.** The chain of shapes is one coordinate (step 3c, F5) and a chain whose moves are between neighbouring
+values of one ordered coordinate is reversible, so it cannot carry a cycle. A second coordinate that varies is
+needed before any cycle can be looked for. The candidate taken here is the imbalance of the summed sizes on
+levels 2 to 5 of each side. It was proposed with a story of delayed reaction of the deep levels to a market order
+and of an elliptic loop in the plane of the two imbalances; the story is not tested here and not assumed. The
+other candidate (the sign of the last change of the mid) was not taken: a change of the mid happens in about one
+step in five, so as a coordinate it would be mostly zero.
+
+**State.** The pair of the imbalance at the best price (the five bins of step 3, edges from the fit hours) and the
+deep imbalance (bid minus ask over bid plus ask of the sizes on levels 2 to 5, zero where both are empty; five bins
+with equal frequency, edges from the fit hours). 25 states, 300 undirected pairs. The spread is not in the
+state. The chain is read at its moves. Same hours, same development months and same tick as steps 3 to 3c;
+`vortex_depth` reads the book at every 100 ms slot as `vortex_census` does and adds the sums of levels 2 to 5.
+
+**Readings.** `plain` bins, and `hyst10`: the hysteresis of 0.04 of step 3c on both imbalances. Counted as in 3b:
+windows of 60, 300 and 900 seconds and of 100, 200, 400 and 800 moves, the pairs, the shares crossed once, twice
+and five times or more and crossed both ways, the share of returns, the shares of moves inside the L1 and the Linf
+rule, the effective number of states, and which coordinate a move changes (the best, the deep, both).
+
+**Added, without a prediction.** The correlation between the 100 ms changes of the two imbalances at lags from -10
+to +10 steps, per hour, averaged over the census hours, with the number of hours in which it is positive. This
+measures whether one coordinate leads the other; it does not say anything about circulation.
+
+**Not done, and why.** No area, no flux and no test of circulation is computed. A significance claim needs a null
+that is calibrated at the counts per pair that this graph gives, and steps 1 and 2 found that the nulls tried are
+not calibrated at short windows. A step that registers the null comes first.
+
+## Predictions (step 4)
+
+Written before the run, for both markets, on the `plain` reading. G1 to G6 are my guesses; G7 and G8 are the
+guesses of the second assistant's reply that proposed this step, scored as written.
+
+- **G1.** The share of returns is between 0.30 and 0.50: a second coordinate does not remove them.
+- **G2.** The distinct pairs in a window of 300 s are between 20 and 60 (14 and 16 in step 3b).
+- **G3.** The share of moves that change the deep bin is between 0.15 and 0.60: the second coordinate moves, and
+  is not frozen.
+- **G4.** The effective number of states is at least 10 of 25.
+- **G5.** At most 0.15 of the moves change both coordinates at once.
+- **G6.** At least 0.55 of the moves are inside the L1 rule.
+- **G7.** The share of returns falls below 0.25.
+- **G8.** The distinct pairs in a window of 300 s are at least twice those of step 3b (28 and 32).
+
+## Reading rules (step 4)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If G3 fails (the deep coordinate hardly moves) the state space is still one coordinate, and a third candidate
+  is needed before anything else.
+- If G3 holds and G1 holds with returns still above 0.30, the two coordinates move, but most moves still go back;
+  that says the plane is explored by noise around a point and not by an orbit, or that a different time scale is
+  needed. It does not say there is no circulation.
+- If G7 holds the returns were mostly the effect of having one coordinate, and the next step registers a null at
+  the counts per pair of this graph.
+- If G8 holds and G2 holds, the graph is richer; if only G2 holds with G3 failing, the pairs come from the best
+  imbalance alone.
+- The lag correlations are read as a description. A peak away from lag 0 says which coordinate follows the other
+  and by how many steps; its absence says that the delayed-reaction story is not visible at 100 ms.
+- Whatever the outcome, this step says nothing about whether the book circulates.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -596,3 +699,4 @@ A prediction that fails is reported as failed; nothing is changed after the run 
     python -m mmlab.mftda.vortex_census --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_census.json
     python -m mmlab.mftda.vortex_shape --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shape.json
     python -m mmlab.mftda.vortex_filter --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_filter.json
+    python -m mmlab.mftda.vortex_depth --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_depth.json
