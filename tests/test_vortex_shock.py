@@ -134,13 +134,14 @@ def test_slot_volumes_reads_only_the_wanted_hours(tmp_path: Path) -> None:
         (h + 90_000.0, 9),
     ]
     p = tmp_path / "t.csv.gz"
-    with gzip.open(p, "wt") as fh:
-        fh.writelines(f"{t:.6f},{i + 1},100.5,{q}\n" for i, (t, q) in enumerate(rows))
-    out = sh.slot_volumes(p, [h, h + 7200])
-    buy, sell = out[h]
-    assert (buy[0], sell[0], buy[1], sell[-1]) == (2.0, 3.0, 4.0, 5.0)
-    assert buy.sum() + sell.sum() == 14.0
-    assert out[h + 7200][0][2] == 6.0
+    for order in (rows, rows[::-1]):  # old files run from the end of the month to its start
+        with gzip.open(p, "wt") as fh:
+            fh.writelines(f"{t:.6f},{i + 1},100.5,{q}\n" for i, (t, q) in enumerate(order))
+        out = sh.slot_volumes(p, [h, h + 7200])
+        buy, sell = out[h]
+        assert (buy[0], sell[0], buy[1], sell[-1]) == (2.0, 3.0, 4.0, 5.0)
+        assert buy.sum() + sell.sum() == 14.0
+        assert out[h + 7200][0][2] == 6.0
 
 
 def test_month_deletes_its_file_records_errors_and_refuses_held_out_hours(

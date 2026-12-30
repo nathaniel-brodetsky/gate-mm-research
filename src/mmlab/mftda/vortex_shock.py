@@ -18,7 +18,7 @@ reads the census hours of the development months and their trades.
 Usage:
     python -m mmlab.mftda.vortex_shock calibrate --workers 8 --out results/mftda/vortex_shock_calib.json
     python -m mmlab.mftda.vortex_shock run --root data/raw/gate_vortex --workers 8 \\
-        --out results/mftda/vortex_shock.json
+        --out results/mftda/vortex_shock_rerun.json
 """
 
 from __future__ import annotations
@@ -289,16 +289,14 @@ def calibrate(
 
 def slot_volumes(path: Path, starts: Sequence[int]) -> dict[int, tuple[F, F]]:
     """Taker buy and taker sell size per 100 ms slot for the hours that start at `starts` (seconds). The
-    file covers a month in time order; only the lines of the wanted hours are parsed in full."""
+    whole file is read, because the order of its lines is not fixed (most files before December 2022 run
+    from the end of the month to its start); only the lines of the wanted hours are parsed in full."""
     out = {h: (np.zeros(vc.SLOTS), np.zeros(vc.SLOTS)) for h in starts}
-    end = max(starts) + 3600
     with gzip.open(path, "rt", newline="") as fh:
         for line in fh:
             if not line.strip():
                 continue
             sec = int(line.partition(",")[0].partition(".")[0])
-            if sec >= end:
-                break
             got = out.get(sec - sec % 3600)
             if got is None:
                 continue
@@ -431,7 +429,7 @@ def run(
         for h in hs:
             by_month[h[:7].replace("-", "")].append(h)
         months = vc._map(_month, [(m, ym, x, str(root), base) for ym, x in by_month.items()], workers)
-        vols = {h: v for r in months for h, v in r["hours"].items()}
+        vols = {h: v for r in months for h, v in r["hours"].items() if v[0].any() or v[1].any()}
         res = vc._map(vd._hour, [(m, h, str(root), base) for h in hs], workers)
         cen = [r for r in res if r["ok"]]
         info = market_result(

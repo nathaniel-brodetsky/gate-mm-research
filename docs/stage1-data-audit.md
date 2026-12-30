@@ -260,6 +260,9 @@ funding_applies:  ts, rate
   when read as taker side, and ~100% when inverted; it describes the resting order. [measured]
 - Trade timestamps have microseconds; ids are consecutive within a month (Oct 2026: LUNC 42,885,
   GPS 70,265 trades, 0 gaps, 0 out-of-order). [measured]
+- The order of the lines is not the same in all months: the futures trades of BTC_USDT and ETH_USDT from 2021-08
+  to 2022-11 run from the end of the month to its start (but ETH_USDT 2022-08 does not); from 2022-12 to 2023-08 they
+  run forwards. A reader must not stop at the first line after its period. [measured 2026-12-30]
 
 ## 5. Completeness
 

@@ -12,7 +12,9 @@ the depth of the book) registered 2026-12-30 (f801d54), run the same day (a25430
 82 to 100 pairs per 300 s), the returns fell to 0.33 to 0.40, G2, G3, G5 and G7 failed. Step 5 (a calibration of two
 circulation statistics on the real graph, synthetic windows only) registered 2026-12-30 (8ca1f1a), run the same day
 (2768486): a window of 500 moves sees only a nearly one-way cycle, and only by the entropy production; H2, H3, H4 and H6
-failed. Step 6 (the net flow over all hours, and the path of the book after a trade) registered 2026-12-30, before it was run.
+failed. Step 6 (the net flow over all hours, and the path of the book after a trade) registered 2026-12-30 (06c3c3e), run the
+same day (005366f): the net flow is not zero and repeats between two sets of hours; branch B was spoilt by a reading error
+and is run again.
 
 ## Why
 
@@ -922,6 +924,52 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - None of this says that the flow predicts anything. A use for prediction is a separate hypothesis on data that were
   not read, and there are none at present (see below).
 
+## Result of step 6, branch A (run 2026-12-30, 005366f; real books, development months)
+
+`results/mftda/vortex_shock.json`, 64 and 66 census hours, none skipped.
+
+| | BTC_USDT census | BTC_USDT fit | ETH_USDT census | ETH_USDT fit |
+|---|---|---|---|---|
+| moves | 391,078 | 402,122 | 473,318 | 455,524 |
+| Q; mean of the null | 2440; 494 | 1874; 417 | 1929; 508 | 2187; 486 |
+| p (the smallest possible is 0.0001) | 0.0001 | 0.0001 | 0.0001 | 0.0001 |
+| rms asymmetry above the null | 0.071 | 0.060 | 0.055 | 0.061 |
+
+The correlation of the net flows of the census hours with those of the fit hours over the 300 pairs is 0.880 and 0.844.
+
+- **K1 holds.** Reversibility is rejected in both markets.
+- **K2 fails, upwards.** The rms asymmetry in the census hours is 0.071 and 0.055, not below 0.05.
+- **K3 holds.** 0.880 and 0.844, above 0.2.
+
+Verdict (the reading rules): K1 and K3 hold, so the net flow is a property of the book in these months, at the
+resolution of 100 ms and on these 25 states. A stationary net flow has no sources, so it is made of cycles; this does not
+make it a rotation of the plane.
+
+Looked at after the run, not registered, a hypothesis only: the largest net flows leave the extreme states by one bin
+at a time and return to them by jumps of several bins, on both coordinates, and also along the edges of the grid
+where only one imbalance changes. That is the pattern of a ratchet (a sudden displacement and a gradual return). The
+flow and its mirror under the exchange of bid and ask have a correlation of 0.94 in both markets. The signed area of the
+flow is 0.57 (BTC_USDT) and 0.17 (ETH_USDT) of the sum of the absolute areas in the census hours. One candidate cause is the
+relabelling of the levels when the best price moves. It is not tested here.
+
+## Step 6, branch B: the first run is void, and is repeated (2026-12-30)
+
+**What went wrong.** The reader of the monthly trade files stopped at the first line later than the last wanted hour. This
+is right for a file in time order. The order had been checked in stage 1 on files of October 2026 only. A check of
+all files of the census months (run after the result was seen) found that the files from August 2021 to November 2022
+run from the end of the month to its start, but for ETH_USDT 2022-08; from December 2022 all run forwards. The reader found no
+trade in 44 of the 64 hours of BTC_USDT and 42 of the 66 of ETH_USDT, although every hour has trades in its file. The guard
+of the run counted the files that were read, not the hours with trades, and did not see it.
+
+**What the void run gave** (20 and 24 hours, all but two of them from December 2022 on): p of C 0.44 and 0.86, p of D
+0.86 and 0.041, all slots 0.29 and 0.86. By the letter K5, K7 and K8 held and K4, K6 and K9 failed. These are not counted.
+
+**What changes.** The whole file is read whatever its order, and an hour without any trade no longer counts as an hour with
+trades. Nothing else changes: the statistic, the thresholds, the random seed, the predictions K4 to K9 and their
+bands are those of the registration. The author of the correction had seen the numbers above. The result goes to
+`results/mftda/vortex_shock_rerun.json`; the first file is kept. Branch A is computed again with the same seed and has to
+give the same numbers. The scores of K4 to K9 are those of the second run.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -951,4 +999,4 @@ A prediction that fails is reported as failed; nothing is changed after the run 
     python -m mmlab.mftda.vortex_depth --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_depth.json
     python -m mmlab.mftda.vortex_calib5 --root data/raw/gate_vortex --workers 8 --counts-out results/mftda/vortex_counts.json --out results/mftda/vortex_calib5.json
     python -m mmlab.mftda.vortex_shock calibrate --workers 8 --out results/mftda/vortex_shock_calib.json
-    python -m mmlab.mftda.vortex_shock run --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shock.json
+    python -m mmlab.mftda.vortex_shock run --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shock_rerun.json
