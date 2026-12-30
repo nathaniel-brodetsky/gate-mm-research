@@ -383,6 +383,74 @@ chain are the change of the mid going back to 0 after a tick, because the change
 the book did in the last step, is a coordinate of the state. That coordinate makes the chain jump back and
 forth by the definition of the state, and says nothing about the shape of the book.
 
+## Step 3b: the shape of the book alone, read at its moves (registered 2026-12-30)
+
+**Why.** Step 3 found that the change of the mid, which is a coordinate of the 75 states, makes the chain
+jump from +2 or -2 back to 0 in a quarter of the moves of BTC_USDT: it describes what the book did in the last
+step, not how the book looks. The same reply that proposed taking it out (a second assistant's answer pasted
+by the author, 2026-12-30) also proposed reading the chain only when it moves. Two things of that proposal
+are not used here, and one claim in it is not a result:
+
+- A third coordinate of the shape (a depth ratio or a curvature of the second level, 45 states) was proposed
+  with no definition. It is not used; the state has two coordinates.
+- The claim that dropping the stays turns 3,000 steps into 300 to 500 dense moves does not follow from step
+  3: the 200 to 300 moves of a window of 300 s are already moves, and the stays were never counted as moves.
+  Taking the change of the mid out of the state makes some moves disappear (a tick that leaves the spread and
+  the imbalance bin as they were), so the number of moves should fall. What can rise is the number of counts
+  per pair, because there are 105 pairs instead of 2,775. That is what is tested.
+- The figures 80% to 90% of pairs crossed in both directions and a drop in the pairs crossed once are guesses of
+  that reply; here they are predictions D3 and D4, with bands.
+
+**Data.** The same hours, ticks and imbalance edges as step 3 (`_hour` and the fit hours of the census are
+reused unchanged), development months only. The module refuses a held-out hour as before.
+
+**States.** The spread in ticks (1, 2, 3 or more) and the imbalance at the best price in the five bins whose
+edges were fitted on the fit hours of step 3: 15 states, 105 undirected pairs, 210 directed. The change of the
+mid is not part of the state.
+
+**Chain.** The sequence of states of the 100 ms steps, from the second minute of the hour, with the stays
+dropped: a move is a step whose state differs from the state before. Two changes inside one 100 ms step are one
+move.
+
+**What is counted.** In windows of 60, 300 and 900 seconds (non-overlapping, as in step 3) and in windows of
+100, 200, 400 and 800 consecutive moves (non-overlapping inside an hour): the moves, the states visited, the
+distinct pairs (undirected, directed), the shares of pairs crossed once, twice and five times or more, the
+share crossed in both directions, and the share of the triples u, v, w of consecutive states with w = u (the
+return). Over all moves of the census hours: the share of moves that carry a change of the mid in the same step,
+the share of changes of the mid that leave the state as it was (they would be invisible to a chain of shapes),
+the share of moves inside the L1 and Linf rules of the two coordinates, and the share that change the imbalance
+by two bins or more.
+
+## Predictions (step 3b)
+
+Written before the run, from no data of this chain; each is a guess, for both markets.
+
+- **D1.** The median number of moves in a window of 300 s is below that of step 3 (202 for BTC_USDT, 295.5 for
+  ETH_USDT).
+- **D2.** The median number of distinct undirected pairs in a window of 300 s lies between 20 and 70 (of 105).
+- **D3.** In windows of 200 moves, fewer than 30% of the pairs seen are crossed once (median).
+- **D4.** In windows of 200 moves, at least 60% of the pairs seen are crossed in both directions (median).
+- **D5.** At least 30% of the moves are followed at once by a return to the state they left (all moves of the
+  census hours).
+- **D6.** Between 10% and 50% of the moves carry a change of the mid.
+- **D7.** At least 20% of the changes of the mid leave the state as it was.
+
+## Reading rules (step 3b)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If D3 and D4 hold, the graph of the shapes has counts per pair that a calibration can use, and the next step
+  plants a cycle on this graph with the frequencies of the fit hours, with windows counted in moves
+  (not registered).
+- If D5 holds, much of the traffic in both directions may be flicker of a continuous quantity around the edge
+  of a bin. Before any calibration the bins need a dead band (a change of bin counts only after the imbalance
+  has crossed the edge by a margin), and the census is repeated with it.
+- If D3 or D4 fails, the 15 states are still too thin at 200 moves, and the length of a window in moves needed
+  for enough counts per pair is read off the table of move windows.
+- If D6 and D7 show that many changes of the mid are invisible to the shape, a reading of price as a current
+  along the edges of this graph would miss them; the price events would need a mark of their own.
+- Whatever the outcome, this step says nothing about whether the book circulates.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -407,3 +475,4 @@ forth by the definition of the state, and says nothing about the shape of the bo
     python -m mmlab.mftda.vortex calibrate --out results/mftda/vortex_calibration.json
     python -m mmlab.mftda.vortex sparse --workers 18 --out results/mftda/vortex_sparse.json
     python -m mmlab.mftda.vortex_census --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_census.json
+    python -m mmlab.mftda.vortex_shape --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shape.json
