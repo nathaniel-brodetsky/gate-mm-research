@@ -10,7 +10,9 @@ failed. Step 3c (the flicker of the state taken out) registered 2026-12-30 (917f
 removes part of the returns, a debounce none, the chain stays one-dimensional; F3 failed. Step 4 (a second coordinate from
 the depth of the book) registered 2026-12-30 (f801d54), run the same day (a25430c): the graph is far richer (25 states,
 82 to 100 pairs per 300 s), the returns fell to 0.33 to 0.40, G2, G3, G5 and G7 failed. Step 5 (a calibration of two
-circulation statistics on the real graph, synthetic windows only) registered 2026-12-30, before it was run.
+circulation statistics on the real graph, synthetic windows only) registered 2026-12-30 (8ca1f1a), run the same day
+(2768486): a window of 500 moves sees only a nearly one-way cycle, and only by the entropy production; H2, H3, H4 and H6
+failed. Step 6 (the net flow over all hours, and the path of the book after a trade) registered 2026-12-30, before it was run.
 
 ## Why
 
@@ -798,6 +800,128 @@ A prediction that fails is reported as failed; nothing is changed after the run 
   a longer window, more hours pooled or a better coordinate is needed before anything is estimated on the market.
 - Whatever the outcome, this step says nothing about whether the book circulates.
 
+## Result of step 5 (run 2026-12-30, 2768486; synthetic windows on the counts of the fit hours)
+
+`results/mftda/vortex_calib5.json`, 174 seconds, 65 and 67 fit hours, none skipped; 402,122 and 455,524 moves, all
+300 pairs in the support. BTC_USDT / ETH_USDT.
+
+| share rejected at a nominal 5% | `epr` | `area` |
+|---|---|---|
+| pooled threshold, the pooled null chain | 0.057 / 0.063 | 0.049 / 0.047 |
+| pooled threshold, a different chain for every hour | 0.050 / 0.063 | 0.040 / 0.030 |
+| pooled threshold, planted a = 0.1 | 0.056 / 0.064 | 0.053 / 0.051 |
+| pooled threshold, planted a = 0.25 | 0.073 / 0.071 | 0.046 / 0.047 |
+| pooled threshold, planted a = 0.5 | 0.238 / 0.207 | 0.055 / 0.044 |
+| pooled threshold, planted a = 1.0 (one-way) | 0.978 / 0.939 | 0.065 / 0.062 |
+| bootstrap on the window itself, a = 0 | 0.349 / 0.391 | 0.073 / 0.064 |
+
+Predictions: **H1** and **H5** hold. **H2 fails**: the pooled threshold stays inside the corridor when the chain
+differs from hour to hour. **H3 fails**, narrowly: `epr` is outside the corridor under the bootstrap on the window, as
+expected, but `area` is at 0.073 in BTC_USDT, above 0.07 by less than its sampling error (0.007 at 1,000 windows).
+**H4 fails**: `area` has a power of 0.065 and 0.062 at a = 1.0, not 0.5. **H6 fails**: at a = 0.5 `area` is below `epr`.
+
+Verdict (the reading rules): the smallest strength with a power of 0.8 is a = 1.0 for `epr` and none for `area`, so a
+window of 500 moves cannot see a cycle that is not nearly one-way. More hours pooled are needed before anything is
+estimated on the market.
+
+## Step 6: the net flow over all hours, and the path after a trade (registered 2026-12-30)
+
+**Why.** Step 5 closed the search in single windows. Two channels are left: the sum over all hours (branch A) and the
+moments after a trade (branch B, proposed in the reply that followed step 5: a circulation that lives only for
+some moves after an aggressive order).
+
+**Data read.** The census hours of steps 3 to 4 (64 and 66, development months) with the edges of step 4, the counts of
+the fit hours saved in step 5, and the monthly files of the futures trades for the census hours. The antisymmetric
+part of the counts has not been looked at before this registration, in the fit hours or in the census hours. The
+antisymmetric part of a lag correlation of the census hours was looked at (step 4); it was near zero.
+
+**Branch A.** J_h is the matrix of net flows N_uv - N_vu of hour h, N the pooled counts, and
+Q = sum over pairs of (sum_h J_h)^2 / (N_uv + N_vu). In a book that is reversible in time J_h and -J_h have the same
+law, whatever the memory of the chain and however the hours differ from each other. The null law of Q is therefore
+obtained by flipping the sign of whole hours at random (9,999 times), with no model of the book; the hours are taken
+as independent (they are at least 60 good hours apart). Reported with it: the root mean square of
+(N_uv - N_vu) / (N_uv + N_vu) above the null, an effect size that does not grow with the number of moves, and the
+correlation over the 300 pairs of the standardised net flows of the census hours with those of the fit hours.
+
+**Branch B.** A shock is a 100 ms slot whose traded size is above the median of the traded slots of its hour. C(tau) is
+the area swept about the centre of the grid in the tau = 10, 25, 50 moves after it. C differs from zero after a shock
+in a reversible book too: the two imbalances return to their centres at different speeds, and a path that starts away
+from the centre sweeps area on its way back. So every shock is compared with the slots of the same hour that have
+no trade and the same pair (state before, state after); D is the mean difference (pairs with fewer than 5 such slots
+and hours with fewer than 30 matched shocks are left out). The test is on the hourly means, with the largest |t| over
+the three tau and the signs of whole hours flipped. C is reported beside what the reversible chain of the fit hours
+gives from the same states.
+
+**What D can say.** D different from zero says that a trade changes the path of the book beyond the pair of states it
+leaves behind. It is not a circulation of the book: trades come before refills by construction, so the pair (trades,
+book) has an arrow of time even where the book alone has none. Only branch A tests a circulation of the book.
+
+**The level** is 0.025 for each branch, and a branch counts only if both markets pass.
+
+**Calibration, done before this registration** (`results/mftda/vortex_shock_calib.json`; synthetic hours from the
+symmetrised counts of each fit hour, 400 repetitions; no real path and no antisymmetric count was used).
+BTC_USDT / ETH_USDT, share rejected at 0.025:
+
+| planted strength | A | rms asymmetry (A) | B, the test of C against zero | B, the test of D |
+|---|---|---|---|---|
+| 0 (reversible) | 0.020 / 0.015 | 0.003 / 0.003 | **0.985 / 0.738** | 0.025 / 0.022 |
+| 0.03 | 0.163 / 0.147 | 0.007 / 0.006 | | |
+| 0.05 | 0.613 / 0.605 | 0.011 / 0.011 | | |
+| 0.1 | 1.000 / 1.000 | 0.023 / 0.022 | | |
+| 0.25 | 1.000 / 1.000 | 0.058 / 0.056 | 0.998 / 0.970 | 0.062 / 0.037 |
+| 0.5 | | | 1.000 / 1.000 | 0.065 / 0.115 |
+| 1.0 | | | 1.000 / 1.000 | 0.292 / 0.425 |
+
+In branch A the cycle is planted in every move, in branch B in the 25 moves after a shock; in branch B half of the moves
+into the two corners (best and deep imbalance at opposite ends) and 5% of the others are shocks. The test of C
+against zero reports a circulation in a reversible book, so it is not used. The test of D keeps its level and is weak
+against the planted cycle: a D that is not different from zero will not say that there is no effect.
+
+**Taken from, and not taken from, the reply that proposed this step.** Taken: both branches, the shocks above the
+median size, tau = 10, 25, 50, the split into buys and sells, and the point that a p-value on 450,000 moves must not be
+read without an effect size. Not taken:
+
+- That any asymmetry of 0.05% would be significant on that many moves. A planted asymmetry sixty times larger (3%, on
+  four pairs) is found in 15% of the repetitions.
+- That the standard deviation of the area grows as the length of the window. It does for a free Brownian path; on the
+  25 states it grows as the square root (reversible chain, BTC_USDT: 6.1, 18.8 and 54.5 at 50, 500 and 4,000
+  moves).
+- That the direction of the turn depends on the side of the trade. Exchanging bid and ask changes the sign of both
+  imbalances and leaves the area as it is, so a book that treats the sides alike turns the same way after a buy and
+  after a sell (K5).
+- That C(tau) decays. C is a sum over the moves; when the turning ends it stays at its value (K9 is scored as
+  proposed).
+
+## Predictions (step 6)
+
+Written before the run, for both markets. K1 to K7 are mine; K8 and K9 are those of the reply.
+
+- **K1.** Branch A rejects reversibility (p at most 0.025 in the census hours, in both markets).
+- **K2.** The rms asymmetry in the census hours is below 0.05: a small effect.
+- **K3.** The net flows of the census hours and of the fit hours have a correlation above 0.2 over the pairs.
+- **K4.** C differs from zero after shocks (p at most 0.025). This is expected without any circulation.
+- **K5.** C(25) has the same sign after buys and after sells.
+- **K6.** The reversible chain gives at least half of C(25) from the same states.
+- **K7.** D is not significant in at least one of the two markets.
+- **K8.** Over all slots the area swept is not different from zero (p above 0.025).
+- **K9.** |C(50)| is below |C(25)|.
+
+## Reading rules (step 6)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If K1 fails, there is no evidence of circulation of these 25 states at the size that the calibration can find (a
+  cycle of strength 0.1 on four pairs), and the search on these coordinates ends.
+- If K1 holds and K3 fails, the hours have an arrow of time that is not the same flow from one set of hours to the
+  other; no flow is described as a property of the book.
+- If K1 and K3 hold, the flow is a property of the book in these months. Its size is then the result: with K2 it is
+  small, and whether it is a rotation (a cycle around the grid) or an exchange between few states is a question for a
+  registered Hodge decomposition, not for this step.
+- If D is significant in both markets, a trade changes the path of the book beyond the state; what it changes is
+  read from its sign and from the three tau, and it is not called a vortex.
+- None of this says that the flow predicts anything. A use for prediction is a separate hypothesis on data that were
+  not read, and there are none at present (see below).
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -826,3 +950,5 @@ A prediction that fails is reported as failed; nothing is changed after the run 
     python -m mmlab.mftda.vortex_filter --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_filter.json
     python -m mmlab.mftda.vortex_depth --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_depth.json
     python -m mmlab.mftda.vortex_calib5 --root data/raw/gate_vortex --workers 8 --counts-out results/mftda/vortex_counts.json --out results/mftda/vortex_calib5.json
+    python -m mmlab.mftda.vortex_shock calibrate --workers 8 --out results/mftda/vortex_shock_calib.json
+    python -m mmlab.mftda.vortex_shock run --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shock.json
