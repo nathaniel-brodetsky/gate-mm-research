@@ -1,0 +1,273 @@
+{
+  "markets": {
+    "BTC_USDT": {
+      "moves_pooled": 402122,
+      "pairs_in_support": 300,
+      "states_visited": 25,
+      "cycle_edges": [
+        [
+          12,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          13
+        ],
+        [
+          13,
+          12
+        ]
+      ],
+      "cycle_edge_counts": [
+        2221.5,
+        5667.5,
+        2223.5,
+        5741.0
+      ],
+      "threshold": {
+        "epr": 173.54325938500264,
+        "area": 37.5
+      },
+      "null_mean": {
+        "epr": 140.71569754891232,
+        "area": 15.380375
+      },
+      "homogeneous_fpr": {
+        "epr": 0.0565,
+        "area": 0.0485
+      },
+      "heterogeneous_fpr": {
+        "epr": 0.05,
+        "area": 0.04,
+        "hours": 65
+      },
+      "power": {
+        "0.0": {
+          "epr": 0.0575,
+          "area": 0.0595,
+          "true_epr_per_move": 4.985376864647115e-18,
+          "true_epr_per_window": 2.4926884323235576e-15
+        },
+        "0.01": {
+          "epr": 0.055,
+          "area": 0.046,
+          "true_epr_per_move": 1.3966768695007181e-05,
+          "true_epr_per_window": 0.006983384347503591
+        },
+        "0.03": {
+          "epr": 0.047,
+          "area": 0.0485,
+          "true_epr_per_move": 0.00012567737096059957,
+          "true_epr_per_window": 0.06283868548029979
+        },
+        "0.07": {
+          "epr": 0.0525,
+          "area": 0.0525,
+          "true_epr_per_move": 0.000684552177934607,
+          "true_epr_per_window": 0.3422760889673035
+        },
+        "0.1": {
+          "epr": 0.056,
+          "area": 0.053,
+          "true_epr_per_move": 0.001398536151843767,
+          "true_epr_per_window": 0.6992680759218836
+        },
+        "0.25": {
+          "epr": 0.073,
+          "area": 0.0465,
+          "true_epr_per_move": 0.00887386597152363,
+          "true_epr_per_window": 4.436932985761815
+        },
+        "0.5": {
+          "epr": 0.238,
+          "area": 0.055,
+          "true_epr_per_move": 0.0380161867329967,
+          "true_epr_per_window": 19.00809336649835
+        },
+        "1.0": {
+          "epr": 0.9775,
+          "area": 0.0645,
+          "true_epr_per_move": null,
+          "true_epr_per_window": null
+        }
+      },
+      "smallest_a_power80": {
+        "epr": 1.0,
+        "area": null
+      },
+      "self": {
+        "0.0": {
+          "epr": 0.349,
+          "area": 0.073
+        },
+        "0.25": {
+          "epr": 0.432,
+          "area": 0.055
+        },
+        "1.0": {
+          "epr": 0.997,
+          "area": 0.082
+        }
+      },
+      "fit_hours": 65,
+      "skipped": {}
+    },
+    "ETH_USDT": {
+      "moves_pooled": 455524,
+      "pairs_in_support": 300,
+      "states_visited": 25,
+      "cycle_edges": [
+        [
+          12,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          13
+        ],
+        [
+          13,
+          12
+        ]
+      ],
+      "cycle_edge_counts": [
+        2517.5,
+        5092.5,
+        2706.0,
+        4763.0
+      ],
+      "threshold": {
+        "epr": 192.05835337159914,
+        "area": 43.5
+      },
+      "null_mean": {
+        "epr": 158.59223052828827,
+        "area": 17.89965
+      },
+      "homogeneous_fpr": {
+        "epr": 0.0625,
+        "area": 0.047
+      },
+      "heterogeneous_fpr": {
+        "epr": 0.06253216675244468,
+        "area": 0.030365414307771486,
+        "hours": 67
+      },
+      "power": {
+        "0.0": {
+          "epr": 0.0565,
+          "area": 0.053,
+          "true_epr_per_move": -4.376680474509871e-18,
+          "true_epr_per_window": -2.188340237254935e-15
+        },
+        "0.01": {
+          "epr": 0.057,
+          "area": 0.042,
+          "true_epr_per_move": 1.253037753128162e-05,
+          "true_epr_per_window": 0.00626518876564081
+        },
+        "0.03": {
+          "epr": 0.05,
+          "area": 0.053,
+          "true_epr_per_move": 0.00011277193134530652,
+          "true_epr_per_window": 0.05638596567265326
+        },
+        "0.07": {
+          "epr": 0.067,
+          "area": 0.038,
+          "true_epr_per_move": 0.0006144629570494905,
+          "true_epr_per_window": 0.30723147852474525
+        },
+        "0.1": {
+          "epr": 0.064,
+          "area": 0.0515,
+          "true_epr_per_move": 0.0012556434969816527,
+          "true_epr_per_window": 0.6278217484908264
+        },
+        "0.25": {
+          "epr": 0.071,
+          "area": 0.047,
+          "true_epr_per_move": 0.007975433906314304,
+          "true_epr_per_window": 3.9877169531571517
+        },
+        "0.5": {
+          "epr": 0.2075,
+          "area": 0.0445,
+          "true_epr_per_move": 0.0342065591057957,
+          "true_epr_per_window": 17.103279552897853
+        },
+        "1.0": {
+          "epr": 0.939,
+          "area": 0.0625,
+          "true_epr_per_move": null,
+          "true_epr_per_window": null
+        }
+      },
+      "smallest_a_power80": {
+        "epr": 1.0,
+        "area": null
+      },
+      "self": {
+        "0.0": {
+          "epr": 0.391,
+          "area": 0.064
+        },
+        "0.25": {
+          "epr": 0.465,
+          "area": 0.054
+        },
+        "1.0": {
+          "epr": 0.997,
+          "area": 0.08
+        }
+      },
+      "fit_hours": 67,
+      "skipped": {}
+    }
+  },
+  "score": {
+    "H1": true,
+    "H2": false,
+    "H3": false,
+    "H4": false,
+    "H5": true,
+    "H6": false
+  },
+  "window_moves": 500,
+  "strengths": [
+    0.0,
+    0.01,
+    0.03,
+    0.07,
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "cycle": [
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      2,
+      3
+    ]
+  ]
+}
