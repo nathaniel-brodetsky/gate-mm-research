@@ -18,7 +18,7 @@ EDGES = np.array([-0.5, -0.1, 0.1, 0.5])
 
 def fake_depth_hour(task: tuple[str, str, str, str]) -> dict[str, Any]:
     market, hour, _, _ = task
-    rng = np.random.default_rng(abs(hash((market, hour))) % 2**32)
+    rng = np.random.default_rng([ord(c) for c in market + hour])
     n = vc.SLOTS - 1
     imb = np.cumsum(rng.normal(0, 0.05, n)).clip(-1, 1)
     deep = (0.6 * imb + np.cumsum(rng.normal(0, 0.03, n))).clip(-1, 1)

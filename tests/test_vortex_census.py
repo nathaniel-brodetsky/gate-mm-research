@@ -179,7 +179,7 @@ def test_good_hours_and_pick(tmp_path: Path) -> None:
 
 def fake_hour(task: tuple[str, str, str, str]) -> dict[str, Any]:
     market, hour, _, _ = task
-    rng = np.random.default_rng(abs(hash((market, hour))) % 2**32)
+    rng = np.random.default_rng([ord(c) for c in market + hour])
     n = vc.SLOTS - 1
     dm = np.clip(2 + np.round(rng.normal(0, 0.6, n)), 0, 4).astype(np.int8)
     sp = rng.choice([0, 1, 2], n, p=[0.7, 0.25, 0.05]).astype(np.int8)

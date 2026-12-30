@@ -14,7 +14,8 @@ circulation statistics on the real graph, synthetic windows only) registered 202
 (2768486): a window of 500 moves sees only a nearly one-way cycle, and only by the entropy production; H2, H3, H4 and H6
 failed. Step 6 (the net flow over all hours, and the path of the book after a trade) registered 2026-12-30 (06c3c3e), run the
 same day (005366f): the net flow is not zero and repeats between two sets of hours; branch B was spoilt by a reading error
-and is run again.
+and was run again (57357cb): the book turns as much without a trade as after one, and a trade adds a little. Step 7 (does the
+net flow pass through the moves of the price; hours not read before) registered 2026-12-30, before it was run.
 
 ## Why
 
@@ -970,6 +971,93 @@ bands are those of the registration. The author of the correction had seen the n
 `results/mftda/vortex_shock_rerun.json`; the first file is kept. Branch A is computed again with the same seed and has to
 give the same numbers. The scores of K4 to K9 are those of the second run.
 
+## Result of step 6, branch B (second run 2026-12-30, 57357cb; real books, development months)
+
+`results/mftda/vortex_shock_rerun.json`, 233 seconds. All 64 and 66 hours have trades; 56,131 of 65,437 shocks of
+BTC_USDT and 86,369 of 100,152 of ETH_USDT found controls. Branch A gave the same numbers as in the first run. Area
+in units of one bin, at 10, 25 and 50 moves, with the p-value over the three:
+
+| | BTC_USDT | p | ETH_USDT | p |
+|---|---|---|---|---|
+| C, after a shock | 0.264, 0.743, 1.475 | 0.005 | 0.138, 0.343, 0.661 | 0.24 |
+| all slots | 0.258, 0.638, 1.267 | 0.006 | 0.094, 0.205, 0.399 | 0.39 |
+| D, shock minus matched slots without a trade | 0.040, 0.103, 0.174 | 0.010 | 0.066, 0.143, 0.247 | 0.0015 |
+| reversible chain from the same states | -0.180 at all three | | -0.102 at all three | |
+
+- **K4 fails.** C differs from zero in BTC_USDT only.
+- **K5 holds.** C(25) after buys and after sells: 0.757 and 0.730, 0.404 and 0.283. The turn has the same direction.
+- **K6 fails.** The reversible chain gives an area of the opposite sign.
+- **K7 fails.** D is significant in both markets.
+- **K8 fails.** Over all slots the area differs from zero in BTC_USDT (it does not in ETH_USDT).
+- **K9 fails.** |C(50)| is about twice |C(25)|.
+
+Verdict (the reading rules): D is significant in both markets, so a trade changes the path of the book beyond the pair of
+states it leaves. The effect is 0.10 and 0.14 of one bin's area over 25 moves. It is a difference between slots with and
+without a trade, which also differ in how busy the market is, so it is not shown to be caused by the trade. The proposal
+behind this branch, a circulation that is born with a trade and dies out within 50 moves, is not what the data show: the
+area over all slots is 0.86 (BTC_USDT) and 0.60 (ETH_USDT) of that after a shock, and it grows in proportion to the number
+of moves up to 50. In BTC_USDT the turning is a steady background.
+
+## Step 7: does the net flow pass through the moves of the price? (registered 2026-12-30)
+
+**Why.** The net flow of step 6 looked, after the run, like a ratchet: long jumps away from the centre of the grid and
+short steps back. One candidate cause is mechanical: when the best price moves, the levels are relabelled, both
+imbalances jump at once, and then come back step by step. This step tests the ratchet on hours that no step of this plan
+has read, and asks how much of the flow needs a change of price to close.
+
+**Data read.** The good development hours at offsets 0 and 30 of every 60 (130 and 133 hours; steps 3 to 6 read
+offsets 15 and 45), with the edges of step 4. No trades.
+
+**The split.** A move between two states is a price move if in the same 100 ms slot the mid changed or the spread changed
+its class (one tick, two, three or more); otherwise it is quiet. A price that moves and comes back inside one slot is
+not seen. J = J_price + J_quiet, per hour and pair.
+
+**What is computed.**
+
+- Q, its p-value and the rms asymmetry as in step 6, and the correlation with the net flow of the fit and census hours
+  together (the template).
+- The share of the new flow along the template that price moves carry, in the metric 1 / N. The template comes from other
+  hours, so the share is not inflated by the noise of these.
+- J_quiet split into a gradient part, N_uv (phi_u - phi_v), and a cyclic part without sources (a Hodge decomposition on the
+  graph of the quiet moves, metric 1 / N_quiet). The whole flow has no sources, so what the quiet moves carry from state
+  to state on balance is brought back by price moves: this is the gradient part. The cyclic part turns with the price
+  unchanged. Energies are taken above the mean of the flipped hours.
+- The ratchet: per hour, the mean length (sum of the changes of both bins) of the moves that leave the centre, less that of
+  the moves that approach it. The distance from the centre is the sum of the two absolute bin coordinates.
+- The signed area of the flow per 1,000 moves.
+
+Each of these changes sign when time is reversed, also for the price moves alone, so each p-value comes from 9,999 random
+sign flips of whole hours. On synthetic reversible hours (the chains of the fit hours, longer moves labelled as price moves
+more often, 200 repetitions) the six tests reject in 0.010 to 0.035 of the cases at the level 0.025.
+
+**Known before this registration**, from the fit hours: the ratchet is +0.048 (BTC_USDT) and +0.069 (ETH_USDT), p 0.0001
+in both; the area is +25.6 (p 0.001) and +13.2 (p 0.17) per 1,000 moves. So L1, L2 and L6 are replications, not
+discoveries. Nothing is known about the split by price.
+
+## Predictions (step 7)
+
+For both markets unless stated.
+
+- **L1.** Reversibility is rejected (p at most 0.025) and the correlation with the template is above 0.7.
+- **L2.** The ratchet is positive with p at most 0.025.
+- **L3.** Price moves carry a larger share of the flow than their share of the moves.
+- **L4.** At least half of the energy of the quiet flow is gradient: it closes only through price moves.
+- **L5.** The cyclic part of the quiet flow is not zero (p at most 0.025).
+- **L6.** In BTC_USDT the area is positive with p at most 0.025.
+
+## Reading rules (step 7)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If L1 fails, the flow of step 6 is not a property of the book in these months, and the line stops.
+- If L4 holds, most of the flow of the quiet moves is the way back after a price move. The flow is then described as a
+  relaxation after a change of price, and not as a vortex.
+- If L4 fails and L5 holds, most of the quiet flow turns with the price unchanged; the relabelling of the levels does not
+  explain it, and what drives it is the next question.
+- If L5 fails, no turning is seen without a change of price.
+- L3 alone does not decide the mechanism: a price move is longer than a quiet one and can carry more flow for that reason.
+- None of this says that the flow predicts anything.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1000,3 +1088,4 @@ give the same numbers. The scores of K4 to K9 are those of the second run.
     python -m mmlab.mftda.vortex_calib5 --root data/raw/gate_vortex --workers 8 --counts-out results/mftda/vortex_counts.json --out results/mftda/vortex_calib5.json
     python -m mmlab.mftda.vortex_shock calibrate --workers 8 --out results/mftda/vortex_shock_calib.json
     python -m mmlab.mftda.vortex_shock run --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shock_rerun.json
+    python -m mmlab.mftda.vortex_price --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_price.json
