@@ -20,7 +20,8 @@ net flow pass through the moves of the price; hours not read before) registered 
 price; L4 failed. Step 8 (that part on a fixed grid of prices, without hidden moves of the price) registered 2026-12-30
 (934dd51), run the same day (0c292c9): verdict V in both markets, the flow survives; M2, M3 and M4 failed. The liquidity at
 fixed prices is irreversible in time, in the form of a ratchet. Step 9 (the same test on nine other contracts) registered
-2026-12-31, before it was run.
+2026-12-31 (8588e21), run the same day (cabeb12): the flow at fixed prices is there on all nine (verdict V), the ratchet is
+not; outcome "does not repeat"; N3, N4 and N6 failed.
 
 ## Why
 
@@ -1264,6 +1265,50 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - A contract with few moves can fail for lack of power; a p-value above 0.01 is reported with the rms asymmetry and the number of
   moves and is not read as the absence of a flow.
 - None of this says why the book tips, nor that the flow predicts anything.
+
+## Result of step 9 (run 2026-12-31, cabeb12; real books, development months)
+
+`results/mftda/vortex_wide.json`, 1,830 seconds. All nine contracts enter: 237 to 246 of 258 test hours are good (eight hours are
+missing for every contract), 59 to 62 of 65 fit hours. Every p-value of the clean cyclic flow is 0.0001, the smallest possible.
+
+| contract | spread of one tick | band, ticks | clean cyclic flow, rms | kept | ratchet of clean moves (p) | like BTC and ETH | repeats |
+|---|---|---|---|---|---|---|---|
+| SOL_USDT (main) | 0.22 | 100 | 0.077 | 2.42 | +0.000 (0.95) | 0.18 | no |
+| DOGE_USDT (main) | 0.53 | 20 | 0.058 | 2.79 | +0.002 (0.60) | 0.11 | no |
+| XRP_USDT (main) | 0.87 | 6 | 0.055 | 1.24 | +0.021 (0.0001) | -0.16 | yes |
+| BNB_USDT | 0.37 | 100 | 0.044 | 1.74 | +0.006 (0.089) | 0.17 | no |
+| AVAX_USDT | 0.04 | 50 | 0.109 | 2.34 | +0.030 (0.0001) | 0.14 | yes |
+| DOT_USDT | 0.16 | 20 | 0.070 | 2.02 | +0.009 (0.057) | 0.09 | no |
+| FIL_USDT | 0.47 | 6 | 0.035 | 1.09 | +0.011 (0.0086) | 0.07 | yes |
+| MATIC_USDT | 0.05 | 20 | 0.103 | 2.49 | +0.019 (0.0020) | 0.22 | yes |
+| NEAR_USDT | 0.01 | 20 | 0.072 | 2.43 | +0.009 (0.053) | 0.18 | no |
+
+**Outcome: does not repeat.** One of the three main contracts and three of the six wide ones pass both bars.
+
+- **N1, N2 and N5 hold.** The whole flow rejects reversibility in the three main contracts; the verdict is V in all nine.
+- **N3 fails.** The ratchet of the clean moves is zero in SOL_USDT and DOGE_USDT.
+- **N4 fails.** The clean cyclic flow of the main contracts has a correlation of 0.18, 0.11 and -0.16 with that of BTC_USDT and
+  ETH_USDT, not above 0.5.
+- **N6 fails.** Three of the six wide contracts repeat in full, not four.
+
+Verdict (the reading rules): the ratchet of step 8 is described as a result of BTC_USDT and ETH_USDT on this venue. What holds on all
+eleven contracts is weaker: with the best prices unchanged and on fixed prices the liquidity is irreversible in time. Its form is not
+the same everywhere. The contracts share the venue and the hours, so nine rejections are not nine independent tests. `kept` above 1
+compares two different sets of states and is not a gain.
+
+Looked at after the run, a hypothesis only:
+
+- Seven of the nine (SOL, DOGE, BNB, AVAX, DOT, MATIC, NEAR) have flows like each other: the 21 correlations between them are 0.43 to
+  0.83. XRP_USDT is opposite to them (-0.28 to -0.56).
+- In these seven the clean cyclic flow has a signed area of one sign, -30 to -107 per 1,000 clean moves (BNB -30, DOT -37, DOGE -54,
+  NEAR -64, SOL -70, MATIC -93, AVAX -107); BTC_USDT has -2, ETH_USDT -26, FIL_USDT +9, XRP_USDT +48. The sign says that the
+  imbalance at the best price moves towards that of the band behind it, and the band turns later. In XRP_USDT the order is reversed.
+- The area seems to go with the spread: the two contracts with the spread most seldom at one tick after NEAR (AVAX, MATIC) have the largest
+  negative area, and the contract with the spread most often at one tick among the nine (XRP) the largest positive one.
+- No p-value was computed for the area of the clean flow. This is a rotation in the sense that steps 7 and 8 did not find in
+  BTC_USDT, and it needs hours not read before.
+- On the levels 2 to 5 the ratchet of the clean moves has p at most 0.01 in eight of the nine (not BNB_USDT); on the band it is gone in
+  SOL_USDT and DOGE_USDT. There the numbering of the levels did make it.
 
 ## What these steps do not decide
 
