@@ -22,7 +22,8 @@ price; L4 failed. Step 8 (that part on a fixed grid of prices, without hidden mo
 fixed prices is irreversible in time, in the form of a ratchet. Step 9 (the same test on nine other contracts) registered
 2026-12-31 (8588e21), run the same day (cabeb12): the flow at fixed prices is there on all nine (verdict V), the ratchet is
 not; outcome "does not repeat"; N3, N4 and N6 failed. Step 10 (does that flow turn, and which way)
-registered 2026-12-31, before it was run.
+registered 2026-12-31 (15a9e9b), run the same day (1e12946): the turn is confirmed with the sign fixed in advance in all
+seven contracts and in XRP_USDT; O3 failed. It is weaker in the second half of the period.
 
 ## Why
 
@@ -1366,6 +1367,63 @@ A prediction that fails is reported as failed; nothing is changed after the run 
   reported beside the area for each contract. A smooth relation would not be a phase transition.
 - Who moves the band is not observed. Large traders, market makers or anyone else are not identified by these data.
 - None of this says that the flow predicts a price.
+
+## Result of step 10 (run 2026-12-31, 1e12946; real books, development months)
+
+`results/mftda/vortex_turn.json`, 2,018 seconds. All eleven contracts enter, with 212 to 245 good hours.
+
+| contract | area per 1,000 clean moves (se) | p | step 8 or 9 | ratchet (p) | spread of one tick |
+|---|---|---|---|---|---|
+| AVAX_USDT | -112 (12) | 0.0001 | -107 | +0.017 (0.016) | 0.04 |
+| MATIC_USDT | -92 (9) | 0.0001 | -93 | +0.015 (0.011) | 0.05 |
+| SOL_USDT | -67 (8) | 0.0001 | -70 | -0.001 (0.85) | 0.22 |
+| NEAR_USDT | -63 (9) | 0.0001 | -64 | +0.024 (0.0001) | 0.01 |
+| DOGE_USDT | -55 (6) | 0.0001 | -54 | +0.008 (0.087) | 0.52 |
+| DOT_USDT | -45 (5) | 0.0001 | -37 | -0.002 (0.65) | 0.15 |
+| BNB_USDT | -33 (4) | 0.0001 | -30 | +0.008 (0.035) | 0.39 |
+| XRP_USDT | +47 (5) | 0.0001 | +48 | +0.021 (0.0001) | 0.85 |
+| ETH_USDT | -38 (8) | 0.0001 | -26 | +0.026 (0.0001) | 0.99 |
+| BTC_USDT | -3 (7) | 0.74 | -2 | +0.026 (0.0001) | 0.99 |
+| FIL_USDT | -0 (4) | 0.95 | +9 | +0.008 (0.040) | 0.48 |
+
+**Outcome: the turn is confirmed** (7 of 7 negative, XRP_USDT positive).
+
+- **O1, O2, O4, O5 and O6 hold.** The rank correlation of the area with the share of one-tick spread is +0.74 across the contracts and
+  +0.150 on average over the hours, p 0.0040 (the smallest possible with 247 shifts).
+- **O3 fails**, by ETH_USDT: its area is not near zero. BTC_USDT and FIL_USDT pass the bar.
+
+Verdict (the reading rules): taken over the two years, in seven contracts and in ETH_USDT the flow at fixed prices turns with the band
+ahead of the best price, and in XRP_USDT with the band behind it. It may be called a rotation in the plane of the two imbalances. O6
+holds, which speaks for the spread as a part of the cause, but weakly (see below). The rotation is a property of the average flow;
+no single path was followed around a loop.
+
+Looked at after the run, not registered. **The turn is not constant in time.** Means of the hourly area:
+
+| contract | 2021-08 to 2022-01 | 2022-02 to 2022-07 | 2022-08 to 2023-01 | 2023-02 to 2023-08 |
+|---|---|---|---|---|
+| BTC_USDT | -74 | +22 | +19 | +20 |
+| ETH_USDT | -108 | -3 | 0 | -24 |
+| SOL_USDT | -70 | -62 | -71 | -30 |
+| DOGE_USDT | -110 | -74 | -11 | +9 |
+| XRP_USDT | +118 | +21 | +18 | +34 |
+| BNB_USDT | -97 | -44 | +10 | +8 |
+| AVAX_USDT | -181 | -100 | -58 | -22 |
+| DOT_USDT | -55 | -69 | -24 | -23 |
+| FIL_USDT | -58 | -23 | +17 | +46 |
+| MATIC_USDT | -142 | -95 | -63 | -20 |
+| NEAR_USDT | -52 | -36 | -58 | -18 |
+
+- In most contracts the size is largest in the first half-year and much smaller in the last period, at the same time. That is a change of the
+  venue or of the market as a whole, and the spread of a contract does not explain it. "Near zero" in BTC_USDT and FIL_USDT is the sum of
+  a negative and a positive part.
+- FIL_USDT is the clearest case for the spread: the share of one-tick spread rose from 0.11 to 0.91 and the area went from -58 to +46. But
+  DOGE_USDT and BNB_USDT lost their turn without such a rise.
+- The relation over the hours rests in part on this common drift. With the mean of each calendar month taken out of both series the mean
+  rank correlation is 0.059 (p 0.008), with a quadratic trend taken out 0.070 (p 0.028); without FIL_USDT it is 0.108, without
+  FIL_USDT and MATIC_USDT 0.079 (p 0.004 in both).
+
+So a statement for a paper has to name the period. A test on another venue whose books start in 2023 has to be compared with these
+contracts in 2023, where the turn is weak, and not with the average of the two years.
 
 ## What these steps do not decide
 
