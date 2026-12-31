@@ -24,7 +24,9 @@ fixed prices is irreversible in time, in the form of a ratchet. Step 9 (the same
 not; outcome "does not repeat"; N3, N4 and N6 failed. Step 10 (does that flow turn, and which way)
 registered 2026-12-31 (15a9e9b), run the same day (1e12946): the turn is confirmed with the sign fixed in advance in all
 seven contracts and in XRP_USDT; O3 failed. It is weaker in the second half of the period.
-Step 11 (the same flow on a second venue, Bybit, against Gate on the same days of 2023) registered 2026-12-31, before it was run.
+Step 11 (the same flow on a second venue, Bybit, against Gate on the same days of 2023) registered 2026-12-31 (da47c26), run the
+same day (87be228): the flow at unchanged best prices is irreversible on Bybit in all eleven contracts; for the turn there is no
+reference, as Gate shows four of its seven signs on these days; Q2, Q3 and Q4 failed.
 
 ## Why
 
@@ -1480,6 +1482,53 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - "Is reversed" or "does not carry over": the turn is a property of the book of one venue, and a paper says so.
 - "No reference": nothing is said about the turn on Bybit; its numbers are reported.
 - The two venues trade the same coins at the same time, so agreement does not make two independent samples of the market.
+
+## Result of step 11 (run 2026-12-31, 87be228; real books, 25 days of 2023)
+
+`results/mftda/vortex_venue.json`, 2,813 seconds. All eleven contracts enter on both venues. On Bybit 274 of 275 test days are whole: the
+replayed book equals every closing snapshot exactly; one day of FIL is left out because of an order at a price outside the range of the
+reader. The p-value of the cyclic flow is 0.0001 everywhere but SOL_USDT on Gate (0.0005).
+
+| contract | Bybit rms | Bybit area (p) | Bybit spread of one tick | Gate rms | Gate area (p) | Gate spread of one tick | alike |
+|---|---|---|---|---|---|---|---|
+| BTC_USDT | 0.051 | +7 (0.3281) | 1.00 | 0.068 | +28 (0.0044) | 1.00 | +0.60 |
+| ETH_USDT | 0.053 | +7 (0.1975) | 1.00 | 0.077 | -21 (0.1322) | 1.00 | +0.66 |
+| SOL_USDT | 0.093 | +67 (0.0001) | 1.00 | 0.035 | -3 (0.4415) | 0.19 | -0.12 |
+| DOGE_USDT | 0.112 | +80 (0.0001) | 1.00 | 0.060 | +41 (0.0001) | 0.52 | +0.49 |
+| XRP_USDT | 0.089 | +48 (0.0001) | 1.00 | 0.077 | +46 (0.0001) | 0.98 | +0.87 |
+| BNB_USDT | 0.063 | +30 (0.0001) | 1.00 | 0.049 | +17 (0.0294) | 0.41 | +0.19 |
+| AVAX_USDT | 0.073 | +38 (0.0001) | 1.00 | 0.047 | -10 (0.2107) | 0.05 | -0.18 |
+| DOT_USDT | 0.124 | +87 (0.0001) | 1.00 | 0.049 | +4 (0.3873) | 0.20 | -0.09 |
+| FIL_USDT | 0.106 | +86 (0.0001) | 0.99 | 0.076 | +54 (0.0001) | 0.88 | +0.85 |
+| MATIC_USDT | 0.090 | +66 (0.0001) | 1.00 | 0.051 | -6 (0.2760) | 0.08 | -0.23 |
+| NEAR_USDT | 0.042 | -17 (0.0001) | 1.00 | 0.039 | -20 (0.0001) | 0.01 | +0.15 |
+
+- **Q1 holds.** The cyclic flow at unchanged best prices has p 0.0001 in all eleven contracts on Bybit.
+- **Q2 fails.** The flow of a contract is alike on the two venues (above 0.5) in four of eleven: BTC, ETH, XRP and FIL.
+- **Q3 fails.** Of the seven signs three are found on Bybit (XRP, FIL, NEAR) and two are opposite (SOL, DOT).
+- **Q4 fails.** Gate shows four of its seven signs on these days (BTC, XRP, FIL, NEAR).
+
+**Outcome for the turn: no reference.** By the reading rules nothing is said about whether the turn carries over. The reference was chosen
+badly: the signs came from means over hours without weights, over a period in which the turn of Gate is weak, and SOL, DOT and ETH do not keep
+them when moves are pooled over days.
+
+Verdict (the reading rules): irreversibility at unchanged best prices is stated for two venues. The two trade the same coins at the same
+time and are not two independent samples.
+
+Looked at after the run, a hypothesis only:
+
+- **On Bybit eight contracts have one common flow.** The 28 correlations between SOL, DOGE, XRP, BNB, AVAX, DOT, FIL and MATIC are 0.86 to 0.97
+  (median 0.91), and all eight turn the same way, +30 to +87 with p 0.0001, that is with the band behind the best price. In all eight the
+  spread is one tick in 0.99 of the time or more. BTC and ETH are partly like them (0.28 to 0.71) and do not turn. NEAR is the exception: a
+  spread of one tick too, but another flow (-0.05 to 0.31) and a turn of -17.
+- **On Gate a contract is like its Bybit self the more, the tighter its spread is on Gate.** The rank correlation of the share of one-tick
+  spread on Gate with the likeness is 0.83 over the eleven contracts (permutation p 0.003, not registered, contracts not independent). XRP
+  and FIL, with 0.98 and 0.88, have 0.87 and 0.85; AVAX, MATIC, SOL and DOT, with 0.05 to 0.20, have -0.23 to -0.09. NEAR and ETH do not fit
+  well.
+- So the coin does not carry the form of the flow; the tightness of the spread may. The same coin on the same days has another flow where its
+  tick is small. The relation of the spread with the area alone is weaker (0.44, p 0.18).
+
+This needs contracts that were not used to find it.
 
 ## What these steps do not decide
 
