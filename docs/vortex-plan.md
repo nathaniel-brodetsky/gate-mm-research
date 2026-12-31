@@ -21,7 +21,8 @@ price; L4 failed. Step 8 (that part on a fixed grid of prices, without hidden mo
 (934dd51), run the same day (0c292c9): verdict V in both markets, the flow survives; M2, M3 and M4 failed. The liquidity at
 fixed prices is irreversible in time, in the form of a ratchet. Step 9 (the same test on nine other contracts) registered
 2026-12-31 (8588e21), run the same day (cabeb12): the flow at fixed prices is there on all nine (verdict V), the ratchet is
-not; outcome "does not repeat"; N3, N4 and N6 failed.
+not; outcome "does not repeat"; N3, N4 and N6 failed. Step 10 (does that flow turn, and which way)
+registered 2026-12-31, before it was run.
 
 ## Why
 
@@ -1310,6 +1311,62 @@ Looked at after the run, a hypothesis only:
 - On the levels 2 to 5 the ratchet of the clean moves has p at most 0.01 in eight of the nine (not BNB_USDT); on the band it is gone in
   SOL_USDT and DOGE_USDT. There the numbering of the levels did make it.
 
+## Step 10: does the flow at fixed prices turn, and which way? (registered 2026-12-31)
+
+**Why.** After step 9 the clean cyclic flow had a negative signed area in seven contracts (SOL, DOGE, BNB, AVAX, DOT, MATIC, NEAR) and a
+positive one in XRP_USDT. That was seen on the same hours that gave the idea and had no p-value. This step measures it on new
+hours, with the sign of each contract fixed in advance.
+
+**The area** is that of the cyclic part of the net flow of the clean moves on the fixed band, in units of one bin, per 1,000 clean
+moves; the coordinates are (best, band). A negative area means that the band moves first and the imbalance at the best price follows;
+a positive one the reverse. It is a statement about order in time and not about who trades or why. Exchanging bid and ask leaves it
+as it is. It changes sign when time runs backwards, so its p-value (two-sided) comes from 9,999 sign flips of whole hours. The null
+is exact for hours that are independent and reversible, whatever the memory inside an hour.
+
+**Data read.** Every 71st development hour from the 40th (257 hours), the same for the eleven contracts. Step 9 read other hours of
+the nine contracts. For BTC_USDT and ETH_USDT the hours that steps 3 to 8 read are taken out (249 and 247 are left). A good hour is
+that of step 9. The states, the bands and the edges are those of step 8 (BTC, ETH) and step 9 (the nine); nothing is fitted.
+
+**The spread.** The share of the slots with a spread of one tick is compared with the area in two ways.
+
+- Across the eleven contracts: a rank correlation. In steps 8 and 9 it was +0.77. New hours are not new contracts, so finding it again
+  is not new evidence for a law, and it has no p-value.
+- Across the hours of each contract: the rank correlation of the two hourly series, averaged over the contracts. Its null law comes from
+  all circular shifts of one series against the other, which keeps the memory of both and the common hours of the contracts
+  (one-sided, positive; an hour needs 200 clean moves). This is the test of the idea that a tight spread changes the turn.
+
+**Outcome.**
+
+| outcome | |
+|---|---|
+| the turn is confirmed | at least 6 of the 7 negative with p at most 0.01, and XRP_USDT positive with p at most 0.01 |
+| confirmed in part | at least 4 of the 7 negative with p at most 0.01 |
+| not confirmed | otherwise |
+
+## Predictions (step 10)
+
+- **O1.** The area is negative with p at most 0.01 in all seven.
+- **O2.** It is positive with p at most 0.01 in XRP_USDT.
+- **O3.** It is near zero in BTC_USDT, ETH_USDT and FIL_USDT: the 95% interval (area and 1.96 standard errors) lies inside -30 to +30, the
+  size of the smallest of the seven in step 9. (Proposed with the step; O4 speaks against it for ETH_USDT.)
+- **O4.** It is negative with p at most 0.01 in ETH_USDT (-26 in step 8).
+- **O5.** The rank correlation across the contracts is above 0.5.
+- **O6.** The mean rank correlation over the hours is positive with p at most 0.05.
+
+## Reading rules (step 10)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- "Confirmed": in these contracts the flow at fixed prices turns, with the band ahead of the best price in the seven and behind it in
+  XRP_USDT. It may be called a rotation in the plane of the two imbalances.
+- O6 holds: inside a contract the turn goes with the spread, which speaks for the tick as a part of the cause. O5 without O6: the
+  contracts differ in the spread and in the turn, and in much else; no cause is named.
+- Two separate regimes, a ratchet for a tight spread and a rotation for a wide one, are not what step 9 shows: AVAX_USDT and MATIC_USDT
+  have the largest areas and also a ratchet, and DOGE_USDT turns with a spread of one tick in half of the slots. The ratchet is
+  reported beside the area for each contract. A smooth relation would not be a phase transition.
+- Who moves the band is not observed. Large traders, market makers or anyone else are not identified by these data.
+- None of this says that the flow predicts a price.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1343,3 +1400,4 @@ Looked at after the run, a hypothesis only:
     python -m mmlab.mftda.vortex_price --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_price.json
     python -m mmlab.mftda.vortex_fixed --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_fixed.json
     python -m mmlab.mftda.vortex_wide --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts9 --out results/mftda/vortex_wide.json
+    python -m mmlab.mftda.vortex_turn --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts10 --out results/mftda/vortex_turn.json
