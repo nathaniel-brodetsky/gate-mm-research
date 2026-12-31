@@ -24,6 +24,7 @@ fixed prices is irreversible in time, in the form of a ratchet. Step 9 (the same
 not; outcome "does not repeat"; N3, N4 and N6 failed. Step 10 (does that flow turn, and which way)
 registered 2026-12-31 (15a9e9b), run the same day (1e12946): the turn is confirmed with the sign fixed in advance in all
 seven contracts and in XRP_USDT; O3 failed. It is weaker in the second half of the period.
+Step 11 (the same flow on a second venue, Bybit, against Gate on the same days of 2023) registered 2026-12-31, before it was run.
 
 ## Why
 
@@ -1425,6 +1426,61 @@ Looked at after the run, not registered. **The turn is not constant in time.** M
 So a statement for a paper has to name the period. A test on another venue whose books start in 2023 has to be compared with these
 contracts in 2023, where the turn is weak, and not with the average of the two years.
 
+## Step 11: a second venue (registered 2026-12-31)
+
+**Why.** Steps 3 to 10 read one venue. Two statements are taken to another one: at unchanged best prices the liquidity is irreversible
+in time (eleven contracts of Gate), and the flow turns, with a sign that belongs to the contract (step 10).
+
+**Data.** The public daily book files of Bybit for linear contracts (quote-saver.bycsi.com): 500 levels a side, a snapshot and then a
+message about every 100 ms. The terms of use were left to the owner of this repository to check; the files are read and
+deleted, and none is passed on. One file (XRPUSDT, 2023-08-15) was opened before this registration to learn the format; no state was counted. It has
+667,688 deltas without a break in the counter `u` and a snapshot at the end of the day. The archive starts in January 2023. That day
+is one of the 25 test days; it stays, because only its format was seen.
+
+**Days.** From 2023-01-20 to 2023-08-31 every ninth day (25 test days) and every 45th from the fifth (5 fit days, Bybit only), the same
+for the eleven contracts. A Bybit day is good if `u` has no break, every later snapshot equals the replayed book exactly, and 23 hours are
+covered. On Gate eight hours of each test day (01, 04, ... 22) are read with the rule of step 9; some of them were read in earlier steps, which is
+of no matter here because Gate is the reference and not the test. A contract enters on a venue with at least 70% of the days or hours.
+
+**What is measured.** The 25 states of step 8, with the bin edges and the band fitted on the fit days for Bybit and those of steps 8 and 9 for
+Gate. A Bybit message does not show the order of its changes, so a price that left and came back inside it is not seen; on both venues all
+moves with the same best prices before and after are taken (in steps 8 and 9 the hidden ones were 0.2% to 2% of these and changed
+nothing). The cyclic part of their net flow, its signed area per 1,000 moves, and the correlation of the flow between the venues. All tests flip the
+sign of whole days (9,999 times), which needs no independence of the hours of a day.
+
+**The reference signs** are those of the turn on Gate from 2023-02 to 2023-08 in step 10, for the seven contracts with a |t| above 3 there: BTC,
+XRP and FIL positive; ETH, SOL, DOT and NEAR negative. DOGE, BNB, AVAX and MATIC had no clear sign in those months and are reported only.
+
+**Outcome for the turn.**
+
+| outcome | |
+|---|---|
+| not tested | fewer than 9 contracts enter on Bybit |
+| no reference | Gate shows fewer than 5 of its 7 signs on these days (p at most 0.01) |
+| carries over | at least 5 of the 7 signs on Bybit with p at most 0.01, and at most one opposite |
+| is reversed | at least 5 opposite signs with p at most 0.01 |
+| does not carry over | otherwise |
+
+## Predictions (step 11)
+
+- **Q1.** On Bybit the cyclic flow at unchanged best prices has p at most 0.01 in at least 9 of the 11 contracts.
+- **Q2.** The flow of a contract on Bybit has a correlation above 0.5 with that on Gate in at least 6 of the 11.
+- **Q3.** The turn carries over: at least 5 of the 7 signs, at most one opposite.
+- **Q4.** Gate repeats at least 5 of its 7 signs on these days.
+
+Q1 is the one expected with some confidence. Q2 and Q3 are close to a guess: the tick sizes and the spreads of the two venues differ, and step
+10 found that the turn changes with time and, weakly, with the spread.
+
+## Reading rules (step 11)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- Q1 holds: irreversibility at unchanged best prices is stated for two venues. It is not a law of all markets.
+- "Carries over": the direction of the turn belongs to the contract and not to the venue.
+- "Is reversed" or "does not carry over": the turn is a property of the book of one venue, and a paper says so.
+- "No reference": nothing is said about the turn on Bybit; its numbers are reported.
+- The two venues trade the same coins at the same time, so agreement does not make two independent samples of the market.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1459,3 +1515,4 @@ contracts in 2023, where the turn is weak, and not with the average of the two y
     python -m mmlab.mftda.vortex_fixed --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_fixed.json
     python -m mmlab.mftda.vortex_wide --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts9 --out results/mftda/vortex_wide.json
     python -m mmlab.mftda.vortex_turn --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts10 --out results/mftda/vortex_turn.json
+    python -m mmlab.mftda.vortex_venue --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts11 --out results/mftda/vortex_venue.json
