@@ -129,7 +129,7 @@ def book_slots(events: Iterable[BookEvent], hour_us: int) -> dict[str, Any]:
             x[k], level5[k] = s
             seen[k] = True
 
-    _, rep = replay(followed(), on_snapshot=on_snapshot, on_batch=on_batch)
+    book, rep = replay(followed(), on_snapshot=on_snapshot, on_batch=on_batch)
     if not first:
         raise ValueError("no two-sided book at the snapshot")
     at = np.maximum.accumulate(np.where(seen, np.arange(n), -1))
@@ -137,6 +137,9 @@ def book_slots(events: Iterable[BookEvent], hour_us: int) -> dict[str, Any]:
     w = len(WIDTHS)
     return {
         "clean": rep.clean,
+        "book": book,
+        "replay": rep,
+        "tick": str(tick[0]),
         "bid": full[:, 0].astype(np.int64),
         "ask": full[:, 1].astype(np.int64),
         "qb": full[:, 2],

@@ -18,8 +18,9 @@ and was run again (57357cb): the book turns as much without a trade as after one
 net flow pass through the moves of the price; hours not read before) registered 2026-12-30 (788b45e), run the same day
 (01039a4): the flow and its ratchet repeat, 11% to 15% of the moves carry two thirds of it, and a part turns at an unchanged
 price; L4 failed. Step 8 (that part on a fixed grid of prices, without hidden moves of the price) registered 2026-12-30
-(934dd51), run the same day (0c292c9): verdict V in both markets, the flow survives; M2, M3 and M4 failed. The line on these
-states is closed: the liquidity at fixed prices is irreversible in time, in the form of a ratchet.
+(934dd51), run the same day (0c292c9): verdict V in both markets, the flow survives; M2, M3 and M4 failed. The liquidity at
+fixed prices is irreversible in time, in the form of a ratchet. Step 9 (the same test on nine other contracts) registered
+2026-12-31, before it was run.
 
 ## Why
 
@@ -1196,6 +1197,74 @@ levels out in steps.
 What stays open: what tips the book (large orders, or many cancellations at once), whether a row that merges updates hides moves
 of the price, and whether any of this helps to predict a price. No data are clean for the last question.
 
+## Step 9: other contracts (registered 2026-12-31)
+
+**Why.** Step 8 rests on two contracts. This step repeats it, with the same statistic and the same bars, on contracts whose
+books this line has not read. No new claim about the mechanism is tested.
+
+**Related work found after step 8** (a search of 2026-12-31, not exhaustive). Yeo, Cha and Hwang (arXiv 2610.16151, October
+2026) measure the irreversibility of order book paths of Nasdaq stocks with a neural classifier. So the irreversibility of a book is
+not claimed as new here; the form of the flow, its part at unchanged best prices and the fixed grid of prices were not found
+there. Both this paper and Choi (Frontiers in Physics 2026, daily bars of cryptocurrencies) were read through an automatic
+summary, not in full.
+
+**Probe of the archive before this registration** (2026-12-31; availability and integrity only, no state of a book was
+counted). Ten hours drawn at random from the development months, the same for all contracts. The book file exists in 10 of 10
+hours for SOL, DOGE, XRP and 14 further contracts; the slices exist in none of these hours for any contract but BTC_USDT and
+ETH_USDT. (This is why step 8 of gatebook-plan.md found nothing: its probe asked for both files.) Hours that replay clean, are
+complete and link to the next hour: SOL_USDT 9 of 10, DOGE_USDT 10, XRP_USDT 10.
+
+**Contracts.** Main: SOL_USDT, DOGE_USDT, XRP_USDT, named before the probe as the most liquid after BTC and ETH. Wide: BNB_USDT,
+AVAX_USDT, DOT_USDT, FIL_USDT, MATIC_USDT, NEAR_USDT, which had book files in the probe and are not among the nine contracts of step
+8 of gatebook-plan.md. The other eight of those nine stay unread. XRP_USDT is one of the nine: from here on its development
+months are read, for the flow only and not for prices or labels.
+
+**A good hour without slices.** An hour is good if its replay is clean, its last row comes at least 50 minutes after the snapshot,
+and the book at its end equals the snapshot of the next hour level by level with the same update id. On the development hours of BTC_USDT and
+ETH_USDT in the survey of gatebook-plan.md 1,306 hours pass this rule, and the slices confirm 1,305 of them. A contract enters if
+at least 70% of its fit hours and of its test hours are good.
+
+**Hours.** From 2021-08-01 to 2023-08-31: every 71st hour from the tenth (258 test hours, all hours of the day), every 284th from
+the 45th (65 fit hours), without overlap, the same for every contract. The contracts are therefore not independent of each
+other, and the number of contracts that repeat is a description and not a test.
+
+**The statistic** is that of step 8: 25 states, the band of 1 to W ticks, moves split into price, hidden and clean, the cyclic part of
+the net flow of the clean moves, 9,999 sign flips of whole hours. The edges of both imbalances and W are fitted per contract on
+its fit hours. The tick is the one found in the snapshot of each hour; the ticks met are reported.
+
+**A contract repeats the result** if its verdict is V (p at most 0.01 on the fixed band, and at least half of the rms asymmetry of the
+quiet moves on the levels 2 to 5 kept) and the ratchet of its clean moves is positive with p at most 0.01.
+
+| outcome | main contracts | wide contracts |
+|---|---|---|
+| repeats | all three | at least 4 of 6 |
+| repeats on part of the contracts | two, or three with fewer than 4 of the wide | any |
+| does not repeat | none or one | any |
+| not tested | fewer than two of the main enter | any |
+
+## Predictions (step 9)
+
+- **N1.** The whole flow on the fixed band rejects reversibility in the three main contracts (p at most 0.01).
+- **N2.** The verdict is V in the three main contracts.
+- **N3.** The ratchet of the clean moves is positive in the three main contracts (p at most 0.01).
+- **N4.** The cyclic flow of the clean moves of each main contract has a correlation above 0.5 with that of BTC_USDT and ETH_USDT
+  together (0.69 between those two).
+- **N5.** The verdict is V in at least 4 of the 6 wide contracts.
+- **N6.** At least 4 of the 6 wide contracts repeat the result in full.
+
+## Reading rules (step 9)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- "Repeats" is stated as: on eleven contracts of one venue in 2021 to 2023, with the numbers per contract. It is not a law of
+  the market; another venue is a separate step.
+- "On part of the contracts": the contracts that fail are named, and what sets them apart (tick, spread, number of moves) is a
+  hypothesis for a later step.
+- "Does not repeat": the result of step 8 is described as one of BTC_USDT and ETH_USDT on this venue.
+- A contract with few moves can fail for lack of power; a p-value above 0.01 is reported with the rms asymmetry and the number of
+  moves and is not read as the absence of a flow.
+- None of this says why the book tips, nor that the flow predicts anything.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1228,3 +1297,4 @@ of the price, and whether any of this helps to predict a price. No data are clea
     python -m mmlab.mftda.vortex_shock run --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_shock_rerun.json
     python -m mmlab.mftda.vortex_price --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_price.json
     python -m mmlab.mftda.vortex_fixed --root data/raw/gate_vortex --workers 8 --out results/mftda/vortex_fixed.json
+    python -m mmlab.mftda.vortex_wide --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts9 --out results/mftda/vortex_wide.json
