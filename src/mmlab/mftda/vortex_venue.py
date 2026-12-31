@@ -227,7 +227,14 @@ def measure(by_day: dict[str, I64], spread: float, seed: Sequence[int]) -> dict[
     }
 
 
-def bybit(market: str, root: Path, base: str, workers: int, seed: Sequence[int]) -> dict[str, Any]:
+def bybit(
+    market: str,
+    root: Path,
+    base: str,
+    workers: int,
+    seed: Sequence[int],
+    test: Sequence[str] | None = None,
+) -> dict[str, Any]:
     symbol = market.replace("_", "")
     fit = vc._map(_day, [(symbol, d, str(root), base, None) for d in days(FIT_STEP, FIT_OFFSET)], workers)
     good = [r for r in fit if r["ok"]]
@@ -235,7 +242,11 @@ def bybit(market: str, root: Path, base: str, workers: int, seed: Sequence[int])
     if len(good) < 3:
         return info
     grid = make_grid(good)
-    res = vc._map(_day, [(symbol, d, str(root), base, grid) for d in days(TEST_STEP)], workers)
+    res = vc._map(
+        _day,
+        [(symbol, d, str(root), base, grid) for d in (days(TEST_STEP) if test is None else test)],
+        workers,
+    )
     ok = [r for r in res if r["ok"]]
     info.update(
         grid=grid,

@@ -26,7 +26,8 @@ registered 2026-12-31 (15a9e9b), run the same day (1e12946): the turn is confirm
 seven contracts and in XRP_USDT; O3 failed. It is weaker in the second half of the period.
 Step 11 (the same flow on a second venue, Bybit, against Gate on the same days of 2023) registered 2026-12-31 (da47c26), run the
 same day (87be228): the flow at unchanged best prices is irreversible on Bybit in all eleven contracts; for the turn there is no
-reference, as Gate shows four of its seven signs on these days; Q2, Q3 and Q4 failed.
+reference, as Gate shows four of its seven signs on these days; Q2, Q3 and Q4 failed. Step 12 (is there one common flow where the
+spread is tight; sixteen new contracts) registered 2026-12-31, before it was run.
 
 ## Why
 
@@ -1530,6 +1531,53 @@ Looked at after the run, a hypothesis only:
 
 This needs contracts that were not used to find it.
 
+## Step 12: one common flow where the spread is tight? (registered 2026-12-31)
+
+**Why.** After step 11 eight contracts of Bybit had nearly the same cyclic flow at unchanged best prices (correlations 0.86 to 0.97), and Gate
+was like them where its spread is tight. That was found by looking. Here it is tested on contracts and days that were not used to find it.
+
+**The template** is the mean of the flows of SOL, DOGE, XRP, BNB, AVAX, DOT, FIL and MATIC on Bybit in step 11, each scaled to length one. It is
+computed from the committed file and is not changed.
+
+**Contracts.** ADA, LINK, LTC, ETC, BCH, TRX, EOS, XLM, ATOM, UNI, AAVE, OP, APT, SAND, GALA and ALGO against USDT, linear contracts of Bybit.
+Their ticks and spreads were not looked up. On Gate the first eight stay unread.
+
+**Days.** Every ninth day from 2023-01-22 (25 days, none of them read in step 11). The fit days (edges and band, per contract) are the five
+of step 11. The reader, the rule of a good day, the states and the tests are those of step 11: day sign flips, 9,999 times.
+
+**Tight** means a spread of one tick for at least 0.95 of the time. The known cases against the idea are kept in mind: of the eleven
+contracts of step 11, all tight on Bybit, eight belong to the common flow and BTC, ETH and NEAR do not. So the bar is two thirds and not all.
+
+**Outcome**, over the tight contracts that enter; a contract counts if its flow has a correlation above 0.7 with the template and its area
+is positive with p at most 0.01.
+
+| outcome | |
+|---|---|
+| not tested | fewer than 8 tight contracts |
+| a common flow is confirmed | at least two thirds count |
+| common to a part of the contracts | at least one third |
+| no common flow | fewer |
+
+## Predictions (step 12)
+
+- **R1.** The cyclic flow has p at most 0.01 in at least 85% of the contracts that enter.
+- **R2.** At least two thirds of the tight contracts have a correlation above 0.7 with the template.
+- **R3.** At least two thirds of the tight contracts have a positive area with p at most 0.01.
+- **R4.** Over all contracts the rank correlation of the share of one-tick spread with the likeness to the template is positive with p at most
+  0.05 (permutation, one-sided). It is tested only if at least 4 contracts are not tight; otherwise it is reported as not testable.
+
+## Reading rules (step 12)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- "Confirmed": where the spread is one tick, the liquidity of most contracts of Bybit in 2023 has the same irreversible flow at unchanged
+  best prices, with the best price ahead of the band. The contracts that do not belong are named, with those of step 11.
+- If R4 is not testable, nothing new is said about what happens where the spread is wide; what steps 10 and 11 show on Gate stays a
+  hypothesis for that.
+- "Part" or "no": the likeness of the eight is described as a finding on those eight.
+- The contracts trade in the same market on the same days, so their number is a description and not a count of independent tests.
+- None of this says why the flow has this form, nor that it predicts a price.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1565,3 +1613,4 @@ This needs contracts that were not used to find it.
     python -m mmlab.mftda.vortex_wide --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts9 --out results/mftda/vortex_wide.json
     python -m mmlab.mftda.vortex_turn --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts10 --out results/mftda/vortex_turn.json
     python -m mmlab.mftda.vortex_venue --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts11 --out results/mftda/vortex_venue.json
+    python -m mmlab.mftda.vortex_common --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts12 --out results/mftda/vortex_common.json
