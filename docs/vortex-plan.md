@@ -32,7 +32,9 @@ spread is tight; sixteen new contracts) registered 2026-12-31 (4fa213a), run the
 form; changes of the tick in February 2023) registered 2027-01-01 (9cb341f), run the same day (f548a02): not tested, 4 valid
 contracts of 11, because the reader dropped every day with one ask far from the market. Reader corrected and step 13 registered to
 be run again with the same predictions, 2027-01-01 (99857c2); run the same day (a5b1349): all 11 contracts valid, the form appears in
-3 of 11; outcome "the tick does not set the form". S2 holds, S1, S3 and S4 failed.
+3 of 11; outcome "the tick does not set the form". S2 holds, S1, S3 and S4 failed. Step 14 (the direction
+of the flow said in advance from the tick and the spread; forty contracts on new days and forty new ones) registered 2027-01-01,
+before it was run.
 
 ## Why
 
@@ -1779,6 +1781,64 @@ small tick alone does not bring it. By the reading rule of step 13, the sorting 
 Periods of one contract are not independent, so these counts are not tests. They are the ground for a step on days not read before, with the
 sign of the area as the thing predicted.
 
+## Step 14: do the tick and the spread set the direction of the flow? (registered 2027-01-01)
+
+**Why.** Step 13B did not confirm that the tick brings the common form, but it showed, without a prediction, that the sign of the area goes
+with the tick. Here the sign is said in advance, contract by contract.
+
+**The rule**, as it was seen in step 13B:
+
+| tick relative to the price | spread | said |
+|---|---|---|
+| at least 7 bp | any | area negative: the band moves first |
+| at most 3.5 bp | one tick at least 0.95 of the time | area positive: the best price moves first |
+| all else | | nothing |
+
+The tick and the spread are measured on four days of a contract that are not tested. So the sign is fixed before the flow of a tested day is
+counted.
+
+**Contracts.** The forty of step 13 on days not read before; and forty that no step of this plan has read: BAT, ZRX, YFI, ENJ, KNC, COTI,
+IOST, LINA, LIT, LPT, MTL, OGN, ONT, QTUM, SFP, WOO, XEM, BAND, BEL, C98, CELR, FLOW, GTC, ICX, KLAY, PEOPLE, REEF, ALICE, ALPHA, AR, ANKR,
+AUDIO, BSV, INJ, MINA, MAGIC, TWT, RSR, STORJ and RVN. The new list was written from memory: neither the files nor the ticks and prices of
+these contracts were looked at. One without files does not enter and is not replaced.
+
+**Days.** 2023-05-06 to 2023-05-29: four to fit, twenty to test. Reader, states and tests are those of step 13B. A contract enters with at
+least three fit days, 70% of the test days whole, and one tick.
+
+**The distance of the band.** In step 13B the band was six ticks wide in every period. At a large tick it therefore also reached further in
+price, and the sign might go with that distance. So every day is counted again with a band of 20 ticks: at a tick of 2 bp it reaches 40 bp,
+about as far as six ticks of 7 bp.
+
+**Outcome.**
+
+| outcome | |
+|---|---|
+| not tested | fewer than 10 contracts in one of the two classes |
+| the tick and the spread set the direction | T1, T2 and T3 hold |
+| the direction goes with the tick and the spread in part | T1 holds, T2 or T3 does not |
+| the tick and the spread do not set the direction | T1 does not hold |
+
+## Predictions (step 14)
+
+- **T1.** In each class the area has the sign said in at least 85% of the contracts.
+- **T2.** In each class it has that sign with p at most 0.01 in at least 70%.
+- **T3.** Among the contracts never read before it has the sign said in at least 80% of each class (at least 5 in each).
+- **T4.** Over all contracts with the spread at one tick at least 0.9 of the time the rank correlation of the area with the tick is at most
+  -0.5, permutation p at most 0.01.
+- **T5.** With the band of 20 ticks the area stays positive with p at most 0.01 in at least 70% of the class with the small tick.
+
+## Reading rules (step 14)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- All contracts are read on the same days, so a move of the whole market is common to them. It cannot by itself give both signs.
+- T1 to T3 without T5: the sign may go with the distance of the band in price and not with the tick; then only "the direction differs between
+  contracts with a small and a large tick at a band of six ticks" is said.
+- The rule orders contracts. Cause is argued only from the same contracts before and after the change of their tick (step 13B), where the sign
+  was not predicted.
+- Who places the orders is not seen in the data, and no account of queues or market makers is tested here.
+- Nothing is said on prediction of the price, nor on other venues: on Gate the signs of step 10 differ.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1817,3 +1877,4 @@ sign of the area as the thing predicted.
     python -m mmlab.mftda.vortex_common --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts12 --out results/mftda/vortex_common.json
     python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13 --out results/mftda/vortex_tick.json
     python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13b --out results/mftda/vortex_tick_rerun.json
+    python -m mmlab.mftda.vortex_sign --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts14 --out results/mftda/vortex_sign.json

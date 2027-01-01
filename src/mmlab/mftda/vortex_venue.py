@@ -174,6 +174,9 @@ def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, An
         best = imbalance(r["qb"], r["qa"])
         out["tick"], out["level5"] = r["tick"], r["level5"]
         out["tick_bp"] = 1e4 / float(np.median(r["price"].mean(axis=1)))  # the tick relative to the mid price
+        held = np.diff(r["ts"]).astype(np.float64)
+        tight = (r["price"][:-1, 1] - r["price"][:-1, 0]) == 1
+        out["spread"] = float((held * tight).sum() / held.sum())
         if grid is None:
             out["best"] = best[::10].astype(np.float32)
             out["band"] = {
@@ -185,10 +188,12 @@ def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, An
             deep = imbalance(r["bands_b"][:, i], r["bands_a"][:, i])
             s = vf.states(best, deep, np.array(grid["best"]), np.array(grid["band"]))
             out["counts"] = quiet_moves(s, r["price"])
-            held = np.diff(r["ts"]).astype(np.float64)
-            tight = (r["price"][:-1, 1] - r["price"][:-1, 0]) == 1
-            out["spread"] = float((held * tight).sum() / held.sum())
             out["zero"] = float((deep == 0).mean())
+            if "far" in grid:  # the same day with a second, wider band (step 14)
+                i = WIDTHS.index(grid["far"]["width"])
+                deep = imbalance(r["bands_b"][:, i], r["bands_a"][:, i])
+                s = vf.states(best, deep, np.array(grid["best"]), np.array(grid["far"]["band"]))
+                out["counts_far"] = quiet_moves(s, r["price"])
         out["ok"] = True
     except Exception as e:  # one unreadable day is recorded and skipped
         out["error"] = f"{type(e).__name__}: {e}"[:200]
