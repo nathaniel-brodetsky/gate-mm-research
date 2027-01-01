@@ -124,6 +124,25 @@ def test_read_day_agrees_with_a_slow_reading(tmp_path: Path) -> None:
     assert vv.fifth(side, 5, True) == 5  # fewer than five levels: to the end of the list
 
 
+def test_an_ask_far_from_the_market_does_not_change_the_day(tmp_path: Path) -> None:
+    ms = stream()
+    plain = vv.read_day(write_day(tmp_path / "a.zip", ms))
+    odd = json.loads(json.dumps(ms))
+    odd[50]["data"]["a"] += [["1999.99", "3"], ["22.00", "8"]]
+    odd[90]["data"]["a"].append(["22.00", "0"])
+    odd[-1]["data"]["a"].append(["1999.99", "3"])  # it is still there at the end of the day
+    r = vv.read_day(write_day(tmp_path / "b.zip", odd))
+    assert r["whole"], r["why"]
+    assert r["level5"] == plain["level5"]
+    for k in ("price", "qb", "qa", "bands_b", "bands_a", "ts"):
+        np.testing.assert_array_equal(r[k], plain[k])
+    for wrong in (["1999.99", "4"], ["1999.98", "3"]):
+        odd[-1]["data"]["a"][-1] = wrong
+        assert vv.read_day(write_day(tmp_path / "c.zip", odd))["why"] == "the book differs from a snapshot"
+    odd[-1]["data"]["a"].pop()
+    assert vv.read_day(write_day(tmp_path / "d.zip", odd))["why"] == "the book differs from a snapshot"
+
+
 def test_days_that_are_not_whole(tmp_path: Path) -> None:
     ms = stream()
 

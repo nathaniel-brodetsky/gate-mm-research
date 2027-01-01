@@ -29,7 +29,9 @@ same day (87be228): the flow at unchanged best prices is irreversible on Bybit i
 reference, as Gate shows four of its seven signs on these days; Q2, Q3 and Q4 failed. Step 12 (is there one common flow where the
 spread is tight; sixteen new contracts) registered 2026-12-31 (4fa213a), run the same day (3fc8efc): a common flow is confirmed,
 13 of 16 contracts; the spread does not explain the three that differ. Step 13 (does the tick relative to the price set the
-form; changes of the tick in February 2023) registered 2027-01-01, before it was run.
+form; changes of the tick in February 2023) registered 2027-01-01 (9cb341f), run the same day (f548a02): not tested, 4 valid
+contracts of 11, because the reader dropped every day with one ask far from the market. Reader corrected and step 13 registered to
+be run again with the same predictions, 2027-01-01.
 
 ## Why
 
@@ -1687,6 +1689,53 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - "Does not": the sorting seen after step 12 is reported as found by looking and not confirmed.
 - Nothing is said on ticks below 0.3 bp, nor on prediction.
 
+## Result of step 13 (2027-01-01, f548a02)
+
+**Outcome: not tested.** 4 of the 11 contracts are valid (ICP, ROSE, FTM, MASK), 8 were needed. S1, S2, S3 and S4 are scored as failed.
+
+**The cause is an error of the reader.** It gave up a day when one order stood above twice the highest price of the first snapshot. Such asks
+are common in small coins (KAVA at 929, NEO at 1999.998). They cost 107 days, and 22 of the 80 periods did not enter. The other losses are
+24 days that are not complete and 31 with a stream that starts again, mostly one common day each. The same reader was used in steps 11 and
+12; it lost days there too and is not known to have changed a day it kept.
+
+What the 58 periods that entered show:
+
+| | before | after |
+|---|---|---|
+| FTM | 9.7 bp, +0.10 | 2.5 bp, +0.91 |
+| MASK | 13.0 bp, -0.27 | 3.0 bp, +0.92 |
+| ICP | 17.1 bp, -0.38 | 1.8 bp, +0.47 |
+| ROSE | 18.3 bp, -0.46 | 1.3 bp, +0.20 |
+| MANA (reported only) | 7.2 bp, +0.02 | 1.7 bp, +0.94 |
+| HBAR (reported only) | 5.8 bp, +0.11 | 1.6 bp, +0.84 |
+| AXS (reported only) | 4.8 bp, +0.51 | 1.1 bp, +0.94 |
+| DYDX (reported only) | 18.2 bp, +0.21 | 4.1 bp, +0.64 |
+| ONE (reported only) | 20.2 bp, -0.28 | 5.2 bp, +0.67 |
+
+(the tick, then the likeness to the common flow). Labels among the contracts that do not change: 18 of 18 right at 7 bp or more, 7 of 11 at
+3.5 bp or less; the second is below the 75% of S3.
+
+**Found by looking, not predicted.** The likeness rose in all nine contracts of the table, by 0.78 on average, against 0.06 in the twelve
+unchanged contracts with both periods. And where the tick is small but the spread is often wider than one tick the common flow is missing:
+STX (one tick 0.06 of the time), ROSE (0.63), JASMY (0.74), KAVA (0.88). Over the 21 periods at 3.5 bp or less the rank correlation of the
+likeness with that share is 0.80 (several periods share a contract, so no p-value is given). So the flow may need two things: a tick small
+against the price and a spread that stays at one tick. GRT (0.86 of the time, likeness 0.82) does not fit a sharp bound.
+
+## Step 13B: the same test with the reader corrected (registered 2027-01-01)
+
+An ask above the range is now kept apart: it counts in the exact comparison with the snapshots and never becomes the best price. A bid above
+the range still ends the day. A test holds that such orders change nothing else in a day.
+
+Contracts, days, periods, template, seed, predictions S1 to S4 and the table of outcomes are those of step 13, unchanged. The result goes to
+a file of its own, and the first one stays.
+
+**This run is not blind.** The flow of 58 periods has been seen. After the change KAVA (0.52)
+and WAVES (0.697) were read whole, so they stay below 0.7; ICP, ROSE and STX were below it with 10 or 11 of 12 days read. S1 (at least 8
+of 11) could hold only if two of these three crossed it with a day or two more: it is expected to fail. What is open is whether the form appears in
+at least 5 of the 11 with S2, "in part", or not. Of the contracts that decide, THETA, NEO, IMX and LRC have not been seen after the change and KAVA,
+WAVES, STX, IMX and LRC not before it. The second condition, a spread of one tick, was found on these data; whatever this run shows on it is not a
+test, and it needs days of its own.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1724,3 +1773,4 @@ A prediction that fails is reported as failed; nothing is changed after the run 
     python -m mmlab.mftda.vortex_venue --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts11 --out results/mftda/vortex_venue.json
     python -m mmlab.mftda.vortex_common --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts12 --out results/mftda/vortex_common.json
     python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13 --out results/mftda/vortex_tick.json
+    python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13b --out results/mftda/vortex_tick_rerun.json

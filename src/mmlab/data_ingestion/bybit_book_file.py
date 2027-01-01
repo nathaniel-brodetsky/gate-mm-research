@@ -78,12 +78,17 @@ def tick_of(levels: Sequence[Sequence[str]]) -> Decimal:
 
 @dataclass
 class TickBook:
-    """Both sides as lists over the price in ticks. `bid` and `ask` are the best prices, -1 if none."""
+    """Both sides as lists over the price in ticks. `bid` and `ask` are the best prices, -1 if none.
+
+    An ask at or above `top`, twice the highest price of the first snapshot, is kept apart in `far`: it takes
+    part in the comparison with a snapshot and never becomes the best price.
+    """
 
     tick: Decimal
     top: int
     b: list[float] = field(init=False)
     a: list[float] = field(init=False)
+    far: dict[int, float] = field(init=False)
     bid: int = -1
     ask: int = -1
 
@@ -93,6 +98,7 @@ class TickBook:
 
     def clear(self) -> None:
         self.b, self.a = [0.0] * self.top, [0.0] * self.top
+        self.far = {}
         self.bid = self.ask = -1
 
     def index(self, price: str) -> int:
@@ -114,7 +120,14 @@ class TickBook:
                     i -= 1
                 self.bid = i if i > 0 else -1
         for p, q in data["a"]:
-            i, x = self.index(p), float(q)
+            i, x = round(float(p) / self._t), float(q)
+            if i >= self.top:
+                if x > 0:
+                    self.far[i] = x
+                else:
+                    self.far.pop(i, None)
+                continue
+            i = self.index(p)
             a[i] = x
             if x > 0:
                 if i < self.ask or self.ask < 0:
@@ -127,7 +140,11 @@ class TickBook:
 
     def equals(self, data: dict[str, Any]) -> bool:
         """Whether the book holds exactly the levels of a snapshot."""
-        for side, rows in ((self.b, data["b"]), (self.a, data["a"])):
+        levels = {round(float(p) / self._t): float(q) for p, q in data["a"]}
+        if {i: q for i, q in levels.items() if i >= self.top} != self.far:
+            return False
+        near = [r for r in data["a"] if round(float(r[0]) / self._t) < self.top]
+        for side, rows in ((self.b, data["b"]), (self.a, near)):
             want = {self.index(p): float(q) for p, q in rows}
             if len(want) != self.top - side.count(0.0):
                 return False
