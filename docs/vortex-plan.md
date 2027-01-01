@@ -35,7 +35,8 @@ be run again with the same predictions, 2027-01-01 (99857c2); run the same day (
 3 of 11; outcome "the tick does not set the form". S2 holds, S1, S3 and S4 failed. Step 14 (the direction
 of the flow said in advance from the tick and the spread; forty contracts on new days and forty new ones) registered 2027-01-01,
 before it was run (5230f55), run the same day (41bf726): the sign is right in 53 of 54 contracts; outcome "the tick and the spread set the
-direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band are not separated.
+direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band are not separated. Step 15 (bands that end at the same
+distance in price) registered 2027-01-01, before it was run.
 
 ## Why
 
@@ -1875,6 +1876,65 @@ matters and not the distance in price at which the band lies.
 **Next.** The tick and the distance are to be separated by bands that end at the same distance in price in contracts with a small and with a
 large tick, on days not read before.
 
+## Step 15: the tick, or the distance of the band? (registered 2027-01-01)
+
+**Why.** In step 14 the direction went with the tick at a band of six ticks. Six ticks reach 9 bp from the best price at a tick of 1.5 bp
+and 60 bp at a tick of 10. With 20 ticks the contracts with a small tick lost much of their area. So the sign may belong to the distance and
+not to the tick.
+
+**Two comparisons**, each holding one of the two still. Every day is counted with bands of 3, 6, 10, 20, 50 and 100 ticks.
+
+- *At an equal distance, between contracts.* For a distance of 30 and of 60 bp each contract takes the band that ends nearest to it, if it
+  ends within a factor of 1.4. At 30 bp that is mostly 20 ticks for a small tick and 3 ticks for a large one. Small is at most 3.5 bp, large
+  at least 7, as in step 14, from the days that are not tested. The spread is not a condition any more; it is reported.
+- *At an equal tick, within a contract.* The area at a near band less the area at a far one: 6 and 20 ticks for a small tick, 3 and 10 for a
+  large one.
+
+**Contracts.** The 80 of step 14 and 40 that no step has read: AGLD, API3, ARPA, BICO, CFX, CHR, CKB, CTSI, CVC, CVX, DAR, DENT, DODO, DUSK,
+FLM, FXS, GAL, GLMR, GMX, HIGH, HNT, HOOK, HOT, ILV, JST, LQTY, NKN, OMG, PHB, RLC, RNDR, SC, SCRT, SKL, SLP, SSV, STG, SXP, TRB and ZEN.
+The new list was written from memory, without a look at files, ticks or prices; one without files does not enter.
+
+**Days.** 2023-07-03 to 2023-07-26, four to fit and twenty to test, not read before for any of these contracts. All else is as in step 14.
+
+**What was seen before.** On the days of step 14: the small tick at 6 and 20 ticks and the large at 6 and 20. So U3 for the small tick and
+the 60 bp of the large one are repeats on new days. The band of 3 ticks at a large tick, on which the 30 bp and U3 for the large tick rest,
+was never looked at on Bybit, nor were 10, 50 and 100 ticks.
+
+## Predictions (step 15)
+
+- **U1.** At 30 bp the sign stays as at six ticks: positive with p at most 0.01 in at least 70% of the contracts with a small tick, negative
+  with p at most 0.01 in at least 70% of those with a large one.
+- **U2.** The tick counts at an equal distance: the mean area is larger with the small tick at 30 and at 60 bp (permutation of the
+  contracts, one-sided, p at most 0.01 in both).
+- **U3.** The distance counts at an equal tick: the near band has the larger area, in both classes (random signs of the contracts,
+  one-sided, p at most 0.01 in both).
+
+**Outcome.**
+
+| outcome | |
+|---|---|
+| not tested | fewer than 10 contracts in a class of a comparison |
+| the tick and the distance both count | U2 and U3 hold |
+| the tick counts and the distance is not seen to | U2 holds, U3 in neither class |
+| the distance accounts for the direction | U3 holds, U2 at neither distance, and at both distances at most a quarter of the difference at six ticks is left |
+| not separated | all else |
+
+U1 is not in the table. It decides the words: only with U1 is it said that the sign itself differs at an equal distance. U2 alone says that
+the area differs.
+
+## Reading rules (step 15)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- A band that ends at the same distance holds 20 prices at a small tick and 3 at a large one. An effect of the number of prices cannot be
+  told from an effect of the tick here; this is named as a limit.
+- Contracts with a small and a large tick differ in more than the tick. Cause is argued only together with the change of the tick in step
+  13B.
+- The contracts are read on the same days; the permutations treat them as exchangeable, and a move of the whole market is common to them.
+- No distance at which the sign turns is claimed from this run. The areas at all widths are reported, and a bound would need a step of its
+  own.
+- Who places the orders is not seen in the data. Nothing is said on prediction of the price nor on other venues.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1914,3 +1974,4 @@ large tick, on days not read before.
     python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13 --out results/mftda/vortex_tick.json
     python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13b --out results/mftda/vortex_tick_rerun.json
     python -m mmlab.mftda.vortex_sign --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts14 --out results/mftda/vortex_sign.json
+    python -m mmlab.mftda.vortex_reach --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts15 --out results/mftda/vortex_reach.json

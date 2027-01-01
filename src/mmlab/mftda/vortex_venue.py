@@ -194,6 +194,12 @@ def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, An
                 deep = imbalance(r["bands_b"][:, i], r["bands_a"][:, i])
                 s = vf.states(best, deep, np.array(grid["best"]), np.array(grid["far"]["band"]))
                 out["counts_far"] = quiet_moves(s, r["price"])
+            if "bands" in grid:  # the same day with a band of every width (step 15)
+                out["counts_by_width"] = {}
+                for i, w in enumerate(WIDTHS):
+                    deep = imbalance(r["bands_b"][:, i], r["bands_a"][:, i])
+                    s = vf.states(best, deep, np.array(grid["best"]), np.array(grid["bands"][str(w)]))
+                    out["counts_by_width"][w] = quiet_moves(s, r["price"])
         out["ok"] = True
     except Exception as e:  # one unreadable day is recorded and skipped
         out["error"] = f"{type(e).__name__}: {e}"[:200]
