@@ -27,7 +27,8 @@ seven contracts and in XRP_USDT; O3 failed. It is weaker in the second half of t
 Step 11 (the same flow on a second venue, Bybit, against Gate on the same days of 2023) registered 2026-12-31 (da47c26), run the
 same day (87be228): the flow at unchanged best prices is irreversible on Bybit in all eleven contracts; for the turn there is no
 reference, as Gate shows four of its seven signs on these days; Q2, Q3 and Q4 failed. Step 12 (is there one common flow where the
-spread is tight; sixteen new contracts) registered 2026-12-31, before it was run.
+spread is tight; sixteen new contracts) registered 2026-12-31 (4fa213a), run the same day (3fc8efc): a common flow is confirmed,
+13 of 16 contracts; the spread does not explain the three that differ.
 
 ## Why
 
@@ -1577,6 +1578,54 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - "Part" or "no": the likeness of the eight is described as a finding on those eight.
 - The contracts trade in the same market on the same days, so their number is a description and not a count of independent tests.
 - None of this says why the flow has this form, nor that it predicts a price.
+
+## Result of step 12 (run 2026-12-31, 3fc8efc; Bybit, 25 days of 2023)
+
+`results/mftda/vortex_common.json`, 793 seconds. All sixteen contracts enter with 25 whole days (BCH 23; two days are left out for an order
+at a price outside the range of the reader). The cyclic flow has p 0.0001 in all sixteen.
+
+| contract | like the common flow | area per 1,000 quiet moves (p) | rms asymmetry | spread of one tick | counts |
+|---|---|---|---|---|---|
+| ADA_USDT | +0.92 | +26 (0.0001) | 0.064 | 1.000 | yes |
+| LINK_USDT | +0.97 | +76 (0.0001) | 0.107 | 0.998 | yes |
+| LTC_USDT | +0.94 | +86 (0.0001) | 0.115 | 0.998 | yes |
+| ETC_USDT | +0.94 | +29 (0.0001) | 0.062 | 0.999 | yes |
+| BCH_USDT | +0.94 | +75 (0.0001) | 0.087 | 0.998 | yes |
+| TRX_USDT | +0.86 | +68 (0.0001) | 0.096 | 0.995 | yes |
+| EOS_USDT | +0.19 | -9 (0.0011) | 0.031 | 0.999 | no |
+| XLM_USDT | +0.37 | -7 (0.6721) | 0.043 | 0.999 | no |
+| ATOM_USDT | +0.89 | +103 (0.0001) | 0.132 | 0.996 | yes |
+| UNI_USDT | +0.91 | +73 (0.0001) | 0.097 | 0.989 | yes |
+| AAVE_USDT | +0.91 | +66 (0.0001) | 0.090 | 0.992 | yes |
+| OP_USDT | +0.89 | +116 (0.0001) | 0.143 | 0.988 | yes |
+| APT_USDT | +0.90 | +70 (0.0001) | 0.090 | 0.989 | yes |
+| SAND_USDT | +0.93 | +73 (0.0001) | 0.097 | 0.992 | yes |
+| GALA_USDT | +0.96 | +43 (0.0001) | 0.070 | 0.998 | yes |
+| ALGO_USDT | +0.28 | -7 (0.0780) | 0.031 | 0.998 | no |
+
+**Outcome: a common flow is confirmed.** 13 of the 16 tight contracts count; the bar was two thirds.
+
+- **R1, R2 and R3 hold** (16 of 16, 13 of 16, 13 of 16).
+- **R4 is not testable.** The spread is one tick for at least 0.988 of the time in all sixteen.
+
+Verdict (the reading rules): where the spread is one tick, the liquidity of most contracts of Bybit in 2023 has the same irreversible flow at
+unchanged best prices, with the best price ahead of the band. EOS, XLM and ALGO do not belong to it, nor did NEAR, BTC and ETH in step 11. Over
+both steps 21 of 27 contracts of Bybit belong, eight of which made the template. The contracts share the market and the days.
+
+Looked at after the run, a hypothesis only:
+
+- **The size of the tick relative to the price sorts the contracts, and the spread does not.** With prices of mid-2023 taken from memory, good
+  to an order of magnitude and not measured: the 21 contracts that belong have a tick of about 0.5 to 3.5 basis points of the price. The four
+  with about 5 or more (ALGO, XLM, NEAR, EOS) do not belong, and neither do BTC and ETH with less than 0.1. On Gate XRP and FIL, at about 2,
+  are like the common flow (0.90 and 0.79); of the nine others, all below 0.6, only BTC is above 0.7. Inside the group the area falls as the
+  tick grows.
+- This could be one reason for three things: the exceptions on Bybit, the difference between the venues for the same coin, and the change with
+  time on Gate (prices fell, so the same tick grew). None of it is tested. BTC on the two venues and NEAR on Gate do not fit.
+- The form of the common flow: with the band on one side the best price jumps to the opposite extreme, the band follows it, and then the
+  best price eases back first.
+
+Several contracts of Bybit changed their tick early in 2023 (SOL, DOT, FIL, ATOM, AAVE, OP, APT, ALGO, BTC). The same coin before and after such a
+change is a test of the tick that no comparison of coins can give.
 
 ## What these steps do not decide
 
