@@ -34,7 +34,8 @@ contracts of 11, because the reader dropped every day with one ask far from the 
 be run again with the same predictions, 2027-01-01 (99857c2); run the same day (a5b1349): all 11 contracts valid, the form appears in
 3 of 11; outcome "the tick does not set the form". S2 holds, S1, S3 and S4 failed. Step 14 (the direction
 of the flow said in advance from the tick and the spread; forty contracts on new days and forty new ones) registered 2027-01-01,
-before it was run.
+before it was run (5230f55), run the same day (41bf726): the sign is right in 53 of 54 contracts; outcome "the tick and the spread set the
+direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band are not separated.
 
 ## Why
 
@@ -1838,6 +1839,41 @@ A prediction that fails is reported as failed; nothing is changed after the run 
   was not predicted.
 - Who places the orders is not seen in the data, and no account of queues or market makers is tested here.
 - Nothing is said on prediction of the price, nor on other venues: on Gate the signs of step 10 differ.
+
+## Result of step 14 (2027-01-01, 41bf726)
+
+**Outcome: "the tick and the spread set the direction", with the limit that T5 puts on these words.** 79 of 80 contracts entered (the tick
+of XEM changed within the days). For 54 of them a sign was said in advance.
+
+| prediction | small tick, one-tick spread | large tick | |
+|---|---|---|---|
+| T1 sign right, at least 85% | 23 of 23 | 30 of 31 (LINA +0.9, p 0.85) | holds |
+| T2 right with p at most 0.01, at least 70% | 22 of 23 | 26 of 31 | holds |
+| T3 never read before, sign right, at least 80% | 5 of 5 | 15 of 16 | holds |
+| T4 rank correlation of area and tick at most -0.5 | -0.84 over 72 contracts, p 0.00001 | | holds |
+| T5 band of 20 ticks still positive, at least 70% | 15 of 23 | | failed |
+
+No contract has the sign against the rule with p at most 0.01. The class of new contracts with a small tick is at its least size, five. The
+median area is +65 in the first class and -16.5 in the second.
+
+**What may be said, by the reading rule.** T1 to T3 hold without T5: the direction differs between contracts with a small and a large tick
+at a band of six ticks, and this was said in advance for contracts and days not read before. It is not shown that the tick itself is what
+matters and not the distance in price at which the band lies.
+
+**Found by looking, not predicted.**
+
+- *The distance matters.* With 20 ticks the 23 contracts with a small tick are positive with p at most 0.01 in 15, negative in 3 (LRC,
+  JASMY, RSR), and the median falls from +65 to +13. In all eight that miss the band
+  ends 38 bp away or further.
+- *At an equal distance the two bands come closer but do not agree.* Where the band ends 40 to 60 bp away the area is positive in 5 of 7
+  contracts at 20 ticks and in 2 of 6 at 6 ticks; at 60 to 90 bp in 3 of 12 and 0 of 11. In a fit of the area to the logarithm of the tick
+  and the width of the band the width has 0.56 of the effect it would have if only the distance counted. So both may matter.
+- *The condition on the spread is not needed here.* Nine contracts have a small tick and a wider spread; 6 are positive with p at most 0.01
+  and none negative. In step 13B it was 2 of 9 and one negative.
+- The cyclic flow is irreversible in all 79 contracts (p at most 0.0026).
+
+**Next.** The tick and the distance are to be separated by bands that end at the same distance in price in contracts with a small and with a
+large tick, on days not read before.
 
 ## What these steps do not decide
 
