@@ -31,7 +31,8 @@ spread is tight; sixteen new contracts) registered 2026-12-31 (4fa213a), run the
 13 of 16 contracts; the spread does not explain the three that differ. Step 13 (does the tick relative to the price set the
 form; changes of the tick in February 2023) registered 2027-01-01 (9cb341f), run the same day (f548a02): not tested, 4 valid
 contracts of 11, because the reader dropped every day with one ask far from the market. Reader corrected and step 13 registered to
-be run again with the same predictions, 2027-01-01.
+be run again with the same predictions, 2027-01-01 (99857c2); run the same day (a5b1349): all 11 contracts valid, the form appears in
+3 of 11; outcome "the tick does not set the form". S2 holds, S1, S3 and S4 failed.
 
 ## Why
 
@@ -1735,6 +1736,48 @@ of 11) could hold only if two of these three crossed it with a day or two more: 
 at least 5 of the 11 with S2, "in part", or not. Of the contracts that decide, THETA, NEO, IMX and LRC have not been seen after the change and KAVA,
 WAVES, STX, IMX and LRC not before it. The second condition, a spread of one tick, was found on these data; whatever this run shows on it is not a
 test, and it needs days of its own.
+
+## Result of step 13B (2027-01-01, a5b1349)
+
+**Outcome: the tick does not set the form.** All 80 periods entered and all 11 contracts are valid. The form of step 12 appears in 3 of the 11
+(FTM, MASK, LRC; LRC at 0.704 against the bound of 0.7, WAVES misses it at 0.697). The 40 periods whose days were all read in the first run
+gave the same counts again.
+
+| prediction | result | |
+|---|---|---|
+| S1 the form appears in at least 8 of 11 | 3 | failed |
+| S2 the likeness rises more than in the unchanged contracts, p at most 0.01 | +0.43 more, p 0.0011 | holds |
+| S3 the rule is right in at least 75% of each class | 26 of 26 at 7 bp or more, 7 of 13 at 3.5 bp or less | failed |
+| S4 positive area with p at most 0.01 after the change in at least 8 of 11 | 7 | failed |
+
+| contract | tick before, bp | like, area before | tick after, bp | like, area after | one-tick spread after |
+|---|---|---|---|---|---|
+| FTM | 9.74 | +0.10, -16.6 | 2.46 | +0.91, +30.5 | 0.999 |
+| MASK | 13.04 | -0.24, -13.3 | 3.01 | +0.92, +60.1 | 0.992 |
+| LRC | 12.11 | +0.25, -7.6 | 3.05 | +0.70, +25.4 | 0.976 |
+| ICP | 17.05 | -0.38, -33.2 | 1.75 | +0.45, +27.2 | 0.966 |
+| WAVES | 21.21 | +0.08, -16.7 | 1.92 | +0.70, +89.2 | 0.960 |
+| THETA | 9.56 | -0.07, -19.3 | 0.87 | +0.56, +29.6 | 0.934 |
+| KAVA | 9.76 | -0.04, -24.5 | 1.06 | +0.52, +13.7 | 0.876 |
+| IMX | 14.74 | -0.47, -60.0 | 0.95 | +0.10, +3.9 | 0.748 |
+| NEO | 12.28 | +0.08, -19.5 | 1.12 | -0.30, -11.1 | 0.624 |
+| ROSE | 18.33 | -0.46, -65.2 | 1.36 | +0.20, +7.2 | 0.620 |
+| STX | 36.30 | -0.31, -17.4 | 1.62 | -0.05, -1.1 | 0.065 |
+
+What may be said: making the tick smaller changes the flow (S2), and a tick of 7 bp or more goes without the common form in every period read. A
+small tick alone does not bring it. By the reading rule of step 13, the sorting seen after step 12 is not confirmed as a rule.
+
+**Found by looking, not predicted.**
+
+- *The flow does not go away at a large tick; it turns the other way.* The cyclic flow is irreversible in all 80 periods (p at most 0.0019).
+  At 7 bp or more the area is negative with p at most 0.01 in 32 of 40 periods and positive in none: the band moves first. At 3.5 bp or less it is
+  positive in 20 of 27 and negative in one (NEO): the best price moves first. Between, 4 are positive and 6 negative.
+- *In all 16 contracts whose tick was changed the area rose*, by about 51 on average, against 4 in the 24 that did not change.
+- *The spread.* At 3.5 bp or less the area is positive with p at most 0.01 in 16 of 16 periods with the spread at one tick at least 0.95 of the
+  time, and in 2 of 9 with it there less than 0.9. The likeness is above 0.7 in 11 of 16 and 1 of 9.
+
+Periods of one contract are not independent, so these counts are not tests. They are the ground for a step on days not read before, with the
+sign of the area as the thing predicted.
 
 ## What these steps do not decide
 
