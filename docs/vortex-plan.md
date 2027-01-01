@@ -28,7 +28,8 @@ Step 11 (the same flow on a second venue, Bybit, against Gate on the same days o
 same day (87be228): the flow at unchanged best prices is irreversible on Bybit in all eleven contracts; for the turn there is no
 reference, as Gate shows four of its seven signs on these days; Q2, Q3 and Q4 failed. Step 12 (is there one common flow where the
 spread is tight; sixteen new contracts) registered 2026-12-31 (4fa213a), run the same day (3fc8efc): a common flow is confirmed,
-13 of 16 contracts; the spread does not explain the three that differ.
+13 of 16 contracts; the spread does not explain the three that differ. Step 13 (does the tick relative to the price set the
+form; changes of the tick in February 2023) registered 2027-01-01, before it was run.
 
 ## Why
 
@@ -1627,6 +1628,65 @@ Looked at after the run, a hypothesis only:
 Several contracts of Bybit changed their tick early in 2023 (SOL, DOT, FIL, ATOM, AAVE, OP, APT, ALGO, BTC). The same coin before and after such a
 change is a test of the tick that no comparison of coins can give.
 
+## Step 13: does the tick set the form of the flow? (registered 2027-01-01)
+
+**Why.** After step 12 the tick relative to the price seemed to sort the contracts with and without the common flow. Different coins differ in
+much else. Bybit made the tick of many contracts 5 to 20 times smaller in February 2023: the same coin on the same venue, a day apart.
+
+**Probe before this registration** (2027-01-01; the tick and the mid price of the first snapshot of a day, no flow): 27 contracts read before and
+40 never read, daily from 2023-01-18 to 2023-03-31 and twice a month to August. Ticks changed on two days, 2023-02-04 and 2023-02-25. The
+measured ticks correct the prices from memory in step 12: the 21 contracts with the common flow lie, with the ticks they had after
+the changes, between 0.3 and 4.9 basis points (bp) of the price, and the four without it at the upper end between 3.3 and 15.7 (XLM 3.3 to 6.5, NEAR 3.7 to 8.5, ALGO 3.9 to 9.1 after
+its change, EOS 7.6 to 15.7). The two groups overlap between about 3.3 and 5, so the rule leaves a gap.
+
+**The rule.** A tick of at most 3.5 bp: the common flow is there. At least 7 bp: it is not. Between: nothing is said. The tick of a period is the
+median over its days of the tick over the median mid price. Ticks below 0.3 bp (BTC, ETH) are not tested here.
+
+**Contracts that change** (never read in this line, out of the rule before and in after by the probe): THETA, ICP, KAVA, WAVES, NEO, STX, ROSE and
+IMX on 2023-02-04; FTM, LRC and MASK on 2023-02-25. These eleven decide. HBAR, MANA, AXS, DYDX and ONE changed too, but lie near a bound; they
+are reported only.
+
+**Contracts that do not change:** APE, VET, EGLD, ZIL, 1INCH, COMP, MKR, SNX, DASH, ZEC, XMR, XTZ, CHZ, LDO, ENS, RUNE, IOTA, KSM, GRT, CRV, GMT,
+SUSHI, JASMY and CELO.
+
+**Periods** of 16 days: from 2023-01-18 and 2023-02-05 around the first change, from 2023-02-08 and 2023-02-26 around the second, without the
+day of the change and the day before. The contracts that do not change are read from 2023-01-18 and from 2023-02-26, across both. In every
+period four days fit the edges and the band, twelve are tested; so the states are fitted again after the change and the band is counted in
+the new ticks. Reader, states and tests are those of step 11; the template is the one written by step 12 and does not change.
+
+**Like the common flow:** the correlation of the cyclic flow of a period with the template. The form appears in a contract if it is below 0.5
+before and above 0.7 after.
+
+**Outcome.**
+
+| outcome | |
+|---|---|
+| not tested | fewer than 8 of the 11 enter with ticks that obey the rule |
+| the tick sets the form | the form appears in at least 8, and S2 holds |
+| the tick sets the form in part | it appears in 5 to 7, and S2 holds |
+| the tick does not set the form | otherwise |
+
+## Predictions (step 13)
+
+- **S1.** The form appears in at least 8 of the 11 contracts that change.
+- **S2.** The likeness rises more in them than in the contracts that do not change (difference of means, permutation of the contracts,
+  one-sided, p at most 0.01). This is against a drift of the whole market.
+- **S3.** Among the contracts that do not change, the rule gives the right answer in at least 75% of the periods in each class: above 0.7 where
+  the tick is at most 3.5 bp, not above 0.7 where it is at least 7 bp (at least 3 periods in each).
+- **S4.** After the change the area is positive with p at most 0.01 in at least 8 of the 11.
+
+## Reading rules (step 13)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- "The tick sets the form": the same coin has the common irreversible flow after its tick was made smaller and not before, and coins without a
+  change do not show this. The venue chose the contracts and the days, so this is a natural experiment and not a random one. What the venue
+  changed on the same days besides the tick (size of orders, fees, limits) is not known here and is named as a limit.
+- S1 without S2: the market moved, and the tick is not shown to matter.
+- S3 failing with S1 and S2 holding: the change of the tick matters, and its level does not sort different coins.
+- "Does not": the sorting seen after step 12 is reported as found by looking and not confirmed.
+- Nothing is said on ticks below 0.3 bp, nor on prediction.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -1663,3 +1723,4 @@ change is a test of the tick that no comparison of coins can give.
     python -m mmlab.mftda.vortex_turn --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts10 --out results/mftda/vortex_turn.json
     python -m mmlab.mftda.vortex_venue --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts11 --out results/mftda/vortex_venue.json
     python -m mmlab.mftda.vortex_common --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts12 --out results/mftda/vortex_common.json
+    python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13 --out results/mftda/vortex_tick.json

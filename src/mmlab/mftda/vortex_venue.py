@@ -173,6 +173,7 @@ def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, An
             return out | {"error": r["why"]}
         best = imbalance(r["qb"], r["qa"])
         out["tick"], out["level5"] = r["tick"], r["level5"]
+        out["tick_bp"] = 1e4 / float(np.median(r["price"].mean(axis=1)))  # the tick relative to the mid price
         if grid is None:
             out["best"] = best[::10].astype(np.float32)
             out["band"] = {
