@@ -36,7 +36,8 @@ be run again with the same predictions, 2027-01-01 (99857c2); run the same day (
 of the flow said in advance from the tick and the spread; forty contracts on new days and forty new ones) registered 2027-01-01,
 before it was run (5230f55), run the same day (41bf726): the sign is right in 53 of 54 contracts; outcome "the tick and the spread set the
 direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band are not separated. Step 15 (bands that end at the same
-distance in price) registered 2027-01-01, before it was run.
+distance in price) registered 2027-01-01, before it was run (5982cdd), run the same day (f80a225): outcome "not separated". U2 holds (the tick
+counts at an equal distance), U1 and U3 fail on the contracts with a large tick.
 
 ## Why
 
@@ -1934,6 +1935,41 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - No distance at which the sign turns is claimed from this run. The areas at all widths are reported, and a bound would need a step of its
   own.
 - Who places the orders is not seen in the data. Nothing is said on prediction of the price nor on other venues.
+
+## Result of step 15 (2027-01-01, f80a225)
+
+**Outcome: not separated.** All 120 contracts entered with all twenty days: 48 with a small tick, 28 between, 44 with a large one. U2 holds;
+U1 and U3 fail, both on the contracts with a large tick.
+
+| prediction | small tick | large tick | |
+|---|---|---|---|
+| U1 sign at 30 bp, p at most 0.01, at least 70% | positive in 34 of 43 | negative in 11 of 20, positive in 5 | failed |
+| U3 near band less far band, p at most 0.01 | +28.1, 38 of 48, p 0.00001 | +6.5, 28 of 44, p 0.027 | failed |
+
+| U2, mean area with a small tick less that with a large one | 30 bp | 60 bp | |
+|---|---|---|---|
+| at an equal distance | +35.6, p 0.00003 | +31.3, p 0.00001 | holds |
+| the same contracts at six ticks | +73.5 | +74.1 | |
+| part left at an equal distance | 0.48 | 0.42 | |
+
+**What may be said.** At bands that end equally far from the best price the area is larger in contracts with a small tick, by a little less
+than half of the difference at six ticks. So the distance is not all of it. With a small tick the area falls as the band is made wider. With
+a large tick that is not shown. That the sign itself differs at 30 bp is not said, as U1 failed: of the 20 contracts with a large tick five
+are positive there (COMP, LINA, BAND, FLOW, ENS), four of them with a tick near 7 to 8 bp.
+
+**The rule of step 14 on these days.** It was not a prediction of this step, but it was fixed before. At six ticks the sign said from the
+tick and the spread is right in 54 of 59 contracts, with p at most 0.01 in 50; one is against it with p at most 0.01 (ALICE, +4.4). Among
+the forty new contracts it is right in 12 of 13. The condition on the spread leaves only 15 contracts with a small tick, as the spread was
+wider in July.
+
+**Found by looking, not predicted.**
+
+- *A jump where the band ends about 1% from the best price.* With a small tick the median area falls with the distance, from +79 at 3 to 6
+  bp to +4 at 60 to 75 bp, then it rises to +65 at 100 to 120 bp and falls again to +10 beyond 180 bp. It is at 50 ticks for ticks of 2 to 3
+  bp and at 100 ticks for ticks of 1 to 1.3 bp, so it goes with the distance in price and not with the number of ticks. A cause is not
+  known; many orders placed at a round distance of 1% would be one way to get it. It is a reason not to read the area at a wide band as a
+  smooth law.
+- The rank correlation of the area with the tick is between -0.66 and -0.78 at each of the six widths, over all 120 contracts.
 
 ## What these steps do not decide
 
