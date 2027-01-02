@@ -39,6 +39,7 @@ direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band a
 distance in price) registered 2027-01-01, before it was run (5982cdd), run the same day (f80a225): outcome "not separated". U2 holds (the tick
 counts at an equal distance), U1 and U3 fail on the contracts with a large tick. Step 16 (does the quicker of the two imbalances lead?)
 run 2027-01-02: in part; V1, V3 and V4 fail, and with a large tick no common pressure is seen.
+Step 17 (which of the two links between the imbalances does the tick change?) registered 2027-01-02, before it was run.
 
 ## Why
 
@@ -2072,6 +2073,76 @@ None of this was predicted.
 are not correlated at the same moment and still follow each other in a circle. Two quantities can do that if each acts on the other and the
 two actions have opposite signs. Whether they do is the matter of a later step.
 
+## Step 17: which link does the tick change? (registered 2027-01-02)
+
+**Two links.** x is the class of the imbalance at the best price, y that of the band of six ticks, both from -2 to 2. While the best prices
+stand, the mean change per move is regressed on both:
+
+    E dx = .. x + beta y,    E dy = alpha x + .. y.
+
+beta says how the best price follows the band, alpha how the band follows the best price, in classes per 1,000 moves.
+
+**What was seen before this was written.** beta and alpha were computed from the published counts of steps 13B, 14, 15 and 16. Medians over
+the contracts:
+
+| tick | May: beta, alpha | June: beta, alpha | July: beta, alpha |
+|---|---|---|---|
+| at most 3.5 bp | 18, 62 | 14, 48 | 22, 54 |
+| between | 17, 21 | 17, 23 | 17, 15 |
+| at least 7 bp | 17, -3 | 16, -6 | 15, 0 |
+
+The rank correlation with the tick is -0.17, 0.05 and -0.18 for beta and -0.60, -0.66 and -0.61 for alpha. In the 16 contracts whose tick
+was made smaller in February 2023 alpha rose in 15 and beta in 8; in the 24 contracts that kept theirs, in 14 and 11. Before the cut alpha
+was below zero (median -25 in the eleven contracts that crossed both bounds), and not near it. An idea of step 16, that with a large tick
+the two links have opposite signs, is not borne out: they do in 12 of 31, 26 of 45 and 20 of 44.
+
+**What is new and what is not.** The area is the difference of the two links, up to the spread of x and y, so that alpha minus beta falls
+with the tick is known since step 13 and is no finding. That all of the fall is in alpha and none in beta is.
+
+**Days:** 2023-04-03 to 2023-04-26, not read before for any of the 120 contracts of steps 15 and 16. Four days fix the classes and the
+width, twenty are the test.
+
+**By orders.** The change of an imbalance (b - a)/(b + a) is exactly 2 (a0 db - b0 da)/(s0 s1), so it splits into a part by added and a part
+by removed volume. Both are regressed on the imbalances before the message, the own side also in its cube. Removed means cancelled or
+traded. A message covers about 100 ms and shows the net change of a level; on a synthetic book with one or two orders a message the right
+part holds 95% of beta, and with eight about 75%, so the netting blurs the answer and does not turn it.
+
+**By age.** If the best price follows the band and nothing comes back, the two should grow alike while the price stands. That they are not
+correlated with a large tick (step 16) is then the work of the changes of price. So the correlation is taken by the time since the last
+change of a best price: under 1 s, to 10 s, to 60 s, and over.
+
+## Predictions (step 17)
+
+- **W1.** beta is positive in at least 80% of the contracts of each class of the tick, and its rank correlation with the tick is between
+  -0.25 and 0.25.
+- **W2.** alpha falls with the tick (rank correlation at most -0.5); with a large tick its median is at most half of that of beta in size;
+  and there the two have opposite signs in fewer than two thirds of the contracts.
+- **W3.** beta is made by added volume: the added part is the larger one in at least 70% of all contracts and in more than half of each
+  class.
+- **W4.** With a large tick the correlation of x and y is higher over 60 s after a change of price than within 1 s of it, in at least 70% of
+  the contracts with 600 s of each.
+
+| outcome | |
+|---|---|
+| not tested | fewer than 10 contracts with a small or with a large tick |
+| the tick changes one link | W1 and W2 hold |
+| the tick changes the link from the best price to the band, and not only as said | alpha falls as said, something else of W1 or W2 fails |
+| the picture of one link fails | alpha does not fall as said |
+
+W3 and W4 have verdicts of their own and do not enter the outcome. If the removed part is the larger one in 70% of the contracts and in more
+than half of each class, beta is made by removed volume; else by both, or it is not clear.
+
+## Reading rules (step 17)
+
+- "Follows" is a regression and not a cause. In a synthetic book with a common pressure and no links beta and alpha both come out positive.
+  So a large alpha with a small tick can be the common pressure of step 16, and W3 does not tell the two apart.
+- Classes per move and not per second. A link that is the same per move need not be the same in time.
+- A correlation near zero with 120 contracts says that beta does not change much with the tick, not that it is a constant.
+- In W4 the prices that stand longer are not the same moments as those just changed. A correlation that grows fits the explanation and does
+  not prove it.
+- Nothing here says who sends the orders.
+- The check on the 16 contracts of February was made before this was written. It supports the picture and is not a prediction.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -2113,3 +2184,4 @@ two actions have opposite signs. Whether they do is the matter of a later step.
     python -m mmlab.mftda.vortex_sign --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts14 --out results/mftda/vortex_sign.json
     python -m mmlab.mftda.vortex_reach --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts15 --out results/mftda/vortex_reach.json
     python -m mmlab.mftda.vortex_speed --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts16 --out results/mftda/vortex_speed.json
+    python -m mmlab.mftda.vortex_link --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts17 --out results/mftda/vortex_link.json

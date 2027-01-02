@@ -90,13 +90,24 @@ def fifth(side: list[float], best: int, down: bool) -> int:
     return abs(i - best)
 
 
-def read_day(path: Path) -> dict[str, Any]:
+def net_changes(old: dict[int, float], side: list[float], first: int, last: int) -> tuple[float, float]:
+    """Volume added to and taken from the levels first to last, net within each level. old: sizes before."""
+    d = [side[i] - q for i, q in old.items() if first <= i <= last]
+    return sum(v for v in d if v > 0), -sum(v for v in d if v < 0)
+
+
+def read_day(path: Path, width: int | None = None) -> dict[str, Any]:
     """The best prices, the best sizes and the sizes of the bands after every message of a day, and whether
-    the day is whole: no break in `u`, every later snapshot equal to the replayed book, 23 hours covered."""
+    the day is whole: no break in `u`, every later snapshot equal to the replayed book, 23 hours covered.
+    With a width also the volume added to and taken from the band of that width since the last row (bid added,
+    bid taken, ask added, ask taken); it is meant for rows with the best prices of the row before."""
     book: bb.TickBook | None = None
     out: dict[str, Any] = {"whole": False, "why": "", "tick": ""}
     price, size, stamp = array("q"), array("d"), array("q")
     level5: list[float] = []
+    change = array("d")
+    was_b: dict[int, float] = {}
+    was_a: dict[int, float] = {}
     prev = first = last = 0
     for m in bb.messages(path):
         x = m["data"]
@@ -115,6 +126,14 @@ def read_day(path: Path) -> dict[str, Any]:
         else:
             if x["u"] != prev + 1:
                 return out | {"why": "break in u"}
+            if width is not None:
+                for p_, _ in x["b"]:
+                    i = book.index(p_)
+                    was_b.setdefault(i, book.b[i])
+                for p_, _ in x["a"]:
+                    i = round(float(p_) / float(book.tick))
+                    if 0 < i < book.top:
+                        was_a.setdefault(i, book.a[i])
             book.apply(x)
         prev, last = x["u"], m["ts"]
         i, j = book.bid, book.ask
@@ -127,6 +146,11 @@ def read_day(path: Path) -> dict[str, Any]:
         price.extend((i, j))
         size.extend(row)
         stamp.append(m["ts"])
+        if width is not None:
+            change.extend(net_changes(was_b, b, i - width, i - 1))
+            change.extend(net_changes(was_a, a, j + 1, j + width))
+            was_b.clear()
+            was_a.clear()
         if len(stamp) % SAMPLE == 0:
             level5.append((fifth(b, i, True) + fifth(a, j, False)) / 2.0)
     if last - first < COVER_MS:
@@ -134,6 +158,8 @@ def read_day(path: Path) -> dict[str, Any]:
     w = len(WIDTHS)
     p = np.frombuffer(price, dtype=np.int64).reshape(-1, 2)
     s = np.frombuffer(size, dtype=np.float64).reshape(-1, 2 + 2 * w)
+    if width is not None:
+        out["change"] = np.frombuffer(change, dtype=np.float64).reshape(-1, 4)[HEAD:]
     return out | {
         "whole": True,
         "price": p[HEAD:],
@@ -186,6 +212,44 @@ def refresh(ts: I64, price: I64, size: F) -> list[float]:
     return [float(flow), float(stood)]
 
 
+POWERS = 5  # 1, x, x^3, y, y^3
+AGES = np.array([0.0, 1.0, 10.0, 60.0])  # seconds since the last change of a best price (step 17)
+
+
+def order_sums(price: I64, best: F, band: F, change: F) -> dict[str, list[list[float]]]:
+    """Sums of products for the regression of the changes of the two imbalances on the book before them, over
+    messages that leave both best prices. The change of (b - a) / (b + a) is 2 (a0 db - b0 da) / (s0 s1)
+    exactly, so it splits into a part by added and a part by removed volume: of x, then of y."""
+    still = (price[1:] == price[:-1]).all(axis=1)
+    still &= (band[1:].sum(axis=1) > 0) & (band[:-1].sum(axis=1) > 0)
+    parts = []
+    db, da = np.diff(best, axis=0)[still].T
+    ch = change[1:][still]
+    up_down = [
+        (best, (np.maximum(db, 0), np.maximum(-db, 0), np.maximum(da, 0), np.maximum(-da, 0))),
+        (band, ch.T),
+    ]
+    for q, (b_up, b_down, a_up, a_down) in up_down:
+        b0, a0 = q[:-1][still].T
+        w = 2.0 / ((b0 + a0) * q[1:][still].sum(axis=1))
+        parts += [w * (a0 * b_up - b0 * a_up), w * (b0 * a_down - a0 * b_down)]
+    x = imbalance(best[:-1, 0], best[:-1, 1])[still]
+    y = imbalance(band[:-1, 0], band[:-1, 1])[still]
+    u = np.column_stack([np.ones(len(x)), x, x**3, y, y**3])
+    return {"gram": (u.T @ u).tolist(), "cross": (u.T @ np.column_stack(parts)).tolist()}
+
+
+def age_sums(ts: I64, price: I64, x: F, y: F) -> list[list[float]]:
+    """Time and its sums of x, y, xx, yy, xy by the time since the last change of a best price."""
+    moved = np.r_[False, (np.diff(price, axis=0) != 0).any(axis=1)]
+    last = np.maximum.accumulate(np.where(moved, np.arange(len(ts)), -1))[:-1]
+    w = np.diff(ts) / 1000.0
+    k = np.searchsorted(AGES, (ts[:-1] - ts[np.maximum(last, 0)]) / 1000.0, side="right") - 1
+    a, b = x[:-1], y[:-1]
+    cols = [w, w * a, w * b, w * a * a, w * b * b, w * a * b]
+    return [[float(c[(last >= 0) & (k == i)].sum()) for c in cols] for i in range(len(AGES))]
+
+
 def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, Any]:
     """Without a grid: the imbalances of a fit day (every tenth message). With one: the counts of a day."""
     symbol, day, root_s, base, grid = task
@@ -196,7 +260,7 @@ def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, An
         if not bb.download(bb.day_url(symbol, day, base), path):
             return out | {"error": "missing"}
         out["bytes"] = path.stat().st_size
-        r = read_day(path)
+        r = read_day(path, grid["width"] if grid is not None and "orders" in grid else None)
         if not r["whole"]:
             return out | {"error": r["why"]}
         best = imbalance(r["qb"], r["qa"])
@@ -239,6 +303,15 @@ def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, An
                     "best": refresh(r["ts"], r["price"], best_size),
                     "band": refresh(r["ts"], r["price"], band),
                 }
+            if (
+                "orders" in grid
+            ):  # which orders turn each side, and the link by the age of the price (step 17)
+                i = WIDTHS.index(grid["width"])
+                band = np.column_stack([r["bands_b"][:, i], r["bands_a"][:, i]])
+                out["orders"] = order_sums(r["price"], np.column_stack([r["qb"], r["qa"]]), band, r["change"])
+                x = (s // vd.SHAPE[1] - 2).astype(np.float64)
+                y = (s % vd.SHAPE[1] - 2).astype(np.float64)
+                out["ages"] = age_sums(r["ts"], r["price"], x, y)
         out["ok"] = True
     except Exception as e:  # one unreadable day is recorded and skipped
         out["error"] = f"{type(e).__name__}: {e}"[:200]
