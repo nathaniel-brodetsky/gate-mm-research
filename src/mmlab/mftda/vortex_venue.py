@@ -146,6 +146,9 @@ def read_day(path: Path) -> dict[str, Any]:
     }
 
 
+LAGS = np.array([0, 1, 2, 5, 10, 20, 50, 100, 200, 500])  # of 100 ms (step 16)
+
+
 def imbalance(b: F, a: F) -> F:
     tot = b + a
     return np.where(tot > 0, (b - a) / np.where(tot > 0, tot, 1.0), 0.0)
@@ -156,6 +159,31 @@ def quiet_moves(s: I64, price: I64) -> I64:
     same = (price[1:] == price[:-1]).all(axis=1) & (s[1:] != s[:-1])
     key = s[:-1][same] * vf.NSTATE + s[1:][same]
     return np.bincount(key, minlength=vf.NSTATE**2).reshape(vf.NSTATE, vf.NSTATE).astype(np.int64)
+
+
+def lag_sums(ts: I64, price: I64, x: F, y: F) -> dict[str, list[float]]:
+    """Sums of products at every lag on a grid of 100 ms, over pairs with no change of price between."""
+    t = np.arange(ts[0], ts[-1], 100)
+    i = np.searchsorted(ts, t, side="right") - 1
+    piece = np.r_[0, np.cumsum((np.diff(price, axis=0) != 0).any(axis=1))][i]
+    u, v = x[i], y[i]
+    out: dict[str, list[float]] = {k: [] for k in ("n", "xx", "yy", "xy", "x0", "x1", "y0", "y1")}
+    for k in LAGS:
+        h = max(len(t) - k, 0)
+        m = piece[:h] == piece[k:]
+        a, b, c, d = u[:h][m], u[k:][m], v[:h][m], v[k:][m]
+        row = (m.sum(), a @ b, c @ d, (a @ d + b @ c) / 2, a @ a, b @ b, c @ c, d @ d)
+        for name, value in zip(out, row, strict=True):
+            out[name].append(float(value))
+    return out
+
+
+def refresh(ts: I64, price: I64, size: F) -> list[float]:
+    """Volume added and taken away while both best prices stand, and volume times the seconds it stood."""
+    still = (np.diff(price, axis=0) == 0).all(axis=1)
+    flow = np.abs(np.diff(size, axis=0)).sum(axis=1)[still].sum()
+    stood = (size[:-1].sum(axis=1) * np.diff(ts) / 1000.0)[still].sum()
+    return [float(flow), float(stood)]
 
 
 def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, Any]:
@@ -200,6 +228,17 @@ def _day(task: tuple[str, str, str, str, dict[str, Any] | None]) -> dict[str, An
                     deep = imbalance(r["bands_b"][:, i], r["bands_a"][:, i])
                     s = vf.states(best, deep, np.array(grid["best"]), np.array(grid["bands"][str(w)]))
                     out["counts_by_width"][w] = quiet_moves(s, r["price"])
+            if "speed" in grid:  # how fast each side is renewed, blind to the direction of time (step 16)
+                i = WIDTHS.index(grid["width"])
+                x = (s // vd.SHAPE[1] - 2).astype(np.float64)
+                y = (s % vd.SHAPE[1] - 2).astype(np.float64)
+                out["lags"] = lag_sums(r["ts"], r["price"], x, y)
+                band = np.column_stack([r["bands_b"][:, i], r["bands_a"][:, i]])
+                best_size = np.column_stack([r["qb"], r["qa"]])
+                out["turnover"] = {
+                    "best": refresh(r["ts"], r["price"], best_size),
+                    "band": refresh(r["ts"], r["price"], band),
+                }
         out["ok"] = True
     except Exception as e:  # one unreadable day is recorded and skipped
         out["error"] = f"{type(e).__name__}: {e}"[:200]

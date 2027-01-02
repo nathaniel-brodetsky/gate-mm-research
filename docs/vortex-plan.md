@@ -37,7 +37,8 @@ of the flow said in advance from the tick and the spread; forty contracts on new
 before it was run (5230f55), run the same day (41bf726): the sign is right in 53 of 54 contracts; outcome "the tick and the spread set the
 direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band are not separated. Step 15 (bands that end at the same
 distance in price) registered 2027-01-01, before it was run (5982cdd), run the same day (f80a225): outcome "not separated". U2 holds (the tick
-counts at an equal distance), U1 and U3 fail on the contracts with a large tick.
+counts at an equal distance), U1 and U3 fail on the contracts with a large tick. Step 16 (does the quicker of the two imbalances lead?)
+registered 2027-01-02, before it was run.
 
 ## Why
 
@@ -1971,6 +1972,65 @@ wider in July.
   smooth law.
 - The rank correlation of the area with the tick is between -0.66 and -0.78 at each of the six widths, over all 120 contracts.
 
+## Step 16: does the quicker one lead? (registered 2027-01-02)
+
+**Why.** Steps 13 to 15 found a rule and no reason. This step tests a reason that could have been wrong before the data were read.
+
+**The picture.** A hidden pressure z acts on the imbalance at the best price (x) and on the imbalance in the band (y). Each follows it at a
+speed of its own and is shaken by noise of its own:
+
+    dz = -g z dt + noise,   dx = kx (a z - x) dt + noise,   dy = ky (b z - y) dt + noise.
+
+For z of variance one the mean area swept in unit time is
+
+    a b g kx ky (kx - ky) / ((kx + ky) (kx + g) (ky + g)),
+
+whatever the two noises are. So the quicker one leads, and with equal speeds nothing turns. The formula was checked against the stationary
+covariance of the system. If a long queue is renewed more slowly than a short one, a large tick would make the best price the slower; that
+is the possible link to steps 13 to 15.
+
+**The speeds are found without the answer.** They come from the autocorrelations of x and of y and from the symmetric part of their
+cross-correlation. None of these changes when a day is read backwards; the area changes its sign. They are taken from the four fit days, the
+area from the twenty others. x and y are the classes of the imbalances, -2 to 2, of the best price and of the band of six ticks, on a grid
+of 100 ms; only pairs of moments with no change of a best price between them are used, at lags of 0 to 50 s.
+
+**Which estimate decides** was chosen on synthetic systems before any data, 150 of them with random speeds and noises: the fit of the whole
+picture to the three correlations gave the right sign in all with exact correlations and in 97% with an error of 1%; one over the integral
+of the autocorrelation in 86%, and the speed of an AR(1) at one second in 85%, since both mix the speed of a queue with that of the
+pressure. The fit decides. The other two and the turnover (volume added and taken away over volume standing) are reported.
+
+**Contracts** are the 120 of step 15. **Days:** 2023-06-05 to 2023-06-28, not read before for any of them. The flow of these contracts on
+other days is known, so the sign of most is no surprise; what has never been looked at is whether the speeds say it.
+
+**Outcome**, over the contracts with an area of p at most 0.01:
+
+| outcome | |
+|---|---|
+| not tested | fewer than 10 contracts with a positive or with a negative area |
+| the quicker one leads | V1, V2 and V3 hold |
+| the quicker one leads in part | not all three, but right in at least 70% on the average of the two groups |
+| the speeds do not tell who leads | less than that; the picture is given up |
+
+## Predictions (step 16)
+
+- **V1.** The sign of kx - ky is the sign of the area in at least 85% of the contracts with a positive area and in at least 85% of those
+  with a negative one.
+- **V2.** Between 3.5 and 7 bp, where the rule of the tick says nothing, it is right in at least 75% (at least 10 contracts).
+- **V3.** The speeds say more than the tick: the partial rank correlation of log(kx/ky) with the area, given the tick, is at least 0.3,
+  permutation p at most 0.01.
+- **V4.** kx/ky falls as the tick grows: rank correlation at most -0.5. It does not enter the outcome.
+
+## Reading rules (step 16)
+
+A prediction that fails is reported as failed; nothing is changed after the run to make it hold.
+
+- If another estimate does better than the one that decides, this is a remark for a later step and not a result of this one.
+- "Leads" means: changes earlier on average. A hidden pressure is a part of the picture and is not seen.
+- V1 without V3: speed and tick go together, and it is not shown which of them counts.
+- The picture is linear and has one pressure. That its sign is right does not make it true; the size of the area is the matter of a later
+  step.
+- One venue and one month. Gate, where the signs differ, is kept for the last test of the picture.
+
 ## What these steps do not decide
 
 - Whether the longest one-dimensional bars of the book are circulation. Their relation to the net flow is
@@ -2011,3 +2071,4 @@ wider in July.
     python -m mmlab.mftda.vortex_tick --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts13b --out results/mftda/vortex_tick_rerun.json
     python -m mmlab.mftda.vortex_sign --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts14 --out results/mftda/vortex_sign.json
     python -m mmlab.mftda.vortex_reach --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts15 --out results/mftda/vortex_reach.json
+    python -m mmlab.mftda.vortex_speed --root data/raw/gate_vortex --workers 8 --parts data/raw/gate_vortex_parts16 --out results/mftda/vortex_speed.json
