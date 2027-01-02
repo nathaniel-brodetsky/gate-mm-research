@@ -38,7 +38,7 @@ before it was run (5230f55), run the same day (41bf726): the sign is right in 53
 direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band are not separated. Step 15 (bands that end at the same
 distance in price) registered 2027-01-01, before it was run (5982cdd), run the same day (f80a225): outcome "not separated". U2 holds (the tick
 counts at an equal distance), U1 and U3 fail on the contracts with a large tick. Step 16 (does the quicker of the two imbalances lead?)
-registered 2027-01-02, before it was run.
+run 2027-01-02: in part; V1, V3 and V4 fail, and with a large tick no common pressure is seen.
 
 ## Why
 
@@ -2030,6 +2030,47 @@ A prediction that fails is reported as failed; nothing is changed after the run 
 - The picture is linear and has one pressure. That its sign is right does not make it true; the size of the area is the matter of a later
   step.
 - One venue and one month. Gate, where the signs differ, is kept for the last test of the picture.
+
+## Result (step 16, run 2027-01-02)
+
+**Outcome: "the quicker one leads in part". V2 holds; V1, V3 and V4 fail.** All 120 contracts entered, 97 have an area of p at most 0.01 (52
+positive, 45 negative).
+
+| | needed | found | |
+|---|---|---|---|
+| V1, positive areas | 85% | 46 of 52 (88%) | |
+| V1, negative areas | 85% | 25 of 45 (56%) | fails |
+| V2, 3.5 to 7 bp | 75% | 18 of 21 (86%) | holds |
+| V3, beyond the tick | 0.3, p 0.01 | 0.06, p 0.24 | fails |
+| V4, kx/ky against the tick | -0.5 | -0.35 | fails |
+
+The average of the two groups is 72%, just above the 70% at which the picture would have been given up.
+
+**The text and the code did not say the same.** V1 above was written for the sign of kx - ky. The code scores the sign of a b (kx - ky), as
+the formula has it, and the two differ when the fit gives loads of opposite sign (28 contracts, 25 of them with a large tick). By the letter
+of the text V1 is 46 of 52 and 31 of 45 (69%), V2 is 16 of 21 (76%), the average 79%. Each prediction and the outcome come out the same in
+both readings. The table gives the reading of the code.
+
+**V2 is weak evidence.** 15 of its 21 areas are positive, so a rule that always says "positive" is right in 71%.
+
+### Seen after the run (step 16)
+
+None of this was predicted.
+
+- **With a large tick there is no common pressure to be seen.** The correlation of the two imbalances at the same moment has a median of
+  0.30 with a small tick, 0.18 between and -0.01 with a large one, where it is negative in 25 of 45 contracts. The picture needs it: both
+  imbalances follow z. Yet the flow of these contracts turns. So the picture fails there for a reason and not for want of precision, and the
+  speeds fitted to those contracts mean little.
+- The simple estimates did better than the fit: the integral is right in 51 of 52 and 29 of 45, the AR(1) in 50 of 52 and 31 of 45. Their
+  ratio of speeds goes with the size of the area beyond the tick (partial rank correlation 0.46 and 0.48); within the small ticks alone the
+  rank correlation is 0.63 and 0.56, between 0.50 and 0.54, within the large ones 0.22 and 0.25. The fit won on synthetic systems that
+  obeyed the picture; real books do not.
+- The turnover says "the best price is the quicker" nearly everywhere and is of no use for the sign.
+- Of the speeds tried, none separates the signs as well as the tick does.
+
+**What is left of the picture.** With a small tick the two imbalances move together and the quicker one goes first. With a large tick they
+are not correlated at the same moment and still follow each other in a circle. Two quantities can do that if each acts on the other and the
+two actions have opposite signs. Whether they do is the matter of a later step.
 
 ## What these steps do not decide
 
