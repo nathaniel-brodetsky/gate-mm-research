@@ -39,7 +39,7 @@ direction". T1 to T4 hold; T5 failed, so the tick and the distance of the band a
 distance in price) registered 2027-01-01, before it was run (5982cdd), run the same day (f80a225): outcome "not separated". U2 holds (the tick
 counts at an equal distance), U1 and U3 fail on the contracts with a large tick. Step 16 (does the quicker of the two imbalances lead?)
 run 2027-01-02: in part; V1, V3 and V4 fail, and with a large tick no common pressure is seen.
-Step 17 (which of the two links between the imbalances does the tick change?) registered 2027-01-02, before it was run.
+Step 17 (which of the two links between the imbalances does the tick change?) run 2027-01-02: not one link only; W1, W2 and W4 fail, W3 holds.
 
 ## Why
 
@@ -2142,6 +2142,52 @@ than half of each class, beta is made by removed volume; else by both, or it is 
   not prove it.
 - Nothing here says who sends the orders.
 - The check on the 16 contracts of February was made before this was written. It supports the picture and is not a prediction.
+
+## Result (step 17, run 2027-01-02)
+
+**Outcome: "the tick changes the link from the best price to the band, and not only as said". W3 holds; W1, W2 and W4 fail.** 119 of 120
+contracts entered (there are no files for PHB).
+
+| | needed | found | |
+|---|---|---|---|
+| W1, beta above zero, small tick | 80% | 59 of 64 (92%) | |
+| W1, between | 80% | 17 of 18 (94%) | |
+| W1, large tick | 80% | 25 of 37 (68%) | fails |
+| W1, beta against the tick | -0.25 to 0.25 | -0.43 | fails |
+| W2, alpha against the tick | at most -0.5 | -0.63 | |
+| W2, medians with a large tick | alpha at most half of beta in size | alpha -13, beta 6 | fails |
+| W2, opposite signs with a large tick | fewer than 2/3 | 11 of 37 | |
+| W3, more by added volume, all | 70% | 92 of 119 (77%) | |
+| W3, by class | over half | 53 of 64, 14 of 18, 25 of 37 | holds |
+| W4, correlation grows with age | 70% | 25 of 37 (68%) | fails |
+
+**The idea of one link is not borne out.** beta looked the same at every tick in May, June and July. It does not in April, where it falls
+with the tick too. What had been seen in the old months was written down as a prediction, and new days did not bear out its main part.
+
+### Seen after the run (step 17)
+
+None of this was predicted.
+
+- **alpha is not a clean measure.** With a large tick it goes with the plain correlation of the two imbalances over the contracts (rank
+  correlation 0.93 in April, 0.90 to 0.92 in the other months). Where the two stand against each other for long, as in BAT, GTC and ALICE,
+  the regression gives the band a large negative alpha with a standard error of 8 to 24, and the area of these contracts is no larger than
+  that of others. So the minus of alpha before the cut of February may say no more than that.
+- **Without the correction for the own side** the picture is steadier. E dy x / E x^2 with a large tick has the medians -1.2, -0.2, -1.2 and
+  0.6 (April to July), and E dx y / E y^2 has 12, 16, 16 and 19, positive in 35 of 37, 28 of 31, 43 of 45 and 40 of 43 contracts. So with a
+  large tick the turn comes nearly all from the moves of the best price towards the band. With a small tick both take part: the band goes
+  towards the best price and the best price away from the band. The difference of the two is the area by construction; only how it is shared
+  is new, and it has been looked at in all four months.
+- **The rule of the tick holds in a fourth month.** With an area of p at most 0.01 the sign is as the rule of step 14 says in 22 of 22
+  contracts with a large tick and in 29 of 30 with a small one and the spread at one tick at least 0.95 of the time (tick and spread of the
+  test days; IOST is against). The areas of April agree in rank with those of May, June and July at 0.82, 0.74 and 0.71; beta only at 0.36,
+  0.19 and 0.25.
+- With a small tick the correlation grows with the age of the price, from 0.18 under 1 s to 0.31 after 10 s, higher over 60 s than under 1 s
+  in 55 of 64 contracts. With a large one it is below zero at every age. So the changes of price are not what keeps it down there.
+
+**Where this leaves the search for a reason.** Three pictures have been tried: a common pressure (step 16), two links of opposite sign
+(given up before it was registered) and one link that the tick switches (this step). None passes its own test. The direction of the flow and
+its dependence on the tick stand in every month. All three describe the two imbalances by a few coefficients that are fitted to them; the
+next one should start from the orders, and get the flow without having seen it.
 
 ## What these steps do not decide
 
